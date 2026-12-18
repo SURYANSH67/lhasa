@@ -1,0 +1,19 @@
+[Unit]
+Description=Lhasa private floor-plan recognition
+After=network-online.target
+
+[Service]
+Type=simple
+User=lhasa
+WorkingDirectory=/srv/lhasa/current/backend
+EnvironmentFile=/etc/lhasa/floorplans.env
+Environment=OMP_NUM_THREADS=2
+ExecStart=/srv/lhasa/current/backend/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+TimeoutStopSec=240
+
+[Install]
+WantedBy=multi-user.target

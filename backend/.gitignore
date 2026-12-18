@@ -1,0 +1,14 @@
+# Environments & secrets
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private uploaded floor plans (must never be committed)
+private_storage/
+*.db
+*.sqlite3
+vector-build/

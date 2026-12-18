@@ -1,0 +1,17 @@
+[Unit]
+Description=Lhasa Interiors web
+After=network-online.target lhasa-floorplans.service
+
+[Service]
+Type=simple
+User=lhasa
+WorkingDirectory=/srv/lhasa/current/frontend
+EnvironmentFile=/etc/lhasa/web.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/env npm run start -- --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

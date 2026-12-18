@@ -1,0 +1,665 @@
+:global(body):has(.entry) :global(.liquid-navbar),
+:global(body):has(.entry) :global(.public-site-theme) ~ :global(.fixed),
+:global(body):has(.entry) :global(.site-footer) {
+  display: none;
+}
+.entry {
+  --line: #ddc1d4;
+  --plum: #540850;
+  color: #1d1726;
+  background: white;
+  font: 14px/1.5 var(--font-sans);
+}
+.bar,
+.brand,
+.saved,
+.steps,
+.steps span,
+.upload,
+.types,
+.cloud,
+.brand span,
+.bar b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.bar {
+  height: 75px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  color: #320b36;
+  font-size: 14px;
+  font-weight: 600;
+}
+.brand {
+  justify-self: start;
+  gap: 16px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.brand span,
+.cloud {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  color: #791377;
+  background: #fff3f9;
+}
+.brand span svg {
+  outline: 1px dashed;
+  border-radius: 50%;
+  padding: 2px;
+}
+.steps,
+.saved {
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  height: 42px;
+}
+.steps {
+  background: #fff1f7;
+  padding: 6px 8px;
+}
+.steps strong {
+  background: #701968;
+  color: white;
+  border-radius: 22px;
+  padding: 4px 16px;
+  font-weight: 600;
+}
+.steps i {
+  width: 24px;
+  height: 1px;
+  background: var(--line);
+}
+.steps span {
+  padding: 0 16px;
+  color: #564453;
+}
+.bar b {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: #efdee7;
+  font-size: 12px;
+}
+.saved {
+  justify-self: end;
+  padding: 0 16px;
+}
+.saved b {
+  width: 24px;
+  height: 24px;
+  background: #faeaf3;
+}
+.stage {
+  min-height: calc(100svh - 75px);
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(105deg, #fff7f8be, #f6eae8c4),
+    url('/hero-wide-living-room.webp') center/cover;
+  padding: 42px 20px;
+}
+.content {
+  width: min(100%, 832px);
+  text-align: center;
+}
+.entry h1,
+.entry h2 {
+  font:
+    700 40px/1.2 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.entry em {
+  color: #761364;
+}
+.intro > p {
+  font-size: 16px;
+  color: #4a3a49;
+  margin: 10px 0 32px;
+}
+.panel {
+  background: #fffffff5;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow:
+    0 18px 32px -14px #39212f52,
+    0 4px 6px #3b1a3214;
+}
+.drop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px;
+  min-height: 352px;
+  padding: 32px;
+  background: #fff3f9ed;
+  border-radius: 16px;
+  border: 1px dashed #deb9d2;
+}
+.drop[data-over='true'],
+.saved:hover {
+  background: #fae1ef;
+  border-color: #751660;
+}
+.specimen {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: left;
+  font: 12px/16px monospace;
+  box-shadow: 0 2px 3px #48113508;
+}
+.specimen div {
+  margin-top: 8px;
+  aspect-ratio: 308/224;
+  background: url('/planner-specimen-source.png') 30.76% 68.23% / 415.584% auto no-repeat;
+}
+.action {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.cloud {
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  background: white;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 4px #48113510;
+}
+.entry h2 {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.action p {
+  margin: 8px 0 24px;
+  color: #514053;
+}
+.upload {
+  height: 50px;
+  background: #500047;
+  border-radius: 40px;
+  color: white;
+  font-weight: 700;
+  padding: 0 34px;
+  box-shadow: 0 6px 14px #3e0e3229;
+}
+.upload:hover {
+  background: #721569;
+}
+.sample {
+  font-size: 12px;
+  color: #43043d;
+  font-weight: 700;
+  padding: 11px;
+}
+.sample:hover {
+  text-decoration: underline;
+}
+.types {
+  flex-wrap: wrap;
+  margin-top: 19px;
+  font: 12px monospace;
+  color: #433545;
+}
+.types span {
+  padding: 5px 10px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.dialog {
+  margin: auto;
+  border-radius: 20px;
+  padding: 24px;
+  width: min(92vw, 540px);
+  max-height: 75svh;
+}
+.dialog::backdrop {
+  background: #25102377;
+}
+.extras {
+  width: min(92%, 832px);
+  margin: auto;
+  padding: 16px 0 36px;
+}
+@media (max-width: 820px) {
+  .bar {
+    padding: 0 16px;
+  }
+  .brand {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .steps span {
+    padding: 0 6px;
+  }
+  .drop {
+    padding: 20px;
+    gap: 16px;
+  }
+  .types {
+    gap: 4px;
+  }
+  .types span {
+    padding: 5px;
+  }
+}
+@media (max-width: 700px) {
+  .bar {
+    height: 112px;
+    grid-template-columns: 1fr auto;
+    padding: 10px 14px;
+  }
+  .steps {
+    grid-column: 1/-1;
+    grid-row: 2;
+    justify-self: center;
+    font-size: 12px;
+    height: 36px;
+  }
+  .saved {
+    padding: 0 8px;
+    font-size: 12px;
+    gap: 4px;
+    height: 36px;
+  }
+  .brand {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .brand span {
+    width: 30px;
+    height: 30px;
+  }
+  .stage {
+    min-height: calc(100svh - 112px);
+    padding: 28px 12px;
+  }
+  .entry h1 {
+    font-size: clamp(26px, 7.5vw, 36px);
+  }
+  .intro > p {
+    font-size: 14px;
+    margin: 8px auto 20px;
+    max-width: 32ch;
+  }
+  .panel {
+    padding: 10px;
+    border-radius: 20px;
+  }
+  .drop {
+    grid-template-columns: 1fr;
+    padding: 18px 8px;
+    gap: 12px;
+  }
+  .specimen {
+    width: 158px;
+    padding: 6px;
+    font-size: 9px;
+    text-align: center;
+    justify-self: center;
+  }
+  .specimen div {
+    margin-top: 0;
+  }
+  .cloud {
+    display: none;
+  }
+  .action p {
+    margin: 6px 0 16px;
+  }
+  .types {
+    margin-top: 6px;
+  }
+  .entry h2 {
+    font-size: 19px;
+  }
+}
+
+:global(body):has(.vastu) :global(.public-site-theme) ~ :global(.fixed) {
+  display: none;
+}
+:global(body):has(.vastu) :global(.liquid-navbar) {
+  background: #faf6f5;
+  box-shadow: none;
+}
+:global(body):has(.vastu) :global(.liquid-navbar) > div:first-child {
+  max-width: 1570px;
+}
+.vastu {
+  --plum: #530c54;
+  --line: #e7d2de;
+  color: #241e3b;
+  background: #faf6f5;
+  font-family: var(--font-sans);
+}
+.vastu .stage {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - 77px);
+  gap: clamp(38px, 9.4svh, 94px);
+  padding: clamp(46px, 7svh, 100px) 0 4svh;
+  background:
+    linear-gradient(0deg, #faf4f3 0%, #eee2dc 16%, transparent 16.5%),
+    linear-gradient(105deg, #e9dcd5, #f6efed 35%, #faf6f5);
+}
+.vastu .stage::before,
+.vastu .stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: url(/vastu-room-reference.png) center bottom/100% 113.4% no-repeat;
+}
+/* Keep just the architectural edge and the sunlit floor behind the controls. */
+.vastu .stage::before {
+  mask-image: linear-gradient(90deg, black 10.5%, transparent 12.8%);
+}
+.vastu .stage::after {
+  mask-image:
+    linear-gradient(90deg, black 18%, transparent 28%, transparent 72%, black 83%),
+    linear-gradient(0deg, black 8%, transparent 10.2%);
+  clip-path: inset(81% 0 0 0);
+}
+.vastu .content {
+  display: grid;
+  grid-template-columns: 46% 49%;
+  align-items: center;
+  justify-content: space-between;
+  width: min(81%, 1480px);
+  margin-left: 8%;
+  text-align: left;
+}
+.intro > span {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--plum);
+  font-size: clamp(12px, 1.06vw, 19px);
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+}
+.intro > span::after {
+  content: '';
+  width: 4.6vw;
+  border-top: 1px solid;
+}
+.vastu h1 {
+  font: 350 clamp(36px, 4.25vw, 78px)/1.07 var(--font-sans);
+  letter-spacing: -0.055em;
+  margin: 1.45vw 0 0;
+}
+.vastu h1 em {
+  display: block;
+  font:
+    650 2.15em/0.86 'Cormorant Garamond Variable',
+    Georgia,
+    serif;
+  letter-spacing: -0.05em;
+  color: var(--plum);
+}
+.vastu .intro > p {
+  font-size: clamp(16px, 1.4vw, 25px);
+  line-height: 1.46;
+  margin: 1.7vw 0 2.7vw;
+  color: inherit;
+}
+.vastu .panel {
+  background: #fffafd66;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 45px #7044520b;
+  padding: 0;
+  border-radius: clamp(22px, 2vw, 36px);
+  text-align: center;
+}
+.vastu .drop {
+  display: block;
+  border: 0;
+  background: none;
+  padding: clamp(26px, 2.4vw, 46px) 12px;
+  border-radius: inherit;
+  min-height: 0;
+}
+.vastu .drop[data-over='true'] {
+  background: #f7e6f3;
+  outline: 2px dashed var(--plum);
+}
+.vastu .specimen {
+  display: none;
+}
+.vastu .cloud {
+  width: clamp(62px, 5.65vw, 104px);
+  height: auto;
+  aspect-ratio: 1;
+  background: #f4e8f0;
+  box-shadow: none;
+  margin-bottom: 1.2vw;
+}
+.vastu .cloud svg {
+  width: 55%;
+  height: 55%;
+  stroke-width: 1.5;
+}
+.vastu h2 {
+  font: 500 clamp(21px, 1.75vw, 32px)/1.3 var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.vastu h2 em {
+  color: var(--plum);
+  font:
+    italic 600 1em Georgia,
+    serif;
+}
+.vastu .action p {
+  font-size: clamp(14px, 1.06vw, 19px);
+  margin: 6px 0 1.5vw;
+}
+.vastu .upload {
+  background: var(--plum);
+  width: min(85%, 19vw);
+  height: clamp(50px, 4vw, 74px);
+  font-size: clamp(16px, 1.25vw, 22px);
+  font-weight: 600;
+  box-shadow: 0 10px 24px #51114d24;
+}
+.vastu .upload svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.vastu .types {
+  margin-top: 2.25vw;
+  gap: clamp(5px, 0.7vw, 14px);
+  font: 400 clamp(11px, 0.8vw, 15px)/1.4 var(--font-sans);
+}
+.vastu .types span {
+  border-radius: 40px;
+  padding: 0.55em 0.94em;
+  background: transparent;
+}
+.types i {
+  height: 2.2em;
+  border-left: 1px solid #a6799e;
+  margin: 0 0.8em;
+}
+.consult,
+.consult > span,
+.tools,
+.tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.consult {
+  padding: 7px 7px 7px 28px;
+  border-radius: 50px;
+  border: 1px solid var(--line);
+  background: #fff9fc7d;
+  gap: 22px;
+  font-size: clamp(14px, 1vw, 18px);
+}
+.consult > span {
+  gap: 18px;
+  padding-right: 22px;
+  border-right: 1px solid #b586aa;
+}
+.consult > span svg {
+  color: var(--plum);
+}
+.consult > button {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--plum);
+  color: var(--plum);
+  font-size: inherit;
+  font-weight: 600;
+  padding: 0.96em 1.7em;
+}
+.consult > button svg {
+  display: none;
+}
+.consult > button::after {
+  content: '→';
+  margin-left: 7px;
+}
+.consult > button:hover,
+.vastu .upload:hover {
+  background: #721569;
+  color: white;
+}
+.tools {
+  gap: 20px;
+  padding: 16px 0;
+  color: var(--plum);
+  font-size: 14px;
+}
+.tools button {
+  gap: 6px;
+}
+@media (max-width: 930px) {
+  .vastu .content {
+    width: 85%;
+    margin-left: 10%;
+    grid-template-columns: 44% 55%;
+  }
+  .vastu .upload {
+    width: 210px;
+  }
+  .vastu h1 {
+    font-size: 4.1vw;
+  }
+  .vastu .types span {
+    padding: 0.45em 0.6em;
+  }
+}
+@media (max-width: 639px) {
+  .vastu .stage {
+    min-height: calc(100svh - 73px);
+  }
+}
+@media (max-width: 740px) {
+  .vastu .stage {
+    gap: 22px;
+    padding: 30px 0;
+    background: linear-gradient(130deg, #f0e5e0, #faf6f5);
+  }
+  .vastu .stage::before {
+    background-size: 170% 113.4%;
+    background-position: left bottom;
+    opacity: 0.45;
+    mask-image: linear-gradient(90deg, black, transparent 22%);
+  }
+  .vastu .content {
+    display: flex;
+    flex-direction: column;
+    width: min(90%, 470px);
+    margin: 0;
+    gap: 22px;
+    text-align: center;
+  }
+  .intro > span {
+    justify-content: center;
+    font-size: 11px;
+    gap: 12px;
+  }
+  .intro > span::before,
+  .intro > span::after {
+    content: '';
+    width: 28px;
+    border-top: 1px solid;
+  }
+  .vastu h1 {
+    font-size: clamp(29px, 9vw, 44px);
+    margin-top: 12px;
+  }
+  .vastu .intro > p {
+    font-size: 15px;
+    margin: 14px 0 0;
+  }
+  .vastu .panel {
+    width: 100%;
+    background: #fffafbea;
+  }
+  .vastu .cloud {
+    margin-bottom: 12px;
+  }
+  .vastu .action p {
+    margin-bottom: 16px;
+  }
+  .vastu .types {
+    margin-top: 19px;
+    gap: 4px;
+  }
+  .types i {
+    margin: 0 3px;
+  }
+  .consult {
+    flex-direction: column;
+    border-radius: 24px;
+    gap: 10px;
+    padding: 14px;
+    width: min(90%, 470px);
+    background: #fff9fccc;
+  }
+  .consult > span {
+    border: 0;
+    padding: 0;
+    gap: 10px;
+  }
+  .consult > span svg {
+    width: 22px;
+    height: 22px;
+  }
+  .consult > button {
+    padding: 12px 10px;
+    width: 100%;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .tools {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}
+.consult .sample {
+  font-size: inherit;
+  font-weight: 500;
+  padding: 0;
+}

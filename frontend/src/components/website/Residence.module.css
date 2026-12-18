@@ -1,0 +1,71 @@
+.home{background:#faf9f6;color:#2b2424}
+.home h1,.home h2,.home h3,.review blockquote,.services a{font-family:var(--font-serif);font-weight:500;line-height:1.04;letter-spacing:-.035em}
+.home h2{font-size:clamp(40px,4.6vw,76px)}
+.home h3{font-size:clamp(24px,2vw,36px)}
+.home a{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.home a svg{flex:none;transition:transform .3s}
+.home a:hover svg{transform:translate(2px,-2px)}
+.wrap{width:min(88%,1340px);margin:auto;padding-block:clamp(52px,6.4vw,110px)}
+.hero{isolation:isolate;position:relative;background:#312324;color:white}
+.scene{z-index:-2;object-fit:cover;object-position:60% center;transition:opacity .65s}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#150b0b99,transparent 28%,transparent 66%,#170e0dba),linear-gradient(90deg,#1c1011b8,#23151762 52%,transparent 88%)}
+.hero .wrap{min-height:clamp(630px,90svh,1080px);display:flex;flex-direction:column;padding:108px 0 34px}
+.intro{margin:auto 0;padding:55px 0}
+.label,.gallery span{font-size:11px;line-height:1.6;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+.intro .label{display:flex;align-items:center;gap:16px}
+.intro .label:before{content:'';width:44px;height:1px;background:#e4caa4}
+.home h1{font-size:clamp(60px,6.5vw,112px);line-height:.99;margin:26px 0 40px;text-shadow:0 2px 28px #140a0b33}
+.actions,.controls,.heading{display:flex;align-items:center}
+.actions{gap:24px;flex-wrap:wrap}
+.actions a:first-child{background:#faf8f3;color:#321d2b;padding:16px 24px;gap:22px;transition:background .3s}
+.actions a:first-child:hover{background:#eadac9}
+.actions a:last-child,.studio a,.contact a{border-bottom:1px solid;padding-block:6px}
+.controls{gap:18px;font-size:12px;letter-spacing:.12em}
+.controls button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff90}
+.controls button:hover{background:#fff2}
+.controls div{margin-left:14px;padding-left:32px;border-left:1px solid #fff7;letter-spacing:normal}
+.controls a{font-size:13px}
+.heading{justify-content:space-between;gap:12px;margin-bottom:36px}
+.heading a,.studio a,.contact a{color:#58145e}
+.gallery{display:grid;grid-template-columns:1.35fr 1fr;gap:32px}
+.gallery a{display:block}
+.gallery a:first-child{grid-row:span 2;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.gallery a div,.material{position:relative;overflow:hidden;background:#e8e2da}
+.gallery a div{aspect-ratio:1.85}
+.gallery a:first-child div{flex:1;aspect-ratio:auto}
+.gallery img,.material img{object-fit:cover;transition:transform .65s}
+.gallery a:hover img{transform:scale(1.035)}
+.gallery span{display:block;margin:16px 0 5px;color:#725d4d;letter-spacing:.13em;font-size:10px}
+.studio,.contact{background:#efeae2}
+.studio .wrap,.tools .wrap{display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:center}
+.material{aspect-ratio:1.22}
+.studio h2,.tools h2{margin-top:20px}
+.studio p:not(.label),.tools p:not(.label){max-width:48ch;line-height:1.85;margin:24px 0}
+.services a{display:flex;justify-content:space-between;font-size:clamp(24px,2.6vw,40px);font-weight:500;border-top:1px solid #d9d1c7;padding:22px 0;transition:color .25s}
+.services a:hover{color:#731957}
+.tools{background:#351a38;color:#fffaf4}
+.review,.contact{text-align:center;padding:clamp(60px,7vw,110px) 6%}
+.review blockquote{font-size:clamp(28px,3vw,52px);line-height:1.22;max-width:840px;margin:24px auto}
+.contact a{margin-top:22px}
+@media(max-width:760px){
+.hero .wrap{min-height:clamp(580px,90svh,810px);padding:95px 0 28px}
+.hero:before{background:linear-gradient(#201413ae,transparent 25%,#170e109e 50%,#170d10ea)}
+.scene{object-position:66% center}
+.intro{margin:auto 0 0;padding:64px 0 36px}
+.home h1{font-size:clamp(39px,10.5vw,66px);margin:18px 0 26px;line-height:1.06}
+.home h1 em{display:block;max-width:13ch}
+.label{font-size:9px;letter-spacing:.16em}
+.intro .label:before{width:24px}
+.actions{gap:16px}
+.actions a:first-child{padding:14px;gap:8px}
+.home .actions a,.heading a{font-size:12px}
+.controls{gap:12px;flex-wrap:wrap}
+.controls div{order:-1;width:100%;border:none;margin:0;padding:0}
+.controls a{font-size:12px}
+.heading{margin-bottom:22px;flex-wrap:wrap}
+.home h2{font-size:clamp(32px,8.9vw,50px)}
+.gallery,.studio .wrap,.tools .wrap{grid-template-columns:1fr;gap:28px}
+.gallery a div,.gallery a:first-child div{aspect-ratio:1.23;flex:auto}
+.tools p:not(.label){margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){.home *{transition:none!important}}

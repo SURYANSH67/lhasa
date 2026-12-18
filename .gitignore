@@ -1,0 +1,14 @@
+.DS_Store
+*.tsbuildinfo
+.env*
+!.env.example
+*.pem
+*.key
+*.sqlite*
+*.db
+*.log
+node_modules/
+.private-vastu/
+private_storage/
+.venv/
+__pycache__/
