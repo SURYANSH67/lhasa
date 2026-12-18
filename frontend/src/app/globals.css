@@ -95,12 +95,14 @@
   }
 
   .liquid-navbar--hero {
-    background: rgba(251, 248, 252, 0.92);
+    background: rgba(255, 244, 240, 0.58);
     border-bottom-color: rgba(226, 212, 229, 0.68);
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+
+  .liquid-navbar--hero a[href="/get-a-quote"] { border-radius: 999px; }
 
   .liquid-navbar--hero::before {
     background: linear-gradient(100deg, rgba(255,255,255,.42), transparent 48%, rgba(226,212,229,.18));

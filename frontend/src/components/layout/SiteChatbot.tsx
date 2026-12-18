@@ -7,7 +7,7 @@ type ChatMessage = { role: 'user' | 'assistant'; content: string };
 const starter: ChatMessage = { role: 'assistant', content: 'Hello! I can help with interiors, quotes, consultations, and Vastu. What are you planning for your space?' };
 const suggestions = ['How do I get a quote?', 'Can you help with Vastu?', 'Book a consultation'];
 
-export function SiteChatbot() {
+export function SiteChatbot({ standalone }: { standalone: boolean }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([starter]);
   const [draft, setDraft] = useState('');
@@ -41,7 +41,7 @@ export function SiteChatbot() {
 
   function handleSubmit(event: FormEvent) { event.preventDefault(); void sendMessage(); }
 
-  return <div className="fixed bottom-[5.25rem] right-5 z-[60] sm:bottom-[5.75rem]">
+  return <div className={`fixed right-5 z-[60] ${standalone ? 'bottom-5' : 'bottom-[5.25rem] sm:bottom-[5.75rem]'}`}>
     {open && <section aria-label="Lhasa website assistant" className="mb-3 flex h-[min(540px,calc(100dvh-120px))] w-[min(360px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-xl border border-sand-beige bg-soft-cream shadow-[0_12px_34px_-22px_rgba(48,35,28,.45)]">
       <header className="flex items-center justify-between bg-coffee-brown px-4 py-3.5 text-white">
         <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-full bg-white/15"><Sparkles className="h-4 w-4"/></span><div><p className="text-sm font-semibold">Lhasa Assistant</p><p className="text-[11px] text-white/75">Interior design guide</p></div></div>

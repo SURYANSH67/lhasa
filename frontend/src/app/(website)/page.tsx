@@ -8,7 +8,6 @@ import { ProcessWalkthrough } from '@/components/website/ProcessWalkthrough';
 import { WhyLhasa } from '@/components/website/WhyLhasa';
 import { Testimonial } from '@/components/website/Testimonial';
 import { CtaBanner } from '@/components/website/CtaBanner';
-import { TrustStats } from '@/components/website/TrustStats';
 import { FaqSection } from '@/components/website/FaqSection';
 
 export default function HomePage() {
@@ -16,8 +15,6 @@ export default function HomePage() {
     <main className="flex-1 bg-soft-cream">
       {/* Section 1: Hero */}
       <EditorialHero />
-
-      <TrustStats />
 
       {/* Section 2: Featured Projects */}
       <SelectedProjectsRow />

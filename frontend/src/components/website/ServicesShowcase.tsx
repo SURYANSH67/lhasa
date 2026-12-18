@@ -59,6 +59,10 @@ export function ServicesShowcase() {
                 <button
                   key={service.slug}
                   type="button"
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === 'mouse') setSelectedSlug(service.slug);
+                  }}
+                  onFocus={() => setSelectedSlug(service.slug)}
                   onClick={() => setSelectedSlug(service.slug)}
                   className={`w-full text-left py-4 px-3 flex items-center justify-between gap-4 transition-colors ${
                     isSelected

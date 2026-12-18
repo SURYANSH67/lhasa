@@ -30,8 +30,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     <Navbar />
     <div className={isStudio ? 'flex-1 flex flex-col' : 'public-site-theme flex-1 flex flex-col'}>{children}</div>
     <Footer />
-    {!isStudio && <SiteChatbot />}
-    <WhatsAppFloat />
+    {!isStudio && <SiteChatbot standalone={pathname === '/'} />}
+    {pathname !== '/' && <WhatsAppFloat />}
   </>;
 
   // Keep the data-entry CRM on native scrolling; smooth wheel scrolling is for the public site.

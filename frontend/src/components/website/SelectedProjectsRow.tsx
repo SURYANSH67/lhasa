@@ -19,7 +19,7 @@ export function SelectedProjectsRow() {
 
   return (
     <section
-      className="bg-warm-ivory/45 py-14 sm:py-16 lg:py-20 border-b border-sand-beige"
+      className="bg-warm-ivory/45 pt-7 pb-14 sm:pt-9 sm:pb-16 lg:pt-10 lg:pb-20 border-b border-sand-beige"
       id="selected-projects"
       aria-labelledby="featured-projects-heading"
     >
