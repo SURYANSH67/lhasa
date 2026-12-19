@@ -1,11 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Phone, Mail, MessageCircle, MapPin, Clock, Check, Send } from 'lucide-react';
+import { Phone, Mail, MessageCircle, MapPin, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
     name: '',
     phone: '',
@@ -16,8 +15,16 @@ export default function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.phone) return;
-    setSubmitted(true);
+    const body = [
+      form.name.trim(),
+      form.phone.trim(),
+      form.email.trim(),
+      form.city,
+      '',
+      form.message.trim(),
+    ].join('\r\n');
+    window.location.href =
+      'mailto:care@lhasainteriors.com?subject=Interior%20design%20enquiry&body=' + encodeURIComponent(body);
   };
 
   return (
@@ -33,8 +40,8 @@ export default function ContactPage() {
             for a <em className="italic font-normal text-muted-bronze">good conversation.</em>
           </h1>
           <p className="text-sm sm:text-base text-deep-espresso/75 leading-relaxed font-normal">
-            Visit our experience center in Greater Noida West, connect via WhatsApp for quick answers,
-            or submit an enquiry for your upcoming home or commercial space.
+            Visit our experience center in Greater Noida West, connect via WhatsApp for quick answers, or
+            submit an enquiry for your upcoming home or commercial space.
           </p>
         </div>
 
@@ -75,7 +82,9 @@ export default function ContactPage() {
                   <MapPin className="w-5 h-5 text-muted-bronze shrink-0 mt-0.5" />
                   <div>
                     <strong className="block text-deep-espresso">Lhasa Interiors Studio</strong>
-                    <span>Golden I, T3-841, Techzone 4, Greater Noida West, Uttar Pradesh 201306, Delhi NCR</span>
+                    <span>
+                      Golden I, T3-841, Techzone 4, Greater Noida West, Uttar Pradesh 201306, Delhi NCR
+                    </span>
                   </div>
                 </div>
 
@@ -84,7 +93,9 @@ export default function ContactPage() {
                   <div>
                     <strong className="block text-deep-espresso">Visiting Hours</strong>
                     <span>Monday – Saturday: 10:00 AM – 7:30 PM</span> <br />
-                    <span className="text-xs text-deep-espresso/60">Sunday: By prior confirmed appointment</span>
+                    <span className="text-xs text-deep-espresso/60">
+                      Sunday: By prior confirmed appointment
+                    </span>
                   </div>
                 </div>
               </div>
@@ -110,116 +121,119 @@ export default function ContactPage() {
 
           {/* Right Column: Direct Message Form */}
           <div className="lg:col-span-7 glass-panel rounded-2xl p-8 sm:p-10">
-            {submitted ? (
-              <div className="py-12 text-center space-y-4">
-                <div className="w-14 h-14 bg-emerald-50 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Check className="w-7 h-7" />
-                </div>
-                <h3 className="font-serif text-3xl text-deep-espresso">Thank you, {form.name}</h3>
-                <p className="text-sm text-deep-espresso/70 max-w-md mx-auto">
-                  Your message has been received by our client coordination team. A senior interior designer will get in touch with you shortly.
-                </p>
-                <div className="pt-6">
-                  <Button
-                    onClick={() => {
-                      setSubmitted(false);
-                      setForm({ name: '', phone: '', email: '', city: 'Noida', message: '' });
-                    }}
-                    variant="outline"
-                    size="sm"
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <h2 className="font-serif text-2xl text-deep-espresso mb-2">Send us a message</h2>
+              <p className="text-xs text-deep-espresso/60 mb-6">
+                Review and send the draft in your email app. If it doesn’t open, email
+                care@lhasainteriors.com.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2"
                   >
-                    Send Another Message
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <h2 className="font-serif text-2xl text-deep-espresso mb-2">Send us a message</h2>
-                <p className="text-xs text-deep-espresso/60 mb-6">
-                  Fill in your details below and we will contact you within 24 business hours.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2">
-                      Your Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Rohini Gupta"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full px-4 py-3 glass-input rounded-xl text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2">
-                      Mobile Number *
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="e.g. 9811002233"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="w-full px-4 py-3 glass-input rounded-xl text-sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="e.g. rohini@gmail.com"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full px-4 py-3 glass-input rounded-xl text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2">
-                      Property Location
-                    </label>
-                    <select
-                      value={form.city}
-                      onChange={(e) => setForm({ ...form, city: e.target.value })}
-                      className="w-full px-4 py-3 glass-input rounded-xl text-sm"
-                    >
-                      <option>Noida / Greater Noida West</option>
-                      <option>Delhi</option>
-                      <option>Gurugram</option>
-                      <option>Ghaziabad</option>
-                      <option>Faridabad</option>
-                      <option>Other / Remote Consultation</option>
-                    </select>
-                  </div>
+                    Your Name *
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    autoComplete="name"
+                    pattern=".*\S.*"
+                    required
+                    placeholder="e.g. Rohini Gupta"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="w-full px-4 py-3 glass-input rounded-xl text-sm"
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2">
-                    How can we help?
+                  <label
+                    htmlFor="contact-phone"
+                    className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2"
+                  >
+                    Mobile Number *
                   </label>
-                  <textarea
-                    rows={4}
-                    placeholder="Tell us about your space, carpet area, expected possession date, or specific questions..."
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  <input
+                    id="contact-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    pattern="[+]?(?: *[0-9]){7,15} *"
+                    title="Enter your phone number with digits and optional spaces."
+                    required
+                    placeholder="e.g. 9811002233"
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     className="w-full px-4 py-3 glass-input rounded-xl text-sm"
-                  ></textarea>
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="e.g. rohini@gmail.com"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full px-4 py-3 glass-input rounded-xl text-sm"
+                  />
                 </div>
 
-                <Button type="submit" variant="dark" size="lg" className="w-full sm:w-auto">
-                  <Send className="w-4 h-4 mr-2" /> Send Message ↗
-                </Button>
-              </form>
-            )}
+                <div>
+                  <label
+                    htmlFor="contact-city"
+                    className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2"
+                  >
+                    Property Location
+                  </label>
+                  <select
+                    id="contact-city"
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    className="w-full px-4 py-3 glass-input rounded-xl text-sm"
+                  >
+                    <option>Noida / Greater Noida West</option>
+                    <option>Delhi</option>
+                    <option>Gurugram</option>
+                    <option>Ghaziabad</option>
+                    <option>Faridabad</option>
+                    <option>Other / Remote Consultation</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2"
+                >
+                  How can we help?
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={4}
+                  placeholder="Tell us about your space, carpet area, expected possession date, or specific questions..."
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  className="w-full px-4 py-3 glass-input rounded-xl text-sm"
+                ></textarea>
+              </div>
+
+              <Button type="submit" variant="dark" size="lg" className="w-full sm:w-auto">
+                <Send className="w-4 h-4 mr-2" /> Open email draft ↗
+              </Button>
+            </form>
           </div>
         </div>
       </div>

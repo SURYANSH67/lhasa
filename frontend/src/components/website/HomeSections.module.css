@@ -1,0 +1,109 @@
+.section {
+  padding-block: var(--section-space);
+  scroll-margin-top: 77px;
+  color: var(--color-dark-walnut);
+}
+.portfolio {
+  padding-top: clamp(36px, 4vw, 64px);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  color: var(--color-coffee-brown);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+}
+.kicker::after {
+  content: '';
+  height: 1px;
+  width: 3rem;
+  background: var(--color-natural-wood);
+}
+.heading {
+  font-size: clamp(2rem, 3.6vw, 3.625rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.heading em {
+  color: var(--color-coffee-brown);
+}
+.link {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-coffee-brown);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.section :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-coffee-brown);
+  outline-offset: 3px;
+}
+.gallery {
+  display: grid;
+  gap: clamp(1.5rem, 2vw, 2.25rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gallery > a:first-child {
+  grid-column: 1/-1;
+}
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  aspect-ratio: 1.4;
+  background: var(--color-warm-ivory);
+}
+@media (min-width: 900px) {
+  .gallery {
+    grid-template-columns: 3fr 2fr;
+  }
+  .gallery > a:first-child {
+    grid-column: 1;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .gallery .photo {
+    aspect-ratio: 2.12;
+  }
+  .gallery > a:first-child .photo {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .single {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 5%;
+    align-items: center;
+  }
+}
+@media (max-width: 540px) {
+  .gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gallery .photo {
+    aspect-ratio: 1.55;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .section a img {
+    transition: transform 0.65s ease;
+  }
+  .section a:is(:hover, :focus-visible) img {
+    transform: scale(1.035);
+  }
+  .section a:active img {
+    transform: scale(1.01);
+  }
+}

@@ -1,23 +1,25 @@
 import { bedConcept } from './studio';
 import { collision, finish, fits, themes, type Item, type Design } from './interiors';
-import { residential } from './residential';
+import { resolveResidentialTheme, residential } from './residential';
 import type { Geometry } from './types';
 
 export function stylePiece(item: Item, theme: string): Item {
-  const p = residential[theme];
-  if (!p) return { ...item, color: themes[theme][2] };
+  const themeStyle = resolveResidentialTheme(theme);
+  const p = residential[themeStyle];
+  if (!p) return { ...item };
+  const woodColor = p.woodColor;
   if (bedConcept(item.asset) || ['bed', 'sofa', 'sectional', 'chair', 'curtain', 'rug'].includes(item.asset))
-    return { ...item, color: p.accent, material: 'Linen' };
+    return { ...item, color: p.accent, material: 'Linen', woodColor, themeStyle };
   if (['top', 'coffee-table'].includes(item.asset) && p.surface === 'Marble')
-    return { ...item, color: p.floor, material: 'Marble' };
+    return { ...item, color: p.floor, material: 'Marble', woodColor, themeStyle };
   if (['tub', 'toilet', 'basin', 'tile', 'mirror', 'rail', 'plant'].includes(item.asset)) return item;
-  return { ...item, color: p.timber === 'Oak' ? '#ceac82' : '#e5c8ab', material: p.timber };
+  return { ...item, color: p.woodColor, material: p.timber, woodColor, themeStyle };
 }
 
 export function applyStyle<T extends Design>(d: T, g: Geometry, theme: string, room?: number): T {
   const finishes = { ...d.finishes },
-    p = residential[theme];
-  const [wall, floor] = themes[theme];
+    p = residential[resolveResidentialTheme(theme)];
+  const [wall, floor] = themes[theme] || (p ? [p.wall, p.floor, p.accent] : ['#efe4d4', '#c3a785', '#946949']);
   for (const r of g.rooms) {
     if (room !== undefined && room !== r.id) continue;
     finishes[r.id] = {
@@ -25,7 +27,7 @@ export function applyStyle<T extends Design>(d: T, g: Geometry, theme: string, r
       theme,
       wall,
       floor,
-      ...(p ? { surface: p.surface, light: p.light, pattern: 'Paint' } : {}),
+      ...(p ? { surface: p.surface, light: p.light, pattern: p.wallFinish, ceiling: p.ceiling, wallTrim: p.woodColor } : {}),
     };
   }
   return {

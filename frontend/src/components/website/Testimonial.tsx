@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import styles from './HomeSections.module.css';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 
 interface VerifiedHighlight {
@@ -38,31 +39,58 @@ interface PlaceReviews {
 const mapsReviews =
   'https://www.google.com/maps/place/Lhasa+Interiors/@28.5906892,77.432546,17z/data=!4m8!3m7!1s0x390cef356222e805:0x25ba124354059f55!8m2!3d28.5906845!4d77.4351263!9m1!1b1!16s%2Fg%2F11vzsg59_r';
 
+function ReviewText({ text, pause }: { text: string; pause: () => void }) {
+  const ref = React.useRef<HTMLQuoteElement>(null);
+  const [expanded, setExpanded] = React.useState(false);
+  const [long, setLong] = React.useState(false);
+  React.useEffect(() => {
+    const element = ref.current;
+    if (!element || expanded) return;
+    const observer = new ResizeObserver(() => setLong(element.scrollHeight > element.clientHeight + 1));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [expanded, text]);
+  return (
+    <div className="w-full">
+      <blockquote
+        ref={ref}
+        className={`whitespace-pre-line break-words text-base leading-[1.7] text-[#453447] sm:text-[clamp(17px,1.25vw,20px)] ${expanded ? '' : 'line-clamp-4'}`}
+      >
+        {text}
+      </blockquote>
+      {long && (
+        <button
+          type="button"
+          className="mt-2 text-sm underline underline-offset-4"
+          aria-expanded={expanded}
+          onClick={() => {
+            pause();
+            setExpanded(!expanded);
+          }}
+        >
+          {expanded ? 'Show less' : 'Read full review'}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Testimonial() {
   const section = React.useRef<HTMLElement>(null);
   const [place, setPlace] = React.useState<PlaceReviews>();
   const [index, select] = React.useState(0);
   React.useEffect(() => {
-    if (!section.current || !window.IntersectionObserver) return;
     const controller = new AbortController();
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        fetch('/api/google-reviews', { signal: controller.signal })
-          .then((response) => (response.ok ? response.json() : undefined))
-          .then((data) => {
-            if (data?.reviews?.length) setPlace(data);
-          })
-          .catch(() => undefined);
-      },
-      { rootMargin: '240px' },
-    );
-    observer.observe(section.current);
-    return () => {
-      observer.disconnect();
-      controller.abort();
-    };
+    fetch('/api/google-reviews', { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : undefined))
+      .then((data) => {
+        if (data?.reviews?.length) {
+          setPlace(data);
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+        }
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
   }, []);
   const [paused, setPaused] = React.useState(false);
   const [hovering, setHovering] = React.useState(false);
@@ -73,154 +101,142 @@ export function Testimonial() {
     return () => window.clearTimeout(timer);
   }, [count, index, paused, hovering]);
 
-  const slides = place?.reviews ?? [undefined];
+  const reviews = place?.reviews ?? [];
+  const visibleReviews = reviews.length
+    ? [0, 1, 2].map((offset) => reviews[(index + offset) % reviews.length])
+    : [];
   const arrow =
-    'grid h-11 w-11 place-items-center rounded-full border border-[#601660]/40 bg-white/60 transition-colors hover:bg-white/80';
+    'grid size-11 place-items-center rounded-full border border-coffee-brown/30 text-coffee-brown hover:bg-white/80';
   return (
     <section
       ref={section}
-      className="relative isolate overflow-hidden bg-[#ead8ca] px-4 pt-12 pb-20 text-[#301937] sm:py-16 lg:py-[clamp(4rem,6.25vw,8rem)]"
+      className="scroll-mt-20 bg-[radial-gradient(ellipse_28%_40%_at_0%_0%,rgba(116,69,106,.13),transparent_72%),radial-gradient(ellipse_30%_35%_at_100%_100%,rgba(116,69,106,.11),transparent_72%),#faf6f2] text-dark-walnut"
       aria-labelledby="testimonial-heading"
     >
-      <img
-        src="/client-voices.png"
-        loading="lazy"
-        alt=""
-        className="absolute inset-0 -z-20 h-full w-full object-cover object-[72%_center] sm:object-[60%_center] lg:object-[center_65%]"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_18%,rgba(255,245,236,.82),rgba(255,240,228,.36)_42%,transparent_76%)]"
-      />
-      <div className="mx-auto max-w-[960px] sm:w-[90%] lg:w-[72vw] xl:w-[68vw]">
-        <div className="mb-8 text-center lg:mb-11">
-          <p className="flex items-center justify-center gap-5 text-xs font-semibold uppercase tracking-[.24em] text-[#601660] before:h-px before:w-[16%] before:bg-current before:opacity-30 after:h-px after:w-[16%] after:bg-current after:opacity-30 sm:text-sm">
-            Client Voices
+      <div className="site-width py-14 sm:py-20">
+        <div className="mx-auto max-w-[820px] text-center">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[.22em] text-coffee-brown before:mr-5 before:inline-block before:h-px before:w-12 before:align-middle before:bg-coffee-brown/40 after:ml-5 after:inline-block after:h-px after:w-12 after:align-middle after:bg-coffee-brown/40">
+            ✦ &nbsp; Client voices
           </p>
           <h2
             id="testimonial-heading"
-            className="mt-3 text-balance font-normal leading-tight tracking-tight text-[clamp(1.75rem,7.6vw,2.5rem)] lg:text-[clamp(2.5rem,3.5vw,3.4rem)]"
-            style={{ fontFamily: 'Georgia, serif' }}
+            className="text-[clamp(2rem,3.45vw,4rem)] font-medium leading-[1.12] tracking-[-.055em]"
           >
-            Trusted across <em className="whitespace-nowrap text-[#601660]">Delhi NCR.</em>
+            Trusted across <em className="text-coffee-brown">Delhi NCR.</em>
           </h2>
+          <p className="mt-3 text-base text-dark-walnut/65 sm:text-lg">
+            Real stories from our Google reviews.
+          </p>
+          {place && (
+            <a
+              href={mapsReviews}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex gap-2 text-sm font-medium text-coffee-brown hover:underline"
+            >
+              Google · {place.rating} ★ · {place.userRatingCount.toLocaleString('en-IN')} reviews ↗
+            </a>
+          )}
         </div>
         <div
-          className="grid rounded-[20px] border border-white/55 bg-[#fff8f7]/85 sm:bg-[#fff8f7]/75 px-5 py-6 shadow-[0_16px_42px_-20px_rgba(58,28,37,.4)] backdrop-blur-xl sm:px-10 sm:py-8"
+          className="mt-10 grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3"
           onPointerEnter={(e) => setHovering(e.pointerType === 'mouse')}
           onPointerLeave={() => setHovering(false)}
-          onFocusCapture={(e) => {
-            if (e.target.matches(':focus-visible')) setPaused(true);
-          }}
         >
-          {slides.map((review, n) => {
-            const author = review?.authorAttribution;
-            return (
-              <article
-                key={review?.name ?? 'client'}
-                aria-hidden={index !== n}
-                className={`col-start-1 row-start-1 flex min-w-0 flex-col ${index === n ? 'opacity-100' : 'invisible opacity-0'}`}
-              >
-                <div className="flex items-center gap-3 border-b border-[#52234c]/15 pb-4 sm:gap-5">
-                  <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e8d7dd] font-medium sm:h-14 sm:w-14">
-                    {author?.displayName
-                      ?.split(' ')
-                      .slice(0, 2)
-                      .map((word) => word[0])
-                      .join('') || testimonial.initials}
-                    {author?.photoUri && (
-                      <img
-                        src={author.photoUri}
-                        alt=""
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          e.currentTarget.hidden = true;
-                        }}
-                        className="absolute inset-0 h-full w-full object-cover"
-                      />
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <a
-                      href={author?.uri || place?.googleMapsUri}
-                      className="break-words font-semibold sm:text-lg"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {author?.displayName || testimonial.author}
-                    </a>
-                    <p className="mt-1 text-xs text-[#49374e] sm:text-sm">
-                      {review
-                        ? `${review.rating} ★  ·  ${review.relativePublishTimeDescription}`
-                        : testimonial.context}
-                    </p>
-                  </div>
-                  {review && (
-                    <span className="ml-auto hidden shrink-0 self-start rounded-full bg-[#610d69]/10 px-3 py-1 text-xs font-medium sm:block">
-                      Most relevant
-                    </span>
-                  )}
-                </div>
-                <blockquote className="my-5 line-clamp-6 sm:line-clamp-4 whitespace-normal break-words text-[15px] leading-relaxed sm:text-[17px]">
-                  {review ? review.text?.text : testimonial.quote}
-                </blockquote>
-                <a
-                  className="mt-auto inline-flex items-center gap-1 self-start text-sm underline underline-offset-2"
-                  href={review?.googleMapsUri || mapsReviews}
-                  target="_blank"
-                  rel="noopener noreferrer"
+          {visibleReviews.length ? (
+            visibleReviews.map((review, n) => {
+              const author = review.authorAttribution;
+              return (
+                <article
+                  key={review.name + n}
+                  className="relative flex min-h-[290px] flex-col rounded-2xl border border-[#eaded8] bg-white/65 p-6 text-left shadow-[0_16px_45px_-38px_rgba(60,25,55,.32)] sm:p-7"
                 >
-                  {review ? 'View on Google Maps' : 'Read our reviews on Google Maps'}{' '}
-                  <ArrowUpRight size={15} />
-                </a>
-              </article>
-            );
-          })}
-          {place?.attributions?.map((a) => (
-            <a key={a.provider} className="mt-2 text-xs" href={a.providerUri}>
-              {a.provider}
-            </a>
-          ))}
+                  <div
+                    aria-hidden="true"
+                    className="absolute right-5 top-3 text-5xl leading-none text-[#ead9de]"
+                  >
+                    “
+                  </div>
+                  <div className="mb-5 flex items-center gap-4">
+                    <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#eee2eb] text-lg font-semibold text-[#53164f]">
+                      {author.displayName
+                        .split(' ')
+                        .slice(0, 2)
+                        .map((w) => w[0])
+                        .join('')}
+                      {author.photoUri && (
+                        <img
+                          src={author.photoUri}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          onError={(event) => {
+                            event.currentTarget.hidden = true;
+                          }}
+                          className="absolute inset-0 size-full rounded-full object-cover"
+                        />
+                      )}
+                    </span>
+                    <div>
+                      <a
+                        href={author.uri || place?.googleMapsUri}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold"
+                      >
+                        {author.displayName}
+                      </a>
+                      <p className="mt-1 text-xs text-dark-walnut/55">Google Review</p>
+                    </div>
+                  </div>
+                  <span aria-hidden="true" className="mb-4 text-lg tracking-[.12em] text-[#53164f]">
+                    {'★'.repeat(review.rating)}
+                  </span>
+                  <blockquote className="line-clamp-5 text-sm leading-relaxed text-dark-walnut/85">
+                    {review.text?.text || 'Shared a review of Lhasa Interiors.'}
+                  </blockquote>
+                </article>
+              );
+            })
+          ) : (
+            <article className="mx-auto flex min-h-64 max-w-xl flex-col items-center justify-center rounded-2xl border border-[#e8ddd7] bg-white/80 p-8 text-center shadow-sm">
+              <span className="text-2xl text-[#53164f]">★★★★★</span>
+              <blockquote className="mt-4 text-base leading-relaxed">{testimonial.quote}</blockquote>
+              <p className="mt-4 font-semibold">{testimonial.author}</p>
+              <p className="text-sm text-dark-walnut/60">{testimonial.context}</p>
+              <a className="mt-4 underline" href={mapsReviews} target="_blank" rel="noopener noreferrer">
+                Read client reviews on Google Maps ↗
+              </a>
+            </article>
+          )}
         </div>
-        {count > 1 && (
-          <div className="relative mt-5 flex items-center justify-center gap-1 sm:gap-3 text-[#521557]">
+        {reviews.length > 1 && (
+          <div className="mt-8 flex justify-center gap-3">
             <button
               type="button"
               className={arrow}
               aria-label="Previous review"
-              onClick={() => select((index + count - 1) % count)}
+              onClick={() => select((index + reviews.length - 1) % reviews.length)}
             >
-              <ChevronLeft size={21} />
+              <ChevronLeft />
             </button>
-            <div className="flex rounded-full bg-white/55 px-1 backdrop-blur-md">
-              {slides.map((r, n) => (
-                <button
-                  key={r?.name}
-                  type="button"
-                  aria-label={`Show review ${n + 1} of ${count}`}
-                  aria-current={index === n || undefined}
-                  className="grid h-10 w-6 place-items-center"
-                  onClick={() => select(n)}
-                >
-                  <span className={`h-2 w-2 rounded-full bg-current ${n === index ? '' : 'opacity-30'}`} />
-                </button>
-              ))}
-            </div>
+            <span className="self-center text-sm text-dark-walnut/60">
+              {index + 1}–{Math.min(index + 3, reviews.length)} of {reviews.length}
+            </span>
             <button
               type="button"
               className={arrow}
               aria-label="Next review"
-              onClick={() => select((index + 1) % count)}
+              onClick={() => select((index + 1) % reviews.length)}
             >
-              <ChevronRight size={21} />
+              <ChevronRight />
             </button>
             <button
               type="button"
+              className={arrow}
               aria-label={paused ? 'Resume reviews' : 'Pause reviews'}
-              className="absolute right-0 grid h-9 w-9 place-items-center rounded-full bg-white/60 opacity-0 focus-visible:opacity-100 hover:opacity-100"
               onClick={() => setPaused(!paused)}
             >
-              {paused ? <Play size={14} /> : <Pause size={14} />}
+              {paused ? <Play size={16} /> : <Pause size={16} />}
             </button>
           </div>
         )}

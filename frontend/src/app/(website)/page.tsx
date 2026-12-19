@@ -10,9 +10,15 @@ import { Testimonial } from '@/components/website/Testimonial';
 import { CtaBanner } from '@/components/website/CtaBanner';
 import { FaqSection } from '@/components/website/FaqSection';
 
+export const metadata = {
+  title: 'Interior Designers in Delhi NCR',
+  description: 'Explore residential and commercial interiors by Lhasa Interiors in Delhi NCR. Browse projects, plan your rooms and book a design consultation.',
+  alternates: { canonical: '/' },
+};
+
 export default function HomePage() {
   return (
-    <main className="flex-1 bg-soft-cream">
+    <main id="home-content" tabIndex={-1} className="flex-1 bg-soft-cream">
       {/* Section 1: Hero */}
       <EditorialHero />
 

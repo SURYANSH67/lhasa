@@ -7,7 +7,8 @@ import PlanSheet from './PlanSheet';
 
 import ResidentialStyles from './ResidentialStyles';
 import { applyStyle, stylePiece, placementTip, suggestedDesign } from '@/lib/floorplan/designOptions';
-import { residential } from '@/lib/floorplan/residential';
+import { appendSavedVersion, commitHistory, redoHistory, undoHistory } from '@/lib/floorplan/history';
+import { residential, resolveResidentialTheme } from '@/lib/floorplan/residential';
 import { useMemo, useEffect, useRef, useState } from 'react';
 import { Undo2, Redo2, Save } from 'lucide-react';
 import type { InferenceResult } from '@/lib/floorplan/model';
@@ -16,7 +17,6 @@ import { detectFurniture } from '@/lib/floorplan/detect';
 import { request } from '@/lib/floorplan/projects';
 import {
   library,
-  themes,
   finish,
   initial,
   fits,
@@ -160,9 +160,10 @@ export default function LockedDesigner({
     }
   }, [key, d, past]);
   function commit(next: Project, base = d) {
-    history([...past.slice(-49), base]);
-    ahead([]);
-    set(next);
+    const state = commitHistory(base, next, past, future);
+    history(state.past);
+    ahead(state.future);
+    set(state.current);
     say('');
   }
   const [scan, scanAgain] = useState(0);
@@ -308,7 +309,7 @@ export default function LockedDesigner({
           angle: 0,
           x,
           y,
-          color: ['toilet', 'basin', 'tub'].includes(p[4]) ? '#f6f4ef' : themes[f.theme][2],
+          color: ['toilet', 'basin', 'tub'].includes(p[4]) ? '#f6f4ef' : residential[resolveResidentialTheme(f.theme)].accent,
           material: 'Matte',
         }
       : { ...p };
@@ -374,8 +375,7 @@ export default function LockedDesigner({
     mark([]);
   }
   async function save() {
-    const { versions: old, ...snapshot } = d;
-    const next = { ...d, versions: [snapshot, ...versions].slice(0, 8) };
+    const next = appendSavedVersion(d, versions);
     busy(true);
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -421,8 +421,11 @@ export default function LockedDesigner({
             room={f.name}
             current={f.theme}
             apply={(theme, all) => {
-              commit(applyStyle(d, g, theme, all ? undefined : roomId));
-              say(theme + ' applied to ' + (all ? 'the whole home' : f.name) + '.');
+              const before = appendSavedVersion(d, versions);
+              commit(applyStyle(before, g, theme, all ? undefined : roomId));
+              choose(0);
+              show(true);
+              say(theme + ' applied. Compare the before and after 3D plans below, or switch to the 2D plan.');
             }}
           />
         )}
@@ -535,9 +538,10 @@ export default function LockedDesigner({
               className={button}
               disabled={!past.length}
               onClick={() => {
-                ahead([d, ...future]);
-                set(past[past.length - 1]);
-                history(past.slice(0, -1));
+                const state = undoHistory(d, past, future);
+                ahead(state.future);
+                set(state.current);
+                history(state.past);
                 view(false);
               }}
             >
@@ -548,9 +552,10 @@ export default function LockedDesigner({
               className={button}
               disabled={!future.length}
               onClick={() => {
-                history([...past, d]);
-                set(future[0]);
-                ahead(future.slice(1));
+                const state = redoHistory(d, past, future);
+                history(state.past);
+                set(state.current);
+                ahead(state.future);
               }}
             >
               <Redo2 size={14} />
@@ -1535,12 +1540,12 @@ export default function LockedDesigner({
                   <select
                     aria-label="Theme"
                     className={field}
-                    value={f.theme}
+                    value={resolveResidentialTheme(f.theme)}
                     onChange={(e) => {
                       commit(applyStyle(d, g, e.target.value, roomId));
                     }}
                   >
-                    {Object.keys(themes).map((t) => (
+                    {Object.keys(residential).map((t) => (
                       <option key={t}>{t}</option>
                     ))}
                   </select>
@@ -1561,6 +1566,10 @@ export default function LockedDesigner({
                     <option>Walnut</option>
                     <option>Striped wallpaper</option>
                     <option>Tiles</option>
+                    <option>Plaster</option>
+                    <option>Limewash</option>
+                    <option>Panelled</option>
+                    <option>Concrete</option>
                   </select>
                   <h4 className={label}>Flooring</h4>
                   <FloorPicker
@@ -1569,7 +1578,7 @@ export default function LockedDesigner({
                     choose={(surface) =>
                       style({
                         surface,
-                        floor: floorFor(surface) ? '#ffffff' : themes[f.theme]?.[1] || '#c3a785',
+                        floor: floorFor(surface) ? '#ffffff' : residential[resolveResidentialTheme(f.theme)].floor,
                       })
                     }
                   />

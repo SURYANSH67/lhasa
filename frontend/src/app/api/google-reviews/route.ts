@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+const reviewCache = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600';
 
 export async function GET() {
   const key = process.env.GOOGLE_PLACES_API_KEY;
@@ -13,13 +14,13 @@ export async function GET() {
         'X-Goog-Api-Key': key,
         'X-Goog-FieldMask': 'rating,userRatingCount,googleMapsUri,reviews,attributions',
       },
-      cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3500),
     });
     if (!result.ok) return unavailable();
     const data = await result.json();
     if (!data.googleMapsUri || !data.reviews?.length) return unavailable();
-    return NextResponse.json(data, { headers: { 'Cache-Control': 'private, no-store' } });
+    return NextResponse.json(data, { headers: { 'Cache-Control': reviewCache } });
   } catch {
     return unavailable();
   }

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:themes": "node --test tests/residential-themes.test.cjs",
     "build:vastu-assets": "node scripts/build-vastu-assets.mjs"
   },
   "dependencies": {

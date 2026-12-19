@@ -3,8 +3,7 @@ import { type Texture } from 'three';
 import type { Item } from '@/lib/floorplan/interiors';
 
 type XYZ = [number, number, number];
-const timber = '#70472f',
-  ivory = '#fff7e8',
+const ivory = '#fff7e8',
   linen = '#e6daca',
   brass = '#b38b4e';
 function Cushion({
@@ -46,6 +45,10 @@ function Disk({ pos, r, h, color }: { pos: XYZ; r: number; h: number; color: str
 }
 export default function Furnishing({ i, map, night }: { i: Item; map: Texture | null; night: boolean }) {
   const { w, d, h, color } = i;
+  const timber = i.woodColor || '#70472f';
+  const artDeco = i.themeStyle === 'Art Deco';
+  const midCentury = i.themeStyle === 'Mid-Century Modern';
+  const classicPanel = ['Modern Luxury', 'Neo-Classical', 'Traditional Indian'].includes(i.themeStyle || '');
   return (
     <group scale={[w, h, d]}>
       {i.asset === 'wardrobe' && (
@@ -54,6 +57,9 @@ export default function Furnishing({ i, map, night }: { i: Item; map: Texture | 
           {[0, 1, 2, 3].map((n) => (
             <group key={n} position={[(n - 1.5) * 0.247, 0, 0]}>
               <Cushion size={[0.244, 0.954, 0.055]} pos={[0, 0.5, 0.45]} color={color} map={map} r={0.003} />
+              {(artDeco || classicPanel) && [-1, 1].map((side) => (
+                <Cushion key={side} size={[0.009, 0.78, 0.01]} pos={[side * 0.103, 0.5, 0.485]} color={artDeco ? brass : timber} r={0.003} />
+              ))}
               <Cushion
                 size={[0.008, 0.29, 0.026]}
                 pos={[n % 2 ? -0.098 : 0.098, 0.48, 0.489]}
@@ -103,6 +109,12 @@ export default function Furnishing({ i, map, night }: { i: Item; map: Texture | 
         <>
           <Cushion size={[0.96, 0.26, 0.95]} pos={[0, 0.23, 0]} color={timber} r={0.023} />
           <Cushion size={[1, 0.94, 0.067]} pos={[0, 0.53, -0.466]} color={timber} r={0.015} />
+          {artDeco && [-0.36, -0.18, 0, 0.18, 0.36].map((x) => (
+            <Cushion key={x} size={[0.018, 0.72, 0.014]} pos={[x, 0.53, -0.382]} color={brass} r={0.006} />
+          ))}
+          {classicPanel && [-0.31, -0.1, 0.1, 0.31].map((x) => (
+            <Cushion key={x} size={[0.014, 0.62, 0.012]} pos={[x, 0.53, -0.382]} color={i.themeStyle === 'Traditional Indian' ? brass : '#d6bd9b'} r={0.004} />
+          ))}
           <Cushion size={[0.94, 0.56, 0.06]} pos={[0, 0.69, -0.427]} color="#b8a48b" r={0.025} />
           <Cushion size={[0.95, 0.23, 0.93]} pos={[0, 0.45, 0.02]} color={ivory} />
           <Cushion size={[0.995, 0.14, 0.654]} pos={[0, 0.57, 0.17]} color={linen} />
@@ -128,6 +140,12 @@ export default function Furnishing({ i, map, night }: { i: Item; map: Texture | 
               />
             </group>
           ))}
+          {[-1, 1].flatMap((x) => [-1, 1].map((z) => (
+            <mesh key={`${x}-${z}`} position={[x * 0.39, 0.055, z * 0.39]} castShadow>
+              <cylinderGeometry args={midCentury ? [0.025, 0.045, 0.11, 8] : [0.034, 0.034, 0.11, 10]} />
+              <meshStandardMaterial color={timber} roughness={0.56} />
+            </mesh>
+          )))}
         </>
       )}
       {i.asset === 'side-table' && (
@@ -216,6 +234,13 @@ export default function Furnishing({ i, map, night }: { i: Item; map: Texture | 
               />
             </group>
           ))}
+          {artDeco && <Cushion size={[0.88, 0.025, 0.02]} pos={[0, 0.365, 0.447]} color={brass} r={0.008} />}
+          {[-1, 1].flatMap((x) => [-1, 1].map((z) => (
+            <mesh key={`${x}-${z}`} position={[x * 0.39, 0.08, z * 0.36]} castShadow>
+              <cylinderGeometry args={midCentury ? [0.025, 0.055, 0.16, 8] : [0.035, 0.035, 0.16, 10]} />
+              <meshStandardMaterial color={timber} roughness={0.56} />
+            </mesh>
+          )))}
         </>
       )}
     </group>

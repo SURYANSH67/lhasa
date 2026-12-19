@@ -45,14 +45,21 @@ export function Navbar() {
 
   return (
     <header
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && isOpen) {
+          setIsOpen(false);
+          event.currentTarget.querySelector<HTMLButtonElement>('[aria-label="Toggle Navigation"]')?.focus();
+        }
+      }}
       className={cn(
         'liquid-navbar z-50 w-full transition-all duration-300',
         isHome ? 'fixed top-0 inset-x-0' : 'sticky top-0',
-        'py-4', transparentTop && 'liquid-navbar--hero'
+        'py-3.5', transparentTop && 'liquid-navbar--hero'
       )}
     >
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 flex items-center justify-between gap-6">
+      <div className="site-width min-h-12 flex items-center justify-between gap-6">
         {/* Left: LHASA INTERIORS Logo */}
+        {isHome && <a href="#home-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">Skip to content</a>}
         <Link href="/" className="flex items-center gap-3.5 group shrink-0" aria-label="Lhasa Interiors Home">
           <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 transition-transform duration-300 group-hover:scale-105">
             <Image
@@ -79,10 +86,11 @@ export function Navbar() {
         {/* Centre: Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-8 text-[13.5px] font-sans text-dark-walnut"
+          className="hidden lg:flex items-center gap-5 xl:gap-8 text-[13.5px] font-sans text-dark-walnut"
         >
           <Link
             href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
             className={cn(
               'py-1 transition-colors relative',
               pathname === '/' ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
@@ -93,6 +101,7 @@ export function Navbar() {
 
           <Link
             href="/projects"
+            aria-current={pathname === "/projects" ? "page" : undefined}
             className={cn(
               'py-1 transition-colors',
               pathname.startsWith('/projects') ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
@@ -104,12 +113,14 @@ export function Navbar() {
           {/* Services Dropdown */}
           <div
             className="relative"
-            onMouseEnter={() => setServicesOpen(true)}
+            onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setServicesOpen(false)}}
+            onKeyDown={e=>{if(e.key==='Escape'){setServicesOpen(false);e.currentTarget.querySelector('button')?.focus()}}}
+            onPointerEnter={e=>{if(e.pointerType==='mouse'){setToolsOpen(false);setServicesOpen(true)}}}
             onMouseLeave={() => setServicesOpen(false)}
           >
             <button
               type="button"
-              onClick={() => setServicesOpen((prev) => !prev)}
+              onClick={e => setServicesOpen(e.detail && window.matchMedia('(hover: hover)').matches ? true : !servicesOpen)}
               aria-expanded={servicesOpen}
               className={cn(
                 'flex items-center gap-1 py-1 transition-colors',
@@ -122,7 +133,7 @@ export function Navbar() {
 
             {servicesOpen && (
               <div className="absolute top-full -left-4 pt-2 w-64 z-50">
-                <div className="bg-soft-cream border border-sand-beige rounded-md py-2 shadow-[0_8px_24px_-18px_rgba(48,35,28,.2)]">
+                <div className="max-h-[calc(100dvh-88px)] overflow-y-auto bg-soft-cream border border-sand-beige rounded-xl py-2 shadow-[0_8px_24px_-18px_rgba(48,35,28,.2)]">
                   {serviceMenuLinks.map((item) => (
                     <Link
                       key={item.href}
@@ -148,6 +159,7 @@ export function Navbar() {
 
           <Link
             href="/about"
+            aria-current={pathname === "/about" ? "page" : undefined}
             className={cn(
               'py-1 transition-colors',
               pathname === '/about' ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
@@ -158,6 +170,7 @@ export function Navbar() {
 
           <Link
             href="/contact"
+            aria-current={pathname === "/contact" ? "page" : undefined}
             className={cn(
               'py-1 transition-colors',
               pathname === '/contact' ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
@@ -177,7 +190,7 @@ export function Navbar() {
         <div className="flex items-center gap-3">
           <Link
             href="/get-a-quote"
-            className="hidden sm:inline-flex items-center gap-2 bg-coffee-brown text-soft-cream px-5 py-2.5 rounded-md text-[13px] font-medium hover:bg-dark-walnut transition-colors"
+            className="hidden sm:inline-flex items-center gap-2 bg-coffee-brown text-soft-cream min-h-12 px-6 py-2.5 rounded-full text-[13px] font-medium hover:bg-dark-walnut transition-colors"
           >
             <span>Get a Quote</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -197,7 +210,7 @@ export function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {isOpen && (
-        <div className="lg:hidden bg-warm-ivory border-b border-sand-beige px-6 py-6 space-y-4 shadow-lg text-dark-walnut">
+        <div className="lg:hidden max-h-[calc(100dvh-90px)] overflow-y-auto bg-warm-ivory border-b border-sand-beige px-6 py-6 space-y-4 shadow-lg text-dark-walnut">
           <div className="grid grid-cols-1 gap-3 text-[15px] font-medium">
             <Link href="/" onClick={() => setIsOpen(false)} className="py-1 hover:text-coffee-brown">
               Home

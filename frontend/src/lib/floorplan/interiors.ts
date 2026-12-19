@@ -81,6 +81,10 @@ export type Item = {
   angle: number;
   color: string;
   material: string;
+  /** Theme wood finish used by built-in furniture while color remains the upholstery/primary finish. */
+  woodColor?: string;
+  /** Resolved interior style used to select compatible built-in furnishing details. */
+  themeStyle?: string;
 };
 export type Finish = {
   name: string;
@@ -91,6 +95,7 @@ export type Finish = {
   pattern: string;
   surface: string;
   theme: string;
+  wallTrim?: string;
 };
 export type Design = {
   scale: number;
@@ -105,13 +110,13 @@ export function finish(room: Room, d: Design): Finish {
   return (
     d.finishes[room.id] ?? {
       name: room.label === 'room' ? 'Room ' + (room.id + 1) : room.label,
-      wall: '#efe4d4',
-      floor: '#c3a785',
-      ceiling: '#fffdf8',
-      light: 1,
-      pattern: 'Paint',
-      surface: 'Oak',
-      theme: 'Warm Neutral',
+      wall: residential['Modern Contemporary'].wall,
+      floor: residential['Modern Contemporary'].floor,
+      ceiling: residential['Modern Contemporary'].ceiling,
+      light: residential['Modern Contemporary'].light,
+      pattern: residential['Modern Contemporary'].wallFinish,
+      surface: residential['Modern Contemporary'].surface,
+      theme: 'Modern Contemporary',
     }
   );
 }

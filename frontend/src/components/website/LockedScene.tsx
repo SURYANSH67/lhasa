@@ -9,6 +9,7 @@ import * as T from 'three';
 import type { Geometry, Pt, Wall } from '@/lib/floorplan/types';
 import { inside, finish, type Design, type Item } from '@/lib/floorplan/interiors';
 import { pointSegDist } from '@/lib/floorplan/vectorize';
+import { residential, resolveResidentialTheme } from '@/lib/floorplan/residential';
 
 function usePattern(name: string) {
   const invalidate = useThree((state) => state.invalidate);
@@ -22,7 +23,7 @@ function usePattern(name: string) {
       texture.colorSpace = T.SRGBColorSpace;
       return texture;
     }
-    if (!['Marble', 'Oak', 'Walnut', 'Tiles', 'Striped wallpaper', 'Linen'].includes(name)) return null;
+    if (!['Marble', 'Oak', 'Walnut', 'Tiles', 'Striped wallpaper', 'Linen', 'Concrete', 'Panelled', 'Limewash', 'Plaster'].includes(name)) return null;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 256;
     const ctx = canvas.getContext('2d')!;
@@ -58,6 +59,24 @@ function usePattern(name: string) {
       for (let i = 0; i < 256; i += 4) {
         ctx.fillRect(i, 0, 1, 256);
         ctx.fillRect(0, i, 256, 1);
+      }
+    } else if (name === 'Panelled') {
+      for (let i = 0; i < 256; i += 48) {
+        ctx.fillStyle = 'rgba(91,62,42,.09)';
+        ctx.fillRect(i, 0, 2, 256);
+        ctx.fillStyle = 'rgba(255,255,255,.22)';
+        ctx.fillRect(i + 3, 0, 1, 256);
+      }
+    } else if (name === 'Concrete' || name === 'Plaster' || name === 'Limewash') {
+      let seed = name === 'Concrete' ? 29 : name === 'Limewash' ? 53 : 37;
+      const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const count = name === 'Concrete' ? 950 : name === 'Limewash' ? 420 : 240;
+      for (let n = 0; n < count; n++) {
+        const alpha = name === 'Concrete' ? 0.025 + random() * 0.08 : 0.018 + random() * 0.045;
+        ctx.fillStyle = `rgba(75,65,55,${alpha})`;
+        const x = random() * 256,
+          y = random() * 256;
+        ctx.fillRect(x, y, name === 'Limewash' ? 1.2 + random() * 4 : 1 + random() * 2, name === 'Limewash' ? 8 + random() * 20 : 1 + random() * 2);
       }
     } else {
       let seed = 17;
@@ -253,9 +272,10 @@ function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: D
   const parts: JSX.Element[] = [];
   function block(a: number, b: number, low: number, high: number, glass = false) {
     if (b <= a || high <= low) return;
+    const partIndex = parts.length;
     parts.push(
       <mesh
-        key={parts.length}
+        key={`wall-${partIndex}`}
         castShadow={!glass}
         receiveShadow
         position={[(a + b) / 2 / s, (low + high) / 2, 0]}
@@ -271,6 +291,39 @@ function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: D
         />
       </mesh>,
     );
+    // Panelled themes get actual shallow moulding geometry, split with the wall
+    // sections so doors and windows remain open and in their original positions.
+    const segmentWidth = (b - a) / s;
+    if (!glass && f.pattern === 'Panelled' && low < 0.01 && high >= 1.3 && segmentWidth > 0.55) {
+      const count = Math.max(1, Math.floor(segmentWidth / 1.05));
+      const cell = segmentWidth / count;
+      const panelTop = Math.min(1.34, high - 0.12);
+      const panelBottom = 0.22;
+      const bar = 0.035;
+      if (panelTop - panelBottom > 0.5) {
+        for (let n = 0; n < count; n++) {
+          const width = cell - 0.14;
+          if (width < 0.2) continue;
+          const center = (a + b) / (2 * s) + (n - (count - 1) / 2) * cell;
+          const z = w.thickness / s / 2 + 0.012;
+          const height = panelTop - panelBottom;
+          const frame = (x: number, y: number, ww: number, hh: number) => (
+            <mesh key={`${n}-${x}-${y}`} position={[x, y, 0]} castShadow>
+              <boxGeometry args={[ww, hh, 0.018]} />
+              <meshStandardMaterial color={f.wallTrim || '#a7835e'} roughness={0.58} />
+            </mesh>
+          );
+          parts.push(
+            <group key={`moulding-${partIndex}-${n}`} position={[center, 0, z]}>
+              {frame(-width / 2 + bar / 2, (panelTop + panelBottom) / 2, bar, height)}
+              {frame(width / 2 - bar / 2, (panelTop + panelBottom) / 2, bar, height)}
+              {frame(0, panelTop - bar / 2, width, bar)}
+              {frame(0, panelBottom + bar / 2, width, bar)}
+            </group>,
+          );
+        }
+      }
+    }
   }
   for (const o of gaps) {
     const a = Math.max(last, o.t - o.width / 2),
@@ -337,7 +390,10 @@ function Floor({
   roof: boolean;
 }) {
   const f = finish(r, d),
-    map = usePattern(f.surface);
+    map = usePattern(f.surface),
+    theme = resolveResidentialTheme(f.theme),
+    palette = residential[theme],
+    decorativeFixture = ['Modern Luxury', 'Neo-Classical', 'Art Deco', 'Traditional Indian'].includes(theme);
   const shape = useMemo(() => {
     const points = (p: Pt[]) => p.map(([x, y]) => new T.Vector2(x / d.scale, -y / d.scale));
     const sh = new T.Shape(points(r.polygon));
@@ -365,6 +421,24 @@ function Floor({
           <meshStandardMaterial side={T.DoubleSide} color={f.ceiling} />
         </mesh>
       )}
+      <group position={[r.centroid[0] / d.scale, 0, r.centroid[1] / d.scale]}>
+        <mesh position={[0, 2.74, 0]} castShadow>
+          <cylinderGeometry args={[0.08, 0.08, 0.035, 24]} />
+          <meshStandardMaterial color={decorativeFixture ? '#c49b61' : palette.woodColor} metalness={decorativeFixture ? 0.52 : 0.12} roughness={0.42} />
+        </mesh>
+        <mesh position={[0, 2.56, 0]} castShadow>
+          <cylinderGeometry args={[0.012, 0.012, 0.33, 10]} />
+          <meshStandardMaterial color={decorativeFixture ? '#c49b61' : palette.woodColor} metalness={decorativeFixture ? 0.52 : 0.12} roughness={0.42} />
+        </mesh>
+        <mesh position={[0, 2.36, 0]} castShadow>
+          <cylinderGeometry args={decorativeFixture ? [0.24, 0.34, 0.17, 32] : [0.16, 0.25, 0.2, 24]} />
+          <meshStandardMaterial color={decorativeFixture ? '#f0dfc7' : '#fff2dc'} emissive="#ffbd6d" emissiveIntensity={night ? 0.7 : 0.12} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, 2.245, 0]}>
+          <sphereGeometry args={[0.065, 16, 12]} />
+          <meshStandardMaterial color="#fff4cf" emissive="#ffc978" emissiveIntensity={night ? 1.4 : 0.3} />
+        </mesh>
+      </group>
       <pointLight
         position={[r.centroid[0] / d.scale, 2.45, r.centroid[1] / d.scale]}
         intensity={f.light * (night ? 8 : 1.8)}
