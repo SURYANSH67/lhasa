@@ -109,16 +109,8 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
   const [manualRooms, setRooms] = useState<Record<VastuRoomKey, string>>(blankRooms);
   const [roomSizes, setRoomSizes] =
     useState<Record<VastuRoomKey, { width: string; length: string }>>(defaultRoomSizes);
-  const [interiorDesign, setInteriorDesign] = useState<VastuInteriorDesign>(() => {
-    if (typeof window === 'undefined') return {};
-    try {
-      return JSON.parse(
-        window.localStorage.getItem('lhasa-vastu-interior-draft-v1') || '{}',
-      ) as VastuInteriorDesign;
-    } catch {
-      return {};
-    }
-  });
+  const [interiorDesign, setInteriorDesign] = useState<VastuInteriorDesign>({});
+  const [draftLoaded, setDraftLoaded] = useState(false);
   const [client, setClient] = useState({ name: '', phone: '', city: '' });
   const [localOnly,setLocalOnly]=useState(false);
   const [report, setReport] = useState<VastuReport | null>(null);
@@ -315,11 +307,26 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
   );
   useEffect(() => {
     try {
+      const stored = window.localStorage.getItem('lhasa-vastu-interior-draft-v1');
+      if (stored) {
+        const draft: unknown = JSON.parse(stored);
+        if (draft && typeof draft === 'object' && !Array.isArray(draft)) {
+          setInteriorDesign(draft as VastuInteriorDesign);
+        }
+      }
+    } catch {
+      /* Start with an empty draft if browser storage is unavailable. */
+    }
+    setDraftLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!draftLoaded) return;
+    try {
       window.localStorage.setItem('lhasa-vastu-interior-draft-v1', JSON.stringify(interiorDesign));
     } catch {
       /* Browser storage can be disabled; report submission remains available. */
     }
-  }, [interiorDesign]);
+  }, [interiorDesign, draftLoaded]);
 
   async function choosePlan(file?: File) {
     if (!file) return;

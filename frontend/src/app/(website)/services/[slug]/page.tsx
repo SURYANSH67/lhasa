@@ -21,7 +21,7 @@ export default function ServiceDetailPage({ params }: { params: { slug: string }
 
   return (
     <main className="py-12 sm:py-20 bg-transparent min-h-screen">
-      <div className="max-w-6xl mx-auto px-6">
+      <div className="site-width">
         {/* Breadcrumb / Back link */}
         <Link
           href="/services"

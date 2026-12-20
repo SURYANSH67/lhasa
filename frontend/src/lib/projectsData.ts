@@ -46,7 +46,7 @@ export const projectsData: Project[] = [
     area: '2,850 sq.ft.',
     timeline: '8 Weeks',
     year: '2025',
-    image: '/luxury-arch-plum.webp',
+    image: '/project-minimal-residence.webp',
     description:
       'An architectural residence balancing warm limewash arches, fluted walnut panelling, honed limestone, and sunlit living rituals.',
     story:
@@ -56,7 +56,7 @@ export const projectsData: Project[] = [
         name: 'Archway & Dining Pavilion',
         description:
           'Curved limewash arch framing a sculpted walnut dining table, woven pendant light, and sunlit greenery.',
-        image: '/luxury-arch-plum.webp',
+        image: '/project-minimal-residence.webp',
       },
       {
         name: 'Living Lounge',
@@ -82,7 +82,7 @@ export const projectsData: Project[] = [
     area: '1,950 sq.ft.',
     timeline: '7 Weeks',
     year: '2025',
-    image: '/hero-plum-luxury-4k.webp',
+    image: '/project-minimal-living.webp',
     description:
       'Sunlit drawing pavilion featuring fluted oak feature panelling, concealed storage seating, and layered neutral textures.',
     story:
@@ -91,7 +91,7 @@ export const projectsData: Project[] = [
       {
         name: 'Formal Drawing Room',
         description: 'Conversational seating layout anchored by textured limewash walls and brushed bronze lighting.',
-        image: '/hero-plum-luxury-4k.webp',
+        image: '/project-minimal-living.webp',
       },
       {
         name: 'Entry Forecourt & Foyer',
@@ -110,7 +110,7 @@ export const projectsData: Project[] = [
     area: '340 sq.ft.',
     timeline: '4 Weeks',
     year: '2025',
-    image: '/luxury-kitchen-plum.webp',
+    image: '/project-minimal-kitchen.webp',
     description:
       'Modular culinary architecture combining Boiling Water Proof carcasses, quartz waterfall counters, and tall pantry organization.',
     story:
@@ -119,7 +119,7 @@ export const projectsData: Project[] = [
       {
         name: 'Central Breakfast Island',
         description: 'Continuous quartz slab island with concealed storage and warm pendant light.',
-        image: '/luxury-kitchen-plum.webp',
+        image: '/project-minimal-kitchen.webp',
       },
       {
         name: 'Tall Pantry & Appliance Bank',
@@ -138,7 +138,7 @@ export const projectsData: Project[] = [
     area: '480 sq.ft.',
     timeline: '5 Weeks',
     year: '2026',
-    image: '/luxury-bedroom-plum.webp',
+    image: '/project-minimal-bedroom.webp',
     description:
       'Acoustic fabric bed backing, integrated floating side consoles, soft olive drapery, and walk-in wardrobe joinery.',
     story:
@@ -147,7 +147,7 @@ export const projectsData: Project[] = [
       {
         name: 'Master Sleeping Pavilion',
         description: 'Floating upholstered bed frame with warm 2700K indirect bedside sconces.',
-        image: '/luxury-bedroom-plum.webp',
+        image: '/project-minimal-bedroom.webp',
       },
       {
         name: 'En-Suite Bath & Vanity',
@@ -166,7 +166,7 @@ export const projectsData: Project[] = [
     area: '2,200 sq.ft.',
     timeline: '6 Weeks',
     year: '2026',
-    image: '/service-office.jpg',
+    image: '/project-minimal-office.webp',
     description:
       'Calm wood-lined executive office featuring acoustic wall slats, ergonomic conference table, and daylight glazing.',
     story:
@@ -175,7 +175,7 @@ export const projectsData: Project[] = [
       {
         name: 'Principal Boardroom',
         description: 'Sculpted solid timber table with acoustic wood wall baffling and framed garden light.',
-        image: '/service-office.jpg',
+        image: '/project-minimal-office.webp',
       },
       {
         name: 'Client Consultation Lounge',
@@ -194,7 +194,7 @@ export const projectsData: Project[] = [
     area: '3,600 sq.ft.',
     timeline: '9 Weeks',
     year: '2025',
-    image: '/luxury-forecourt-plum.webp',
+    image: '/project-minimal-hospitality.webp',
     description:
       'Tactile limestone forecourt, warm timber canopy entrance, and serene indoor-outdoor hospitality experience.',
     story:
@@ -203,7 +203,7 @@ export const projectsData: Project[] = [
       {
         name: 'Entry Courtyard & Timber Canopy',
         description: 'Monolithic stone plinth, brass water bowl, and slatted timber threshold in warm sunlight.',
-        image: '/luxury-forecourt-plum.webp',
+        image: '/project-minimal-hospitality.webp',
       },
       {
         name: 'Private Dining Lounge',

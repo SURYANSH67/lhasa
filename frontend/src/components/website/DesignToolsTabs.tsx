@@ -19,7 +19,7 @@ export function DesignToolsTabs() {
       <div className="absolute top-20 left-10 w-24 h-24 rounded-full bg-[#D9BDAA]/30 blur-2xl pointer-events-none animate-float-gentle" aria-hidden="true" />
       <div className="absolute bottom-20 right-10 w-16 h-16 rounded-full bg-[#925232]/10 blur-2xl pointer-events-none animate-float-gentle" style={{ animationDelay: '1.5s' }} aria-hidden="true" />
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+      <div className="site-width relative z-10">
         <ScrollRevealMotion direction="up" distance={40} delay={0} duration={0.8}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Column: Interactive Tab List */}

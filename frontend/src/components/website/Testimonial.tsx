@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import styles from './HomeSections.module.css';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 
 interface VerifiedHighlight {

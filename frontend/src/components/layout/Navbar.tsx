@@ -42,6 +42,7 @@ export function Navbar() {
 
   const isHome = pathname === '/';
   const transparentTop = isHome && !isScrolled;
+  const aboutTop = pathname === '/about' && !isScrolled;
 
   return (
     <header
@@ -52,12 +53,12 @@ export function Navbar() {
         }
       }}
       className={cn(
-        'liquid-navbar z-50 w-full transition-all duration-300',
-        isHome ? 'fixed top-0 inset-x-0' : 'sticky top-0',
-        'py-3.5', transparentTop && 'liquid-navbar--hero'
+        'liquid-navbar sticky top-0 z-50 w-full transition-shadow duration-300',
+        transparentTop && 'liquid-navbar--hero',
+        aboutTop && 'liquid-navbar--about'
       )}
     >
-      <div className="site-width min-h-12 flex items-center justify-between gap-6">
+      <div className="site-width site-header__bar flex items-center justify-between gap-3 lg:gap-6">
         {/* Left: LHASA INTERIORS Logo */}
         {isHome && <a href="#home-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">Skip to content</a>}
         <Link href="/" className="flex items-center gap-3.5 group shrink-0" aria-label="Lhasa Interiors Home">
@@ -86,7 +87,7 @@ export function Navbar() {
         {/* Centre: Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-5 xl:gap-8 text-[13.5px] font-sans text-dark-walnut"
+          className="hidden lg:flex items-center gap-[clamp(1rem,1.7vw,2rem)] text-[clamp(.875rem,1vw,1rem)] font-sans text-dark-walnut"
         >
           <Link
             href="/"

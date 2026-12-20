@@ -1,5 +1,5 @@
 import { HomeAccordion } from './HomeAccordion';
-import styles from './HomeSections.module.css';
+import { homeStyles as styles } from './HomeSections';
 
 const faqs = [
   {

@@ -17,7 +17,7 @@ export default function ProjectsPage() {
 
   return (
     <main className="py-10 sm:py-16 bg-soft-cream min-h-screen">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <div className="site-width">
         {/* Header */}
         <div className="max-w-3xl mb-12">
           <p className="text-[11px] uppercase tracking-[0.22em] text-coffee-brown font-medium mb-2.5">

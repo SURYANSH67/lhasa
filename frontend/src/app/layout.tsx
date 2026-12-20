@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/inter/wght-italic.css';
 import './globals.css';
+import '@/components/website/HomeSections.css';
 import 'lenis/dist/lenis.css';
 import { SiteChrome } from '@/components/layout/SiteChrome';
 
@@ -43,14 +46,6 @@ export default function RootLayout({
 
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body className="bg-soft-cream text-dark-walnut antialiased min-h-screen flex flex-col selection:bg-coffee-brown selection:text-soft-cream font-sans">
         {gaId && (
           <>

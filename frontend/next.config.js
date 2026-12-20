@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
+
 const nextConfig = {
   async rewrites() { return [{ source: "/api/floorplans/:path*", destination: (process.env.FLOORPLAN_API || "http://127.0.0.1:8000") + "/api/floorplans/:path*" }]; },
   async redirects() {
@@ -21,4 +23,8 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = (phase) => ({
+  ...nextConfig,
+  // Keep development assets separate from production builds.
+  distDir: phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next',
+});

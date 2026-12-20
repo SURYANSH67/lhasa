@@ -32,25 +32,10 @@ module.exports = {
         },
       },
       fontFamily: {
-        serif: [
-          'var(--font-serif)',
-          'Manrope',
-          'sans-serif',
-        ],
-        sans: [
-          'var(--font-sans)',
-          'Manrope',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          'Segoe UI',
-          'Roboto',
-          'sans-serif',
-        ],
-        display: [
-          'var(--font-serif)',
-          'Manrope',
-          'sans-serif',
-        ],
+        serif: ['var(--font-serif)'],
+        sans: ['var(--font-sans)'],
+        display: ['var(--font-serif)'],
+        mono: ['var(--font-sans)'],
       },
       borderRadius: {
         xs: '2px',

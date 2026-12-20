@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
-import styles from './HomeSections.module.css';
+import { homeStyles as styles } from './HomeSections';
 
 export function StudioStory() {
   return (

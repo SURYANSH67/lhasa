@@ -2,7 +2,7 @@
 import ConsultationFields from './ConsultationFields';
 import { emptyDetails, modes, readDetails } from '@/lib/consultationDetails';
 import { useRef, useState } from 'react';
-import { X, MessageCircle } from 'lucide-react';
+import { X, MessageCircle, Smartphone, QrCode, CreditCard } from 'lucide-react';
 type Status = {
   ref: string;
   paid: boolean;
@@ -403,6 +403,25 @@ export default function VastuConsultation({
             <div className="mt-4 flex items-center justify-between border-t pt-3 text-sm">
               Booking fee<strong className="text-lg text-coffee-brown">₹99</strong>
             </div>
+            {enabled && !status?.paid && (
+              <div className="mt-4 rounded-xl border border-sand-beige p-3">
+                <p className="text-sm font-semibold text-deep-espresso">Payment options</p>
+                <div className="mt-2 flex flex-wrap gap-2 text-xs text-coffee-brown">
+                  {[
+                    { label: 'UPI', Icon: Smartphone },
+                    { label: 'UPI QR', Icon: QrCode },
+                    { label: 'Credit / debit card', Icon: CreditCard },
+                  ].map(({ label, Icon }) => (
+                    <span key={label} className="inline-flex items-center gap-1.5 rounded-full border border-sand-beige px-3 py-1.5">
+                      <Icon size={15} aria-hidden="true" /> {label}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-deep-espresso/70">
+                  Choose an available method in secure Razorpay checkout. QR availability depends on your device and the merchant account.
+                </p>
+              </div>
+            )}
             {!status?.ref && (
               <div className="mt-3 flex items-center gap-3">
                 {step > 0 && (

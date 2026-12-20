@@ -96,9 +96,16 @@ An editorial, architectural web platform and studio management suite designed fo
 
 ### Communication and durable storage setup
 
+The website assistant uses `OPENAI_API_KEY` on the server and optionally `OPENAI_CHAT_MODEL`. Without a working key it answers common questions using the built-in Studio guide. Set up API billing and restart the web server after changing environment variables. Keep the key out of browser code and source control. The application rate limit is per process, so configure shared rate limiting at the hosting edge for production.
+
+The contact page also offers **Continue on WhatsApp**, which opens a prefilled chat with the studio. Visitors review and send the message in WhatsApp themselves. This link needs no API token.
+
+For automated customer updates, configure the existing WhatsApp Business outbox with `META_WHATSAPP_TOKEN`, `META_PHONE_NUMBER_ID`, and `META_GRAPH_API_VERSION`, plus MySQL and the private dispatch scheduler described above. Set `META_TEMPLATE_LANGUAGE` to the approved template language code, such as `en_US`. Configure approved templates matching the queued template names and language, and record customer consent before sending. See [Meta's WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview/).
+
 - Set `MYSQL_URL` to initialize the studio schema and persist the notification outbox.
 - WhatsApp delivery requires `META_WHATSAPP_TOKEN`, `META_PHONE_NUMBER_ID`, and `META_GRAPH_API_VERSION`; approved templates and consent checks are still required by the provider. Meta documents template sends through the versioned Cloud API messages endpoint ([WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview)).
 - Email delivery requires `RESEND_API_KEY` and `EMAIL_FROM`.
+- The contact form sends enquiries through Resend. Set `EMAIL_FROM` to a sender on your verified Resend domain, and optionally set `CONTACT_EMAIL_TO` to the studio inbox. Replies go to the visitor's email address. Restart the server after changing environment variables. For production, configure a shared rate limit at your hosting edge because the application limit is per server instance.
 - The queue endpoint deduplicates by idempotency key and refuses customer messages without explicit consent. No background sender is active until a deployment scheduler/worker and provider credentials are configured. CRM records are not migrated from browser localStorage automatically.
 
 ---

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 export default function ServicesPage() {
   return (
     <main className="py-16 sm:py-24 bg-soft-cream min-h-screen">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <div className="site-width">
         {/* Header */}
         <div className="max-w-3xl mb-16">
           <p className="text-[11px] uppercase tracking-[0.22em] text-coffee-brown font-medium mb-2.5">

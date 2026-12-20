@@ -9,27 +9,52 @@ export default function ContactPage() {
     name: '',
     phone: '',
     email: '',
-    city: 'Noida',
+    city: 'Noida / Greater Noida West',
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const body = [
-      form.name.trim(),
-      form.phone.trim(),
-      form.email.trim(),
-      form.city,
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [feedback, setFeedback] = useState('');
+
+  const openWhatsApp = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (!event.currentTarget.form?.reportValidity()) return;
+    const message = [
+      'Hello Lhasa Interiors, I would like to enquire about interior design.',
+      `Name: ${form.name.trim()}`,
+      `Mobile: ${form.phone.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `Location: ${form.city}`,
       '',
       form.message.trim(),
-    ].join('\r\n');
-    window.location.href =
-      'mailto:care@lhasainteriors.com?subject=Interior%20design%20enquiry&body=' + encodeURIComponent(body);
+    ].join('\n');
+    window.open(`https://wa.me/918448333561?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (status === 'sending') return;
+    setStatus('sending');
+    setFeedback('');
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Unable to send your message.');
+      setStatus('sent');
+      setFeedback('Thank you. Your message has been sent to our studio.');
+      setForm({ name: '', phone: '', email: '', city: 'Noida / Greater Noida West', message: '' });
+    } catch (error) {
+      setStatus('error');
+      setFeedback(error instanceof Error ? error.message : 'Unable to send your message. Please try again.');
+    }
   };
 
   return (
-    <main className="py-16 sm:py-24 bg-transparent min-h-screen">
-      <div className="max-w-7xl mx-auto px-6">
+    <main className="pt-8 pb-16 sm:pt-12 sm:pb-24 bg-transparent min-h-screen">
+      <div className="site-width">
         {/* Header */}
         <div className="max-w-3xl mb-16">
           <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-muted-bronze font-medium mb-2.5">
@@ -45,87 +70,55 @@ export default function ContactPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12">
           {/* Left Column: Direct Contact & Location Info */}
-          <div className="lg:col-span-5 space-y-8">
-            <div className="glass-panel rounded-2xl p-8 space-y-6">
-              <h2 className="font-serif text-2xl text-deep-espresso">Studio Details</h2>
+          <div className="lg:col-span-5 glass-panel rounded-2xl p-8 sm:p-10 flex flex-col gap-6">
+            <h2 className="font-serif text-2xl text-deep-espresso">Studio Details</h2>
 
-              <div className="space-y-4 text-sm text-deep-espresso/80">
-                <a
-                  href="tel:+918448333561"
-                  className="flex items-center gap-3 hover:text-muted-bronze transition-colors"
-                >
-                  <Phone className="w-5 h-5 text-muted-bronze shrink-0" />
-                  <span>+91-8448333561</span>
-                </a>
-
-                <a
-                  href="mailto:care@lhasainteriors.com"
-                  className="flex items-center gap-3 hover:text-muted-bronze transition-colors"
-                >
-                  <Mail className="w-5 h-5 text-muted-bronze shrink-0" />
-                  <span>care@lhasainteriors.com</span>
-                </a>
-
-                <a
-                  href="https://wa.me/918448333561"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-emerald-700 hover:text-emerald-800 transition-colors font-medium"
-                >
-                  <MessageCircle className="w-5 h-5 text-emerald-600 shrink-0" />
-                  <span>WhatsApp: +91-8448333561 ↗</span>
-                </a>
-
-                <div className="flex items-start gap-3 pt-2 border-t border-sand">
-                  <MapPin className="w-5 h-5 text-muted-bronze shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="block text-deep-espresso">Lhasa Interiors Studio</strong>
-                    <span>
-                      Golden I, T3-841, Techzone 4, Greater Noida West, Uttar Pradesh 201306, Delhi NCR
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3 pt-2 border-t border-sand">
-                  <Clock className="w-5 h-5 text-muted-bronze shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="block text-deep-espresso">Visiting Hours</strong>
-                    <span>Monday – Saturday: 10:00 AM – 7:30 PM</span> <br />
-                    <span className="text-xs text-deep-espresso/60">
-                      Sunday: By prior confirmed appointment
-                    </span>
-                  </div>
+            <div className="space-y-4 text-sm text-deep-espresso/80">
+              <a href="tel:+918448333561" className="flex items-center gap-3 hover:text-muted-bronze transition-colors">
+                <Phone className="w-5 h-5 text-muted-bronze shrink-0" />
+                <span>+91-8448333561</span>
+              </a>
+              <a href="mailto:care@lhasainteriors.com" className="flex items-center gap-3 hover:text-muted-bronze transition-colors">
+                <Mail className="w-5 h-5 text-muted-bronze shrink-0" />
+                <span>care@lhasainteriors.com</span>
+              </a>
+              <a href="https://wa.me/918448333561" target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-3 text-emerald-700 hover:text-emerald-800 transition-colors font-medium">
+                <MessageCircle className="w-5 h-5 text-emerald-600 shrink-0" />
+                <span>WhatsApp: +91-8448333561 ↗</span>
+              </a>
+              <div className="flex items-start gap-3 pt-2 border-t border-sand">
+                <MapPin className="w-5 h-5 text-muted-bronze shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block text-deep-espresso">Lhasa Interiors Studio</strong>
+                  <span>Golden I, T3-841, Techzone 4, Greater Noida West, Uttar Pradesh 201306, Delhi NCR</span>
                 </div>
               </div>
-
-              <div className="pt-4 border-t border-sand">
-                <Button href="/consultation" variant="bronze" size="sm" className="w-full">
-                  Book In-Person Studio Slot ↗
-                </Button>
+              <div className="flex items-start gap-3 pt-2 border-t border-sand">
+                <Clock className="w-5 h-5 text-muted-bronze shrink-0 mt-0.5" />
+                <div>
+                  <strong className="block text-deep-espresso">Visiting Hours</strong>
+                  <span>Monday – Saturday: 10:00 AM – 7:30 PM</span> <br />
+                  <span className="text-xs text-deep-espresso/60">Sunday: By prior confirmed appointment</span>
+                </div>
               </div>
             </div>
 
-            {/* Google Maps Embed */}
-            <div className="rounded-2xl overflow-hidden border border-white/60 h-64 relative shadow-md">
-              <iframe
-                title="Lhasa Interiors Studio Location Map"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="w-full h-full border-0"
-                src="https://maps.google.com/maps?q=Lhasa%20Interiors%20Golden%20I%20T3-841%20Greater%20Noida%20West&z=13&output=embed"
-              ></iframe>
+            <div className="mt-auto pt-4 border-t border-sand">
+              <Button href="/consultation" variant="bronze" size="sm" className="w-full">
+                Book In-Person Studio Slot ↗
+              </Button>
             </div>
           </div>
 
           {/* Right Column: Direct Message Form */}
-          <div className="lg:col-span-7 glass-panel rounded-2xl p-8 sm:p-10">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <h2 className="font-serif text-2xl text-deep-espresso mb-2">Send us a message</h2>
-              <p className="text-xs text-deep-espresso/60 mb-6">
-                Review and send the draft in your email app. If it doesn’t open, email
-                care@lhasainteriors.com.
+          <div className="lg:col-span-7 flex flex-col glass-panel rounded-2xl p-8 sm:p-10">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-6 lg:flex-1">
+              <h2 className="font-serif text-2xl text-deep-espresso">Send us a message</h2>
+              <p className="text-xs text-deep-espresso/60">
+                Send your enquiry by email or continue in WhatsApp to review and send it.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -140,6 +133,7 @@ export default function ContactPage() {
                     id="contact-name"
                     type="text"
                     autoComplete="name"
+                    maxLength={100}
                     pattern=".*\S.*"
                     required
                     placeholder="e.g. Rohini Gupta"
@@ -160,6 +154,7 @@ export default function ContactPage() {
                     id="contact-phone"
                     type="tel"
                     autoComplete="tel"
+                    maxLength={21}
                     pattern="[+]?(?: *[0-9]){7,15} *"
                     title="Enter your phone number with digits and optional spaces."
                     required
@@ -183,6 +178,8 @@ export default function ContactPage() {
                     id="contact-email"
                     type="email"
                     autoComplete="email"
+                    required
+                    maxLength={254}
                     placeholder="e.g. rohini@gmail.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -213,7 +210,7 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div>
+              <div className="flex flex-col lg:flex-1">
                 <label
                   htmlFor="contact-message"
                   className="block text-xs font-semibold uppercase tracking-wider text-deep-espresso/80 mb-2"
@@ -223,16 +220,28 @@ export default function ContactPage() {
                 <textarea
                   id="contact-message"
                   rows={4}
+                  required
+                  maxLength={4000}
                   placeholder="Tell us about your space, carpet area, expected possession date, or specific questions..."
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  className="w-full px-4 py-3 glass-input rounded-xl text-sm"
+                  className="w-full px-4 py-3 glass-input rounded-xl text-sm lg:flex-1"
                 ></textarea>
               </div>
 
-              <Button type="submit" variant="dark" size="lg" className="w-full sm:w-auto">
-                <Send className="w-4 h-4 mr-2" /> Open email draft ↗
-              </Button>
+              {feedback && <p role={status === 'error' ? 'alert' : 'status'} className={status === 'error' ? 'text-sm text-red-700' : 'text-sm text-emerald-700'}>{feedback}</p>}
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3">
+                <Button type="submit" variant="dark" size="lg" disabled={status === 'sending'} className="w-full sm:w-auto">
+                  <Send className="w-4 h-4 mr-2" /> {status === 'sending' ? 'Sending…' : 'Send message'}
+                </Button>
+                <button
+                  type="button"
+                  onClick={openWhatsApp}
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-700 px-7 py-3.5 text-sm sm:text-[15px] font-medium text-emerald-700 hover:bg-emerald-50 transition-colors"
+                >
+                  <MessageCircle className="h-4 w-4" /> Continue on WhatsApp ↗
+                </button>
+              </div>
             </form>
           </div>
         </div>

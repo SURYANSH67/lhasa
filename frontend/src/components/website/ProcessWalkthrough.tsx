@@ -1,4 +1,4 @@
-import styles from './HomeSections.module.css';
+import { homeStyles as styles } from './HomeSections';
 
 const stages = [
   ['Discovery & consultation', 'Tell us about your space, budget and timing.'],

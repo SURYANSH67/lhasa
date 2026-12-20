@@ -9,18 +9,13 @@ import {
   Phone,
   Mail,
   MapPin,
-  Instagram,
-  Linkedin,
-  Youtube,
-  House,
 } from 'lucide-react';
 import { toolLinks } from '@/lib/designTools';
-import { servicesData } from '@/lib/servicesData';
 
 const pages = [
   ['Home', '/'],
   ['Projects', '/projects'],
-  ['Services', '/services'],
+  ['All Services', '/services'],
   ['About Us', '/about'],
   ['Our Process', '/#process'],
   ['Contact', '/contact'],
@@ -29,6 +24,37 @@ const pages = [
 ];
 const heading = 'mb-4 text-[11px] uppercase tracking-[.18em] font-semibold text-[#dfc296]';
 const link = 'block py-1.5 text-sm text-white/85 hover:text-white hover:underline underline-offset-4';
+
+function SocialMark({ brand }: { brand: 'instagram' | 'linkedin' | 'youtube' }) {
+  if (brand === 'instagram') return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <defs>
+        <linearGradient id="footer-instagram-gradient" x1="0" y1="1" x2="1" y2="0">
+          <stop stopColor="#feda75" />
+          <stop offset=".35" stopColor="#fa7e1e" />
+          <stop offset=".65" stopColor="#d62976" />
+          <stop offset="1" stopColor="#4f5bd5" />
+        </linearGradient>
+      </defs>
+      <rect width="24" height="24" rx="6" fill="url(#footer-instagram-gradient)" />
+      <rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="none" stroke="white" strokeWidth="1.8" />
+      <circle cx="12" cy="12" r="3.5" fill="none" stroke="white" strokeWidth="1.8" />
+      <circle cx="17" cy="7" r="1.1" fill="white" />
+    </svg>
+  );
+  if (brand === 'linkedin') return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <rect width="24" height="24" rx="2" fill="#0A66C2" />
+      <path fill="white" d="M4.6 9h3.2v10.4H4.6zM6.2 4.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM10 9h3.1v1.4h.1a3.5 3.5 0 0 1 3.1-1.7c3.3 0 3.9 2.1 3.9 4.9v5.8H17v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.2H10z" />
+    </svg>
+  );
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
+      <path fill="#FF0000" d="M23.5 7.2a3 3 0 0 0-2.1-2.1C19.5 4.6 12 4.6 12 4.6s-7.5 0-9.4.5A3 3 0 0 0 .5 7.2C0 9 0 12 0 12s0 3 .5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.8.5-4.8.5-4.8s0-3-.5-4.8z" />
+      <path fill="white" d="M9.6 15.8V8.2l6.2 3.8z" />
+    </svg>
+  );
+}
 
 export function Footer() {
   const pathname = usePathname();
@@ -52,19 +78,19 @@ export function Footer() {
               Follow us on{' '}
               <span className="ml-2 flex gap-3">
                 {[
-                  [Instagram, 'https://www.instagram.com/lhasainteriors/'],
-                  [Linkedin, 'https://www.linkedin.com/'],
-                  [Youtube, 'https://www.youtube.com/'],
-                ].map(([Icon, href], i) => (
+                  ['instagram', 'https://www.instagram.com/lhasainteriors/'],
+                  ['linkedin', 'https://www.linkedin.com/company/lhasa-interiors/home/'],
+                  ['youtube', 'https://www.youtube.com/@lhasainteriors/featured'],
+                ].map(([brand, href], i) => (
                   <a
                     key={i}
                     className="grid size-9 place-items-center rounded-full border border-white/50 hover:bg-white/10"
-                    href={href as string}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={i === 0 ? 'Instagram' : i === 1 ? 'LinkedIn' : 'YouTube'}
                   >
-                    <Icon size={16} />
+                    <SocialMark brand={brand as 'instagram' | 'linkedin' | 'youtube'} />
                   </a>
                 ))}
               </span>
@@ -110,16 +136,6 @@ export function Footer() {
             />
           </div>
         </div>
-        <nav aria-label="All services" className="border-b border-white/20 py-5">
-          <h2 className={heading}>All services</h2>
-          <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
-            {servicesData.map((service) => (
-              <Link key={service.slug} href={'/services/' + service.slug} className={link}>
-                {service.title}
-              </Link>
-            ))}
-          </div>
-        </nav>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4 pt-5 pr-14 text-xs text-white/80">
           <p className="mr-auto">© {new Date().getFullYear()} Lhasa Interiors</p>
           <Link href="/privacy-policy">Privacy Policy</Link>

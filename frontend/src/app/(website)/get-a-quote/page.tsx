@@ -5,7 +5,7 @@ import { ShieldCheck, Clock, Award, FileSpreadsheet } from 'lucide-react';
 export default function GetAQuotePage() {
   return (
     <main className="min-h-screen bg-[#f8f5ef] px-0 pb-14 pt-10 sm:pb-20 sm:pt-14">
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+      <div className="site-width">
         <div className="mx-auto mb-8 max-w-3xl text-center sm:mb-9">
           <p className="mb-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-coffee-brown">
             Project estimate

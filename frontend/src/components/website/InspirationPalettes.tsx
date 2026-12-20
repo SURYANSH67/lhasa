@@ -45,7 +45,7 @@ export function InspirationPalettes() {
       <div className="absolute top-20 right-20 w-32 h-32 rounded-full bg-[#D9BDAA]/30 blur-2xl pointer-events-none animate-float-gentle" aria-hidden="true" />
       <div className="absolute bottom-20 left-20 w-24 h-24 rounded-full bg-[#925232]/10 blur-2xl pointer-events-none animate-float-gentle" style={{ animationDelay: '2s' }} aria-hidden="true" />
 
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+      <div className="site-width relative z-10">
         <ScrollRevealMotion direction="up" distance={40} delay={0} duration={0.8}>
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-14">
             <div>
