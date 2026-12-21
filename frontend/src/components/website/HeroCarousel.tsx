@@ -109,7 +109,7 @@ export function HeroCarousel() {
         <div className="inline-flex items-center gap-2 px-3 py-1 mb-6 rounded-full border border-warm-ivory/20 bg-deep-espresso/40 backdrop-blur-sm text-xs uppercase tracking-widest text-warm-ivory/90">
           <span>Interior design studio</span>
           <span className="text-muted-bronze">·</span>
-          <span>Est. 2012</span>
+          <span>Est. 2009</span>
         </div>
 
         <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-white max-w-4xl leading-[1.1] mb-6">

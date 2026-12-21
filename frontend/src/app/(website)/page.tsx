@@ -19,33 +19,15 @@ export const metadata = {
 export default function HomePage() {
   return (
     <main id="home-content" tabIndex={-1} className="flex-1 bg-soft-cream">
-      {/* Section 1: Hero */}
       <EditorialHero />
-
-      {/* Section 2: Featured Projects */}
       <SelectedProjectsRow />
-
       <ToolsSection />
-
-      {/* Section 4: Services */}
       <ServicesShowcase />
-
-      {/* Section 5: About Lhasa Interiors */}
       <StudioStory />
-
-      {/* Section 6: Design Process */}
       <ProcessWalkthrough />
-
-      {/* Section 7: Why Choose Us */}
       <WhyLhasa />
-
-      {/* Section 8: Testimonials */}
       <Testimonial />
-
-      {/* Section 9: Common Questions */}
       <FaqSection />
-
-      {/* Section 10: Consultation CTA */}
       <CtaBanner />
     </main>
   );

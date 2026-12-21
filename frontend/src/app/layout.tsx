@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
-import '@fontsource-variable/inter/wght.css';
-import '@fontsource-variable/inter/wght-italic.css';
 import './globals.css';
 import '@/components/website/HomeSections.css';
 import 'lenis/dist/lenis.css';
@@ -14,7 +12,7 @@ export const metadata: Metadata = {
     template: '%s | Lhasa Interiors',
   },
   description:
-    'Nature-inspired luxury residential and commercial interior design studio in Delhi NCR. Over 12 years and 2,000+ spaces crafted across Noida, Greater Noida, Delhi, Gurugram & Faridabad.',
+    'Nature-inspired luxury residential and commercial interior design studio in Delhi NCR. Since 2009, we’ve crafted 2,000+ spaces across Noida, Greater Noida, Delhi, Gurugram & Faridabad.',
   keywords: [
     'Lhasa Interiors',
     'Interior Design Delhi NCR',
@@ -46,6 +44,9 @@ export default function RootLayout({
 
   return (
     <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://maps.google.com" />
+      </head>
       <body className="bg-soft-cream text-dark-walnut antialiased min-h-screen flex flex-col selection:bg-coffee-brown selection:text-soft-cream font-sans">
         {gaId && (
           <>

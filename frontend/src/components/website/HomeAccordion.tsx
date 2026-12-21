@@ -1,20 +1,25 @@
 'use client';
 
 import { useId, useState } from 'react';
+import Link from 'next/link';
 import { Minus, Plus } from 'lucide-react';
 
 export function HomeAccordion({
   items,
+  initiallyOpen = true,
   numbered = false,
+  className = '',
 }: {
-  items: { q: string; a: string }[];
+  items: { q: string; a: string; link?: { href: string; label: string } }[];
+  initiallyOpen?: boolean;
   numbered?: boolean;
+  className?: string;
 }) {
-  const [active, setActive] = useState<number | null>(0);
+  const [active, setActive] = useState<number | null>(initiallyOpen ? 0 : null);
   const id = useId();
   return (
-    <div className="divide-y divide-[#471447]/15 border-y border-[#471447]/15">
-      {items.map(({ q, a }, i) => {
+    <div className={`divide-y divide-[#471447]/15 border-y border-[#471447]/15 ${className}`}>
+      {items.map(({ q, a, link }, i) => {
         const open = active === i;
         const panel = id + '-' + i;
         return (
@@ -48,6 +53,12 @@ export function HomeAccordion({
                   className={`max-w-[72ch] pb-6 pr-5 text-[15px] leading-relaxed text-dark-walnut/75 sm:text-base ${numbered ? 'pl-11' : ''}`}
                 >
                   {a}
+                  {link && (
+                    <Link href={link.href} tabIndex={open ? 0 : -1}
+                      className="mt-2 block w-fit font-medium text-coffee-brown underline underline-offset-4">
+                      {link.label}
+                    </Link>
+                  )}
                 </p>
               </div>
             </div>

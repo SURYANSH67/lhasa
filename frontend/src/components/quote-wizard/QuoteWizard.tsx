@@ -1,5 +1,6 @@
 'use client';
 
+import { PaymentPlanner } from '@/components/website/ProjectPlanning';
 import React, { useState, useEffect } from 'react';
 import {
   Check,
@@ -298,7 +299,7 @@ export function QuoteWizard() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full mx-auto">
       {quoteResult ? (
         <div className="bg-white border border-sand-beige rounded-2xl p-6 sm:p-12 shadow-[0_16px_42px_-20px_rgba(56,37,27,0.18)]">
           {/* Branded Quotation Document Header */}
@@ -426,39 +427,33 @@ export function QuoteWizard() {
           </div>
         </div>
       ) : (
-        <div className="bg-white border border-sand-beige rounded-2xl p-6 sm:p-10 shadow-[0_14px_38px_-22px_rgba(56,37,27,0.16)]">
-          {/* 7-Step Visual Header */}
-          <div className="mb-8 pb-6 border-b border-sand-beige">
-            <div className="flex items-center justify-between text-xs text-coffee-brown font-mono uppercase tracking-[0.16em] mb-3">
-              <span>Stage 0{step} of 07</span>
-              <span className="text-dark-walnut font-sans font-semibold">{steps[step - 1].title}</span>
-            </div>
-            <div className="w-full bg-warm-ivory h-1.5 rounded-full overflow-hidden">
-              <div
-                className="bg-coffee-brown h-full transition-all duration-300 rounded-full"
-                style={{ width: `${(step / 7) * 100}%` }}
-              />
-            </div>
-            <div className="hidden md:grid grid-cols-7 gap-2 mt-4">
-              {steps.map((s) => (
-                <button
-                  key={s.num}
-                  type="button"
-                  onClick={() => s.num < step && setStep(s.num)}
-                  disabled={s.num > step}
-                  className={`text-left text-[10.5px] transition-colors ${
-                    s.num === step
-                      ? 'text-coffee-brown font-semibold'
-                      : s.num < step
-                      ? 'text-dark-walnut/80 hover:text-coffee-brown cursor-pointer'
-                      : 'text-dark-walnut/35 cursor-not-allowed'
-                  }`}
-                >
-                  0{s.num}. {s.title}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="rounded-3xl border border-white bg-[#fffdfb] px-4 pb-6 shadow-[0_24px_70px_-38px_rgba(62,39,24,.42)] sm:rounded-[2rem] sm:px-8">
+          <nav aria-label="Estimate progress" className="-mx-4 mb-6 flex items-center justify-center gap-2 border-b border-[#dac9dc] px-3 py-5 sm:-mx-8 sm:gap-6">
+            {['Contact details', 'Project details', 'Review'].map((label, index) => {
+              const start = [1, 2, 7][index];
+              const active = step >= start && step < [2, 7, 8][index];
+              return (
+                <div key={label} className="flex items-center gap-2 sm:gap-6">
+                  {index > 0 && <span className="w-4 border-t border-[#c6ac99] sm:w-12" />}
+                  <button
+                    type="button"
+                    disabled={step <= start}
+                    aria-current={active ? 'step' : undefined}
+                    onClick={() => setStep(start)}
+                    className={`flex flex-col items-center gap-2 text-xs sm:flex-row sm:text-sm enabled:hover:underline ${active ? 'font-semibold text-[#491644]' : 'text-[#705e52]'}`}
+                  >
+                    <span className={`grid h-8 w-8 place-items-center rounded-full border ${active ? 'border-[#a98552] bg-[#491644] text-white shadow-md' : 'border-[#e6dbcf] bg-[#f5eef7]'}`}>
+                      {index + 1}
+                    </span>
+                    {label}
+                  </button>
+                </div>
+              );
+            })}
+          </nav>
+          {step > 1 && step < 7 && (
+            <p className="mb-3 text-sm text-coffee-brown">{steps[step - 1].title} · {step - 1} of 5</p>
+          )}
 
           {errorMsg && (
             <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 text-xs rounded-xl flex items-center gap-2">
@@ -471,11 +466,11 @@ export function QuoteWizard() {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-dark-walnut mb-1">
+                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
                   Customer details &amp; verification
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
-                  Start by verifying your contact number so your personalized quotation PDF is saved under your reference.
+                  Verify your mobile number to save your estimate.
                 </p>
               </div>
 
@@ -579,7 +574,7 @@ export function QuoteWizard() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-dark-walnut mb-1">
+                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
                   Property type &amp; location
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -683,7 +678,7 @@ export function QuoteWizard() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-dark-walnut mb-1">
+                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
                   Area &amp; room selection
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -774,7 +769,7 @@ export function QuoteWizard() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-dark-walnut mb-1">
+                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
                   Services required &amp; floor plan
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -866,7 +861,7 @@ export function QuoteWizard() {
           {step === 5 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-dark-walnut mb-1">
+                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
                   Materials &amp; finish preferences
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -960,7 +955,7 @@ export function QuoteWizard() {
           {step === 6 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-dark-walnut mb-1">
+                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
                   Budget &amp; project timeline
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -1022,7 +1017,7 @@ export function QuoteWizard() {
           {step === 7 && (
             <form onSubmit={handleCalculateAndSubmit} className="space-y-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-dark-walnut mb-1">
+                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
                   Final review &amp; quotation generation
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -1092,13 +1087,14 @@ export function QuoteWizard() {
                 onClick={handleNextStep}
                 className="inline-flex items-center gap-2 bg-coffee-brown text-soft-cream px-6 py-2.5 rounded-full text-xs font-medium hover:bg-dark-walnut transition-colors"
               >
-                <span>Next Stage</span>
+                <span>Next<span className="hidden sm:inline">: {steps[step].title}</span></span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
       )}
+      <div className="no-print"><PaymentPlanner key={quoteResult?.quoteId || "preview"} total={quoteResult?.grandTotal} /></div>
     </div>
   );
 }

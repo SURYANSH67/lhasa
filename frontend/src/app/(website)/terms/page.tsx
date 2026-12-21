@@ -1,3 +1,4 @@
+import { Delivery } from '@/components/website/ProjectPlanning';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
@@ -41,6 +42,7 @@ export default function TermsPage() {
             </p>
             </div>
           </section>
+          <Delivery terms />
         </div>
         <div className="flex justify-end mt-6">
           <Link

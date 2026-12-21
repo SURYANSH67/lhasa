@@ -57,7 +57,7 @@ assert.ok(
 );
 console.log('PASS placement, rotation, contact, rugs, boundaries, doors, wall snapping');
 const { applyStyle, placementTip, suggestedDesign } = require('../src/lib/floorplan/designOptions.ts');
-const { residential } = require('../src/lib/floorplan/residential.ts');
+const { residential, resolveResidentialTheme } = require('../src/lib/floorplan/residential.ts');
 const bed = { ...chair, name: 'Queen bed', asset: 'bed', x: 250, y: 250, w: 1.5, d: 2 };
 const original = { items: [bed], scale: 100, finishes: {} };
 for (const style of [
@@ -78,7 +78,7 @@ for (const style of [
 ]) {
   const result = applyStyle(original, plan, style);
   assert.equal(result.finishes[1].theme, style);
-  assert.equal(result.items[0].color, residential[style].accent);
+  assert.equal(result.items[0].color, residential[resolveResidentialTheme(style)].accent);
   assert.equal(result.items[0].x, bed.x);
   assert.equal(result.items[0].material, 'Linen');
 }

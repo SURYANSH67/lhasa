@@ -10,8 +10,9 @@ import { cn } from '@/lib/utils';
 import { toolLinks } from '@/lib/designTools';
 
 const serviceMenuLinks = [
-  { label: 'Residential Interior Design', href: '/services/residential' },
-  { label: 'Commercial Interior Design', href: '/services/commercial' },
+  { label: 'Residential Interiors', href: '/services/residential' },
+  { label: 'Commercial Interiors', href: '/services/commercial' },
+  { label: 'Turnkey Interior Solutions', href: '/services/turnkey' },
   { label: 'Modular Kitchen Design', href: '/services/kitchen' },
   { label: 'Bedroom Interiors', href: '/services/bedroom' },
   { label: 'Living Room Design', href: '/services/living-room' },
@@ -24,12 +25,16 @@ const serviceMenuLinks = [
 export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [toolsOpen,setToolsOpen]=useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
+  const [dropdown, setDropdown] = useState<string | null>(null);
+  const [inProcess, setInProcess] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
+    const processSection = pathname === '/' ? document.getElementById('process') : null;
     const handleScroll = () => {
+      const bounds = processSection?.getBoundingClientRect();
+      const marker = window.innerHeight * 0.35;
+      setInProcess(!!bounds && bounds.top <= marker && bounds.bottom > marker);
       setIsScrolled(window.scrollY > 36);
     };
     handleScroll();
@@ -44,6 +49,19 @@ export function Navbar() {
   const transparentTop = isHome && !isScrolled;
   const aboutTop = pathname === '/about' && !isScrolled;
 
+  const navigation = [
+    { label: 'Home', href: '/', active: isHome && !inProcess },
+    { label: 'Projects', href: '/projects', active: pathname.startsWith('/projects') },
+    { label: 'Services', active: pathname.startsWith('/services'), items: [
+      ...serviceMenuLinks, { label: 'All Services', href: '/services' },
+    ] },
+    { label: 'About Us', href: '/about', active: pathname === '/about' },
+    { label: 'Our Process', href: '/#process', active: isHome && inProcess },
+    { label: 'Contact', href: '/contact', active: pathname === '/contact' },
+    { label: 'Design Tools', active: toolLinks.some(t => pathname === t.href),
+      items: toolLinks.map(t => ({ label: t.name, href: t.href })) },
+  ];
+
   return (
     <header
       onKeyDown={(event) => {
@@ -54,6 +72,7 @@ export function Navbar() {
       }}
       className={cn(
         'liquid-navbar sticky top-0 z-50 w-full transition-shadow duration-300',
+        isScrolled && 'liquid-navbar--scrolled',
         transparentTop && 'liquid-navbar--hero',
         aboutTop && 'liquid-navbar--about'
       )}
@@ -62,7 +81,7 @@ export function Navbar() {
         {/* Left: LHASA INTERIORS Logo */}
         {isHome && <a href="#home-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-lg focus:bg-white focus:p-3">Skip to content</a>}
         <Link href="/" className="flex items-center gap-3.5 group shrink-0" aria-label="Lhasa Interiors Home">
-          <div className="relative h-10 w-10 sm:h-11 sm:w-11 shrink-0 transition-transform duration-300 group-hover:scale-105">
+          <div className="relative size-11 sm:size-[52px] shrink-0 transition-transform duration-300 group-hover:scale-105">
             <Image
               src="/lhasa-interiors-logo.png"
               alt="Lhasa Interiors Emblem"
@@ -87,104 +106,48 @@ export function Navbar() {
         {/* Centre: Navigation Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-[clamp(1rem,1.7vw,2rem)] text-[clamp(.875rem,1vw,1rem)] font-sans text-dark-walnut"
+          className="hidden xl:flex items-center whitespace-nowrap gap-[clamp(1.25rem,2vw,2.25rem)] text-[clamp(.9375rem,1.1vw,1.0625rem)] text-dark-walnut"
         >
-          <Link
-            href="/"
-            aria-current={pathname === "/" ? "page" : undefined}
-            className={cn(
-              'py-1 transition-colors relative',
-              pathname === '/' ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
-            )}
-          >
-            Home
-          </Link>
-
-          <Link
-            href="/projects"
-            aria-current={pathname === "/projects" ? "page" : undefined}
-            className={cn(
-              'py-1 transition-colors',
-              pathname.startsWith('/projects') ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
-            )}
-          >
-            Projects
-          </Link>
-
-          {/* Services Dropdown */}
-          <div
-            className="relative"
-            onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setServicesOpen(false)}}
-            onKeyDown={e=>{if(e.key==='Escape'){setServicesOpen(false);e.currentTarget.querySelector('button')?.focus()}}}
-            onPointerEnter={e=>{if(e.pointerType==='mouse'){setToolsOpen(false);setServicesOpen(true)}}}
-            onMouseLeave={() => setServicesOpen(false)}
-          >
-            <button
-              type="button"
-              onClick={e => setServicesOpen(e.detail && window.matchMedia('(hover: hover)').matches ? true : !servicesOpen)}
-              aria-expanded={servicesOpen}
-              className={cn(
-                'flex items-center gap-1 py-1 transition-colors',
-                pathname.startsWith('/services') ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
-              )}
-            >
-              <span>Services</span>
-              <ChevronDown className="w-3.5 h-3.5 text-natural-wood" />
-            </button>
-
-            {servicesOpen && (
-              <div className="absolute top-full -left-4 pt-2 w-64 z-50">
-                <div className="max-h-[calc(100dvh-88px)] overflow-y-auto bg-soft-cream border border-sand-beige rounded-xl py-2 shadow-[0_8px_24px_-18px_rgba(48,35,28,.2)]">
-                  {serviceMenuLinks.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setServicesOpen(false)}
-                      className="block px-4 py-2 text-[13px] text-dark-walnut hover:bg-warm-ivory hover:text-coffee-brown transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                  <div className="border-t border-sand-beige/80 my-1.5 mx-3" />
-                  <Link
-                    href="/services"
-                    onClick={() => setServicesOpen(false)}
-                    className="block px-4 py-1.5 text-xs font-medium text-coffee-brown hover:underline"
-                  >
-                    Explore all 9 architectural services ↗
-                  </Link>
-                </div>
+          {navigation.map(({ label, href, active, items }) => {
+            const open = dropdown === label;
+            const style = 'flex items-center gap-1 py-2 transition-colors hover:text-coffee-brown';
+            if (!items) return (
+              <Link key={label} href={href} aria-current={active ? 'location' : undefined} className={style}>
+                {label}
+              </Link>
+            );
+            return (
+              <div key={label} className="relative"
+                onPointerEnter={e => { if (e.pointerType === 'mouse') setDropdown(label); }}
+                onPointerLeave={e => { if (e.pointerType === 'mouse') setDropdown(null); }}
+                onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setDropdown(null); }}
+                onKeyDown={e => {
+                  if (e.key === 'Escape') {
+                    setDropdown(null);
+                    e.currentTarget.querySelector('button')?.focus();
+                  }
+                }}>
+                <button type="button" className={style} aria-expanded={open}
+                  aria-current={active ? 'location' : undefined}
+                  onClick={e => setDropdown(open && (!e.detail || !window.matchMedia('(hover: hover)').matches) ? null : label)}>
+                  {label}
+                  <ChevronDown size={14} className={cn('text-natural-wood transition-transform', open && 'rotate-180')} />
+                </button>
+                {open && (
+                  <div className={cn('absolute top-full z-50 w-72 pt-2', label === 'Services' ? '-left-4' : 'right-0')}>
+                    <div className="max-h-[calc(100dvh-100px)] overflow-y-auto rounded-2xl border border-sand-beige bg-soft-cream p-2 shadow-lg">
+                      {items.map(item => (
+                        <Link key={item.href} href={item.href} onClick={() => setDropdown(null)}
+                          className="block rounded-xl px-4 py-2.5 text-[15px] transition-colors hover:bg-sand-beige/50 hover:text-coffee-brown">
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-
-          <Link
-            href="/about"
-            aria-current={pathname === "/about" ? "page" : undefined}
-            className={cn(
-              'py-1 transition-colors',
-              pathname === '/about' ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
-            )}
-          >
-            About
-          </Link>
-
-          <Link
-            href="/contact"
-            aria-current={pathname === "/contact" ? "page" : undefined}
-            className={cn(
-              'py-1 transition-colors',
-              pathname === '/contact' ? 'text-coffee-brown font-medium' : 'hover:text-coffee-brown'
-            )}
-          >
-            Contact
-          </Link>
-          <div className="relative" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setToolsOpen(false)}} onKeyDown={e=>{if(e.key==='Escape'){setToolsOpen(false);e.currentTarget.querySelector('button')?.focus()}}}>
-            <button type="button" className="flex items-center gap-1 py-1 hover:text-coffee-brown" aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Design Tools <ChevronDown size={14}/></button>
-            {toolsOpen&&<div className="absolute right-0 top-full w-60 rounded-xl border border-sand-beige bg-white p-2 shadow-lg">
-              {toolLinks.map(t=><Link key={t.href} href={t.href} onClick={()=>setToolsOpen(false)} className="block rounded-lg px-4 py-3 text-dark-walnut hover:bg-warm-ivory">{t.name}</Link>)}
-            </div>}
-          </div>
+            );
+          })}
         </nav>
 
         {/* Right: Primary Get a Quote CTA + Mobile Menu Toggle */}
@@ -200,7 +163,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="lg:hidden p-2 rounded-full border border-sand-beige bg-soft-cream text-dark-walnut hover:border-coffee-brown transition-colors"
+            className="xl:hidden p-2 rounded-full border border-sand-beige bg-soft-cream text-dark-walnut hover:border-coffee-brown transition-colors"
             aria-label="Toggle Navigation"
             aria-expanded={isOpen}
           >
@@ -211,26 +174,23 @@ export function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {isOpen && (
-        <div className="lg:hidden max-h-[calc(100dvh-90px)] overflow-y-auto bg-warm-ivory border-b border-sand-beige px-6 py-6 space-y-4 shadow-lg text-dark-walnut">
+        <div className="xl:hidden max-h-[calc(100dvh-90px)] overflow-y-auto bg-warm-ivory border-b border-sand-beige px-6 py-6 space-y-4 shadow-lg text-dark-walnut">
           <div className="grid grid-cols-1 gap-3 text-[15px] font-medium">
-            <Link href="/" onClick={() => setIsOpen(false)} className="py-1 hover:text-coffee-brown">
-              Home
-            </Link>
-            <Link href="/projects" onClick={() => setIsOpen(false)} className="py-1 hover:text-coffee-brown">
-              Projects
-            </Link>
-            <Link href="/services" onClick={() => setIsOpen(false)} className="py-1 hover:text-coffee-brown">
-              Services
-            </Link>
-            <Link href="/about" onClick={() => setIsOpen(false)} className="py-1 hover:text-coffee-brown">
-              About
-            </Link>
-            <Link href="/contact" onClick={() => setIsOpen(false)} className="py-1 hover:text-coffee-brown">
-              Contact
-            </Link>
-            <details><summary className="cursor-pointer py-2">Design Tools</summary>
-              {toolLinks.map(t=><Link key={t.href} href={t.href} onClick={()=>setIsOpen(false)} className="block py-2 pl-4 text-sm">{t.name}</Link>)}
-            </details>
+            {navigation.map(({ label, active, href, items }) => items ? (
+              <details key={label}>
+                <summary aria-current={active ? 'location' : undefined} className="cursor-pointer py-2">{label}</summary>
+                {items.map(item => (
+                  <Link key={item.href} href={item.href} onClick={() => setIsOpen(false)} className="block py-2 pl-4 text-sm">
+                    {item.label}
+                  </Link>
+                ))}
+              </details>
+            ) : (
+              <Link key={label} href={href} aria-current={active ? 'location' : undefined}
+                onClick={() => setIsOpen(false)} className="py-1 hover:text-coffee-brown">
+                {label}
+              </Link>
+            ))}
           </div>
 
           <div className="pt-3 border-t border-sand-beige flex flex-col gap-2.5">

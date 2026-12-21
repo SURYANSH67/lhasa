@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
-const reviewCache = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600';
+const reviewCache = 'public, max-age=300, s-maxage=300, stale-while-revalidate=3600';
 
 export async function GET() {
   const key = process.env.GOOGLE_PLACES_API_KEY;

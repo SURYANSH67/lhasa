@@ -1,0 +1,63 @@
+.page { --plum: #49183e; --rule: #decbbb; --space: clamp(3rem, 5.5vw, 6.25rem); }
+.page h2:not(.label), .page h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.page h2:not(.label) { font-size: clamp(2.15rem, 3.75vw, 4.25rem); }
+.page h3 { font-size: clamp(1.42rem, 1.85vw, 2rem); }
+.page em { color: #682855; }
+.page .label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--plum);
+  margin-bottom: 1rem;
+}
+.label::after { content: ''; height: 1px; width: 3rem; background: #bd926d; }
+.block, .split { padding-block: var(--space); }
+.split, .columns { display: grid; gap: 2rem; align-items: center; }
+.tint { background: #f4e9df; }
+.image { position: relative; overflow: hidden; aspect-ratio: 5/4; border-radius: 1.25rem; }
+.image img { object-fit: cover; }
+.split p:not(.label), .columns p, .visit p:not(.label) {
+  color: #544152;
+  font-size: clamp(1.02rem,1.22vw,1.25rem);
+  line-height: 1.65;
+  margin-top: 1rem;
+  max-width: 55ch;
+}
+.link { display: inline-flex; align-items: center; gap: .75rem; margin-top: 1.5rem; padding-bottom: .3rem; border-bottom: 1px solid #b69375; color: var(--plum); }
+.link svg { width: 1.1rem; }
+.columns { margin-top: 2rem; align-items: stretch; }
+.columns .image { aspect-ratio: 3/2; }
+.columns h3 { margin-top: 1.25rem; }
+.columns p, .reasons p:not(.label) { margin-top: .6rem; }
+.expertise article { padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.expertise svg { color: #895c39; }
+.expertise a:hover { text-decoration: underline; text-underline-offset: .25rem; }
+.metrics { text-align: center; padding-block: 2.5rem; border-bottom: 1px solid var(--rule); }
+.metrics .label, .visit .label { justify-content: center; }
+.metrics .label::before, .visit .label::before { content: ''; height: 1px; width: 3rem; background: #bd926d; }
+.metrics dd { color: var(--plum); }
+.reasons li { display: flex; gap: 1.25rem; border-top: 1px solid var(--rule); padding-block: 1.4rem; }
+.reasons li:last-child { border-bottom: 1px solid var(--rule); }
+.reasons span { font-style: italic; font-size: 1.35rem; color: #916446; }
+.visit {
+  text-align: center;
+  padding-block: var(--space);
+  color: var(--color-dark-walnut);
+  background: linear-gradient(#faf6f2cc, #faf6f2cc), url('/luxury-forecourt-plum.webp') center / cover;
+}
+.visit p:not(.label) { margin-inline: auto; color: #49374a; }
+@media (min-width: 48rem) {
+  .split { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7%; }
+  .split .image { align-self: stretch; width: 100%; min-height: 100%; max-height: 34rem; }
+  .columns { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3%; }
+}

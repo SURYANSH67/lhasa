@@ -33,18 +33,18 @@ export function EditorialHero() {
               <em className="text-coffee-brown">Lhasa Interiors</em>
             </h1>
             <p className="home-hero__description mt-5">
-              Interior design for homes and workspaces across Delhi NCR, from the first plan to the final
-              finish.
+              Thoughtfully designed homes and workspaces, crafted around your lifestyle. From the first
+              concept to the final detail, we bring your vision to life.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link href="/projects" className="site-action bg-coffee-brown text-white hover:bg-dark-walnut">
-                Explore Projects <ArrowUpRight size={16} aria-hidden="true" />
+                Explore Our Projects <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
               <Link
                 href="/consultation"
                 className="site-action border border-coffee-brown bg-warm-ivory/90 text-coffee-brown hover:bg-white"
               >
-                Book Consultation
+                Book a Consultation
               </Link>
             </div>
           </div>

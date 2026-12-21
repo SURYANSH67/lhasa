@@ -1,6 +1,5 @@
 'use client';
 import { useRef, useState, type ReactNode } from 'react';
-import '@fontsource-variable/cormorant-garamond';
 import { UsersRound, CloudUpload, FolderOpen, Upload, X } from 'lucide-react';
 import s from './PlanUpload.module.css';
 
@@ -90,7 +89,7 @@ export default function PlanUpload({
       <div className={s.stage}>
         <div className={s.content}>
           <div className={s.intro}>
-            <span>{designer ? 'Design Studio' : 'Vastu Planner'}</span>
+            <span>{designer ? 'Design Studio' : 'Vastu Consultation'}</span>
             <h1>
               {designer ? (
                 <>

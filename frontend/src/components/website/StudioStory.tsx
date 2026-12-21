@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Check } from 'lucide-react';
 import { homeStyles as styles } from './HomeSections';
 
 export function StudioStory() {
@@ -17,25 +17,36 @@ export function StudioStory() {
           />
         </div>
         <div>
-          <p className={styles.kicker}>Lhasa Interiors · Est. 2012</p>
+          <p className={styles.kicker}>Lhasa Interiors · Established 2009</p>
           <h2 className={styles.heading} id="about-heading">
             Good design is felt <em>before it is seen.</em>
           </h2>
-          <div className="my-7 max-w-lg space-y-4 text-dark-walnut/80">
-            <p>
-              We start with the way you live and work. Where does the morning light fall? Who gathers around
-              the table? Your answers shape the layout, materials and lighting.
+          <div className="mt-5 max-w-xl space-y-4 leading-relaxed text-dark-walnut/80">
+            <p className="text-lg font-semibold leading-snug text-coffee-brown">
+              Good design begins with understanding how you live.
             </p>
             <p>
-              Our Greater Noida West studio designs homes and workspaces across Delhi NCR. For projects
-              further afield, we offer virtual consultations.
+              Every space has its own story. We begin by understanding your lifestyle, preferences and
+              practical needs before developing a design that brings everything together.
+            </p>
+            <p>
+              Based in Greater Noida West, Lhasa Interiors creates residential and commercial spaces
+              across Delhi NCR, combining thoughtful planning, carefully selected materials and detailed execution.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+          <ul className="my-6 grid gap-2 text-[15px] text-dark-walnut">
+            {['Personalised Design Approach', 'Material & Finish Selection', 'End-to-End Project Execution'].map(point => (
+              <li key={point} className="flex items-center gap-3">
+                <Check size={16} className="shrink-0 text-coffee-brown" aria-hidden="true" />
+                {point}
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap items-center gap-3">
             <Link href="/about" className="site-action bg-coffee-brown text-white hover:bg-dark-walnut">
-              Meet Our Studio <ArrowUpRight size={16} />
+              Discover Our Studio <ArrowUpRight size={16} />
             </Link>
-            <Link href="/consultation?type=studio" className={styles.link}>
+            <Link href="/consultation?type=studio" className="site-action border border-coffee-brown text-coffee-brown hover:bg-white">
               Book a Studio Visit <ArrowUpRight size={16} />
             </Link>
           </div>

@@ -1,13 +1,40 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { ReactLenis } from 'lenis/react';
+import { useEffect, useLayoutEffect, useState } from 'react';
+import { ReactLenis, useLenis } from 'lenis/react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppFloat } from './WhatsAppFloat';
 import { SiteChatbot } from './SiteChatbot';
-import { PublicScrollReveals } from './PublicScrollReveals';
+
+function PublicPageScroll() {
+  const pathname = usePathname();
+  const lenis = useLenis();
+
+  useLayoutEffect(() => {
+    function resetScroll() {
+      if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // Keep section links such as /#process under native anchor navigation.
+    if (!location.hash || location.hash === '#top') resetScroll();
+
+    // Clicking the current page in the footer does not change the pathname.
+    function handleSamePage(event: MouseEvent) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('footer a[href]') : null;
+      if (!link || link.target || link.origin !== location.origin || link.pathname !== location.pathname) return;
+      if (!link.hash || link.hash === '#top') resetScroll();
+    }
+
+    document.addEventListener('click', handleSamePage, true);
+    return () => document.removeEventListener('click', handleSamePage, true);
+  }, [pathname, lenis]);
+
+  return null;
+}
 
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -28,10 +55,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   if (isAuth) return <>{children}</>;
   const page = <>
+    {!isStudio && <PublicPageScroll />}
     <Navbar />
     <div className={isStudio ? 'flex-1 flex flex-col' : 'public-site-theme flex-1 flex flex-col'}>{children}</div>
     <Footer />
-    {!isStudio && <PublicScrollReveals />}
     {!isStudio && <SiteChatbot />}
     {!isStudio && <WhatsAppFloat />}
   </>;
@@ -39,7 +66,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   // Keep the data-entry CRM on native scrolling; smooth wheel scrolling is for the public site.
   if (isStudio || reducedMotion) return page;
   return (
-    <ReactLenis root options={{ autoRaf: true, anchors: true, lerp: 0.1, smoothWheel: true }}>
+    <ReactLenis root options={{ autoRaf: true, anchors: true, lerp: 0.17, smoothWheel: true }}>
       {page}
     </ReactLenis>
   );

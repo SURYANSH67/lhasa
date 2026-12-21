@@ -1,5 +1,5 @@
 import { DesignToolLoading } from '@/components/website/DesignToolLoading';
 
 export default function Loading() {
-  return <DesignToolLoading title="Vastu Planner" />;
+  return <DesignToolLoading title="Vastu Consultation" />;
 }

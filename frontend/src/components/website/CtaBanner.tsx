@@ -4,7 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { homeStyles as styles } from './HomeSections';
 
 const actions = [
-  ['/consultation', 'Book a Consultation'],
+  ['/consultation?type=studio', 'Book a Consultation'],
   ['/consultation?type=site', 'Schedule a Site Visit'],
   ['/get-a-quote', 'Get a Project Estimate'],
 ];
@@ -24,7 +24,7 @@ export function CtaBanner() {
           Let’s create a space that feels like you.
         </h2>
         <p className="mx-auto my-7 max-w-lg text-dark-walnut/75">
-          Tell us what you have in mind, show us your space or start with a room-by-room estimate.
+          Have a project in mind? Tell us what you’re looking for. We’ll help you take the first step towards a thoughtfully designed space.
         </p>
         <div className="flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
           {actions.map(([href, label], i) => (

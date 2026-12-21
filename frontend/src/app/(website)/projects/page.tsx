@@ -13,7 +13,7 @@ export default function ProjectsPage() {
   const filtered =
     filter === 'all'
       ? projectsData
-      : projectsData.filter((p) => p.category === filter);
+      : projectsData.filter((p) => p.category === filter || (filter === 'commercial' && p.category === 'offices'));
 
   return (
     <main className="py-10 sm:py-16 bg-soft-cream min-h-screen">
@@ -28,8 +28,7 @@ export default function ProjectsPage() {
             <em className="italic font-normal text-coffee-brown">crafted to endure.</em>
           </h1>
           <p className="text-sm sm:text-base text-dark-walnut/80 leading-relaxed">
-            Explore Lhasa Interiors residential, commercial, kitchen, bedroom, living room, and
-            executive office transformations across Delhi NCR.
+            Explore homes, offices and commercial spaces designed by Lhasa Interiors. Our 3D visualisations show the proposed layouts, lighting and finishes.
           </p>
         </div>
 
@@ -92,7 +91,7 @@ export default function ProjectsPage() {
                 <div className="pt-5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between text-xs text-coffee-brown font-medium mb-2">
-                      <span>{project.location}</span>
+                      <span>{project.visualisation ? '3D visualisation' : project.location}</span>
                       <span className="font-mono text-dark-walnut/65">{project.area}</span>
                     </div>
                     <h2 className="font-serif text-2xl sm:text-[1.65rem] text-dark-walnut mb-2.5 group-hover:text-coffee-brown transition-colors flex items-center justify-between gap-3">
@@ -106,7 +105,7 @@ export default function ProjectsPage() {
 
                   <div className="pt-4 mt-5 border-t border-sand-beige/70 flex items-center justify-between text-xs font-medium text-coffee-brown">
                     <span>View project details</span>
-                    <span>Timeline: {project.timeline}</span>
+                    <span>{project.visualisation ? project.rooms.length + ' views' : 'Timeline: ' + project.timeline}</span>
                   </div>
                 </div>
               </Link>

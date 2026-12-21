@@ -23,7 +23,7 @@ An editorial, architectural web platform and studio management suite designed fo
 ### 1. Editorial Public Website
 - **Homepage (`/`)**:
   - Hero carousel with video background (`hero-video.mp4`), high-res stills, slide controls, and autoplay pause/play.
-  - Studio legacy story with verified metrics: 12+ years experience, 2,000+ completed homes, Delhi NCR on-site consultations, and end-to-end execution.
+  - Studio legacy story with verified metrics: established in 2009, 2,000+ completed homes, Delhi NCR on-site consultations, and end-to-end execution.
   - Interactive services showcase with hover depth and room navigation.
   - "The Lhasa Difference" (146-point quality assurance protocols).
   - Selected portfolio showcase with category filtering & lightbox view.

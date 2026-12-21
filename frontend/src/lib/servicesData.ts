@@ -14,10 +14,9 @@ export interface Service {
 export const servicesData: Service[] = [
   {
     slug: 'residential',
-    title: 'Residential Interior Design',
+    title: 'Residential Interiors',
     tagline: 'Complete turnkey architectural design and interior execution for apartments and independent homes.',
-    description:
-      'From initial spatial zoning and 3D views through custom millwork, lighting, soft furnishings, and final handover.',
+    description: 'Thoughtfully designed homes that reflect your lifestyle.',
     heroImage: '/hero-plum-luxury-4k.webp',
     overview:
       'Our residential interior service takes complete end-to-end accountability for your home. Across apartments, penthouses, and independent residences in Delhi NCR — or online design services worldwide — we orchestrate civil work, MEP plumbing & electricals, modular woodwork, bespoke stone masonry, and styling.',
@@ -51,15 +50,15 @@ export const servicesData: Service[] = [
         q: 'Where do you offer on-site consultations?',
         a: 'Lhasa Interiors offers on-site consultations across Noida, Greater Noida, Delhi, Gurugram, Ghaziabad, and Faridabad, plus online design services worldwide.',
       },
+      { q: 'Can I customise materials and finishes?', a: 'Yes. Review colour palettes, wood samples and stone options with the studio before finalising your selections.' },
     ],
   },
   {
     slug: 'commercial',
-    title: 'Commercial Interior Design',
+    title: 'Commercial Interiors',
     tagline: 'Distinctive retail boutiques, clinics, institutions, and brand-led commercial environments.',
-    description:
-      'Purpose-built commercial spaces engineered for brand identity, spatial clarity, durability, and customer flow.',
-    heroImage: '/service-office.jpg',
+    description: 'Professional environments designed for productivity and brand identity.',
+    heroImage: '/projects/commercial/reception.webp',
     overview:
       'Commercial spaces must represent your brand clearly while sustaining high daily footfall. We design retail stores, experience showrooms, healthcare clinics, educational studios, and reception lobbies across Delhi NCR with disciplined acoustics, durable finishes, and code-ready services.',
     inclusions: [
@@ -84,14 +83,15 @@ export const servicesData: Service[] = [
         q: 'What types of commercial properties do you handle?',
         a: 'We design corporate offices, retail outlets, salons, healthcare clinics, educational centers, and hospitality venues across Delhi NCR.',
       },
+      { q: 'How do you plan customer circulation?', a: 'We map entrances, waiting areas and the routes staff use to identify where queues or bottlenecks could form.' },
+      { q: 'What should I bring to the first meeting?', a: 'Bring your floor plan if available, a typical customer journey and any brand guidelines.' },
     ],
   },
   {
     slug: 'kitchen',
     title: 'Modular Kitchen Design',
     tagline: 'Ergonomic, heat-resistant culinary spaces tailored for Indian kitchens and entertaining.',
-    description:
-      'Intelligent storage, disciplined work zones, durable surfaces, and integrated task lighting.',
+    description: 'Functional kitchens with intelligent storage and premium finishes.',
     heroImage: '/luxury-kitchen-plum.webp',
     overview:
       'Indian culinary spaces require moisture resistance, thoughtful ventilation, and effortless storage access. We engineer modular kitchens using Boiling Water Proof (BWP) substrates, stain-resistant quartz and granite counters, and soft-close German hardware in L-shaped, U-shaped, parallel, and island layouts.',
@@ -117,14 +117,15 @@ export const servicesData: Service[] = [
         q: 'Which materials work best for daily Indian cooking?',
         a: 'We recommend BWP plywood carcasses paired with textured matte laminates, acrylic shutters, or PU coatings alongside zero-porosity quartz countertops.',
       },
+      { q: 'How do you decide where appliances go?', a: 'We plan the route between food storage, preparation, cooking and washing, then check door swings and clearances.' },
+      { q: 'When should I choose my appliances?', a: 'Share model dimensions before cabinetry is finalised so we can check appliance openings and service connections.' },
     ],
   },
   {
     slug: 'bedroom',
     title: 'Bedroom Interiors',
     tagline: 'Calmer private rooms designed for restful sleep, rhythm, and clutter-free built-in storage.',
-    description:
-      'Bespoke bed walls, acoustic upholstery, made-to-measure wardrobes, and warm layered lighting.',
+    description: 'Comfortable, personalised spaces with refined detailing.',
     heroImage: '/luxury-bedroom-plum.webp',
     overview:
       'Every bedroom should bring calm at the end of the day. We pair soft natural textures — linen, bouclé, fluted walnut veneer, and warm indirect lighting — with floor-to-ceiling wardrobes and vanity consoles that keep clutter completely out of sight.',
@@ -150,14 +151,15 @@ export const servicesData: Service[] = [
         q: 'Do you design master bedrooms as well as children’s and guest rooms?',
         a: 'Yes — from master suites with walk-in closets to adaptable children’s bedrooms with ergonomic study desks and serene guest suites.',
       },
+      { q: 'How do you size wardrobe storage?', a: 'We discuss what you hang, fold and store seasonally before planning shelves, drawers and hanging space.' },
+      { q: 'What should I measure before we meet?', a: 'The room dimensions and sizes of any furniture you want to keep are helpful starting points.' },
     ],
   },
   {
     slug: 'living-room',
     title: 'Living Room Design',
     tagline: 'Welcoming gathering pavilions shaped around natural light, proportion, and daily conversation.',
-    description:
-      'Drawing rooms and family lounges uniting statement panelling, layered seating, and subtle warmth.',
+    description: 'Inviting spaces designed for everyday living and entertaining.',
     heroImage: '/luxury-arch-plum.webp',
     overview:
       'The living room sets the emotional tone of the entire residence. Whether designing a formal drawing room for guests or an open living-dining pavilion, we balance conversational seating geometry, bespoke media & display cabinetry, and warm architectural ceilings.',
@@ -183,6 +185,8 @@ export const servicesData: Service[] = [
         q: 'Can you integrate an existing sofa or heirloom furniture?',
         a: 'Yes, we frequently incorporate cherished family pieces and artwork into updated room proportions and finishes.',
       },
+      { q: 'How do you plan seating?', a: 'We consider your usual number of guests, sight lines and the walking routes between adjoining rooms.' },
+      { q: 'How do you account for natural light?', a: 'We look at window positions and glare before placing seating, screens and reading lights.' },
     ],
   },
   {
@@ -216,6 +220,8 @@ export const servicesData: Service[] = [
         q: 'How do you prevent cabinet swelling inside humid bathrooms?',
         a: 'All bathroom vanities are fabricated strictly in marine-grade BWP boards or waterproof HDHMR with edge-sealed finishes.',
       },
+      { q: 'What goes into the wet area layout?', a: 'We consider drainage, shower placement and the separation between wet and dry areas.' },
+      { q: 'When should I select fittings?', a: 'Choose fixtures before plumbing positions are finalised so the connections match the selected products.' },
     ],
   },
   {
@@ -249,6 +255,8 @@ export const servicesData: Service[] = [
         q: 'Can Lhasa Interiors handle turnkey cafes, lounges, and boutique guest properties?',
         a: 'Yes, we execute hospitality interiors across Delhi NCR covering seating millwork, lighting, ceiling architecture, and surface finishes.',
       },
+      { q: 'How do you plan for busy periods?', a: 'We consider guest seating, staff routes and service access together to reduce conflicts during peak hours.' },
+      { q: 'What should I bring to the consultation?', a: 'Share your concept, target capacity, floor plan and opening schedule if available.' },
     ],
   },
   {
@@ -257,7 +265,7 @@ export const servicesData: Service[] = [
     tagline: 'Focused, ergonomic workplaces balancing executive clarity, acoustics, and natural warmth.',
     description:
       'Executive suites, collaborative workstations, and glass meeting rooms built for productive teams.',
-    heroImage: '/service-office.jpg',
+    heroImage: '/projects/commercial/cabin.webp',
     overview:
       'A well-composed office lifts focus and conveys confidence to every visitor. Moving beyond sterile cubicles, we bring natural timber textures, acoustic glazing, concealed wire management, and thoughtful lounge breakouts into modern corporate offices.',
     inclusions: [
@@ -282,6 +290,8 @@ export const servicesData: Service[] = [
         q: 'Can you execute office fit-outs on tight commercial lease timelines?',
         a: 'Yes, our site schedules are structured around rapid fit-out windows with pre-fabricated modular millwork.',
       },
+      { q: 'How do you balance privacy and collaboration?', a: 'We map team activities and separate focused work areas from meetings and shared spaces.' },
+      { q: 'What information helps you plan the layout?', a: 'Share team sizes, expected attendance and how often you need meeting rooms or quiet work areas.' },
     ],
   },
   {
@@ -315,6 +325,41 @@ export const servicesData: Service[] = [
         q: 'Can Vastu principles be applied in a ready-to-move high-rise flat?',
         a: 'Yes. Where structural walls cannot move, we optimize bed directions, pooja zoning, kitchen appliance layout, mirrors, lighting warmth, and element colours.',
       },
+      { q: 'What should I prepare for a consultation?', a: 'A floor plan and the direction of the main entrance are helpful. You can book without uploading a plan.' },
+      { q: 'Can I meet an expert in person?', a: 'Yes. Choose a studio appointment or an on-site visit when booking. Online consultations are also available.' },
+    ],
+  },
+  {
+    slug: 'turnkey',
+    title: 'Turnkey Interior Solutions',
+    tagline: 'One team takes your project from the first layout to the final walkthrough.',
+    description: 'Complete design, coordination and execution under one roof.',
+    heroImage: '/project-minimal-residence.webp',
+    overview: 'A kitchen cabinet layout affects where the sockets, water lines and lights need to go. We plan these details together before work starts, coordinate the trades on site and review the finished space with you.',
+    inclusions: [
+      'Site measurements and space planning',
+      'Furniture layouts, 3D views and finish selection',
+      'Coordination of civil, electrical and plumbing work',
+      'Custom cabinetry, lighting and installation supervision',
+      'Final inspection and handover',
+    ],
+    deliverables: [
+      'Layout drawings and 3D views',
+      'Material and finish selections',
+      'Itemised bill of quantities',
+      'Work schedule and handover checklist',
+    ],
+    process: [
+      { step: '01 Consultation', detail: 'Discuss your priorities, budget and site conditions.' },
+      { step: '02 Design', detail: 'Review layouts, storage and finishes together.' },
+      { step: '03 Quotation', detail: 'Agree on the scope, costs and sequence of work.' },
+      { step: '04 Installation', detail: 'Our team coordinates trades and checks the work on site.' },
+      { step: '05 Handover', detail: 'Walk through each space and review the finishing details.' },
+    ],
+    faqs: [
+      { q: 'How does turnkey work differ from a design consultation?', a: 'A consultation provides design guidance. With a turnkey project, our team also coordinates contractors, supervises installation and checks the completed work.' },
+      { q: 'How do I know what the price includes?', a: 'Review the itemised bill of quantities with our team before approving the work. It lists the materials and work included in your project.' },
+      { q: 'Who coordinates the work on site?', a: 'Our studio coordinates the trades and checks progress against the agreed plans through handover.' },
     ],
   },
 ];

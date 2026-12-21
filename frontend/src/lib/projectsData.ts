@@ -7,6 +7,8 @@ export type ProjectCategory =
   | 'offices';
 
 export interface Project {
+  visualisation?: boolean;
+  concept?: string;
   slug: string;
   title: string;
   category: ProjectCategory;
@@ -35,6 +37,22 @@ export const projectCategoryMeta: { key: 'all' | ProjectCategory; label: string 
   { key: 'kitchens', label: 'Kitchens' },
   { key: 'offices', label: 'Offices' },
 ];
+
+function commercialDesign(
+  slug: string, title: string, category: 'offices' | 'commercial',
+  concept: string, description: string, story: string,
+  palette: string[], views: [string, string, string][],
+): Project {
+  const rooms = views.map(([file, name, description]) => ({
+    image: `/projects/commercial/${file}.webp`, name, description,
+  }));
+  return {
+    slug, title, category, concept, description, story, palette, rooms,
+    image: rooms[0].image, visualisation: true,
+    categoryLabel: category === 'offices' ? 'Office' : 'Commercial',
+    location: '', area: '', timeline: '', year: '',
+  };
+}
 
 export const projectsData: Project[] = [
   {
@@ -73,6 +91,17 @@ export const projectsData: Project[] = [
     ],
     palette: ['Warm Walnut', 'Travertine Limestone', 'Limewash Plaster', 'Raw Linen', 'Muted Brass'],
   },
+  commercialDesign(
+    'modern-reception', 'The Modern Reception', 'commercial',
+    'A curve to welcome visitors',
+    'An illuminated arch frames a compact reception desk beside a curved waiting bench.',
+    'The desk and bench share a rounded edge. A thin ribbon of light follows the timber wall towards the seats, giving visitors a clear place to pause without blocking the entrance.',
+    ['Fluted timber', 'Sandstone tones', 'Cream upholstery', 'Smoked mirror'],
+    [
+      ['reception', 'The arrival view', 'A dark reflective wall doubles the outline of the arch and gives the narrow lobby depth.'],
+      ['reception-seating', 'A continuous bench', 'The seat follows the wall around the corner, leaving the path to the offices open.'],
+    ],
+  ),
   {
     slug: 'noida-home-renovation-living',
     title: 'Vastu-Aligned Living & Drawing Room',
@@ -129,6 +158,18 @@ export const projectsData: Project[] = [
     ],
     palette: ['Dark Walnut Veneer', 'Calacatta Quartz', 'Smoked Glass', 'Matte Graphite Trim'],
   },
+  commercialDesign(
+    'executive-suite', 'The Executive Suite', 'offices',
+    'A study in olive and walnut',
+    'Deep olive panelling and warm wood frame a formal desk and a separate seating area.',
+    'Two kinds of conversation shaped this office. Visitor chairs face the desk for formal meetings, while a sofa and low table give smaller groups a more relaxed place to talk.',
+    ['Olive green', 'Walnut tones', 'Antique brass', 'Cognac leather'],
+    [
+      ['executive', 'The central axis', 'A chandelier, framed artwork and high-backed chair line up at the centre of the room.'],
+      ['executive-desk', 'The writing desk', 'Lighting inside the arched shelves picks out books and objects against the dark joinery.'],
+      ['executive-lounge', 'Visitor seating', 'A band of frosted glass screens the seating area from the neighbouring workspace.'],
+    ],
+  ),
   {
     slug: 'serene-sanctuary-bedroom',
     title: 'Serene Sanctuary Master Suite',
@@ -213,4 +254,50 @@ export const projectsData: Project[] = [
     ],
     palette: ['Sandstone Flagstone', 'Burnt Teak', 'Raw Brass', 'Natural Limewash'],
   },
+  commercialDesign(
+    'signature-office', 'The Signature Office', 'offices',
+    'A focal point in burgundy',
+    'A sculptural horse motif anchors a private office with low lounge seating.',
+    'The deep red of the feature wall returns in the visitor chairs and cushions. Narrow shelves flank the artwork, while pale seating softens the foreground.',
+    ['Burgundy', 'Dark timber', 'Ivory fabric', 'Black glass'],
+    [
+      ['signature', 'The meeting area', 'Curved seating faces the desk across a pair of low tables.'],
+      ['signature-desk', 'The feature wall', 'Two horses in contrasting colours stand out against the circular backdrop.'],
+      ['signature-lounge', 'The reverse view', 'A planted shelf and a concealed light soften the screen wall opposite the desk.'],
+    ],
+  ),
+  commercialDesign(
+    'contemporary-cabins', 'Contemporary Cabins', 'offices',
+    'Privacy behind glass',
+    'Two approaches to a compact cabin pair glazed partitions with a solid backdrop.',
+    'Black frames carry a common rhythm through both designs. A ring pendant marks the meeting space in each cabin, while the wall finish changes the character of the room.',
+    ['Clear glass', 'Black metal', 'Stone patterns', 'Warm grey'],
+    [
+      ['cabin', 'The display wall', 'A backlit stone panel and recessed shelving frame the chair.'],
+      ['cabin-glass', 'The glazed corner', 'A quiet grey wall balances the long view through the glass partition.'],
+    ],
+  ),
+  commercialDesign(
+    'garden-workspace', 'The Garden Workspace', 'commercial',
+    'Greenery at the edge of the desk',
+    'A compact team workspace combines shared desks, soft terracotta and planting.',
+    'A planted ledge runs beneath the blinds and continues along the storage wall. At the entrance, the planting turns vertical to frame a quieter workstation.',
+    ['Terracotta', 'Light oak tones', 'Soft white', 'Leaf green'],
+    [
+      ['workplace', 'Shared desks', 'A painted arch gives the end of the desk row a warm accent.'],
+      ['workplace-storage', 'Perimeter storage', 'Wall cabinets keep the central floor clear for chairs and circulation.'],
+      ['workplace-entry', 'A quieter corner', 'Open shelves filter daylight behind a desk set beside a planted wall.'],
+    ],
+  ),
+  commercialDesign(
+    'open-plan-studio', 'The Open Plan Studio', 'commercial',
+    'Making room for a team',
+    'Shared white worktables sit between glazed cabins and a wall of individual desks.',
+    'Low screens separate work surfaces without cutting across the room. The overhead view shows how a central group of desks fits alongside a second row against the wall.',
+    ['White laminate', 'Charcoal mesh', 'Glass', 'Timber tones'],
+    [
+      ['open-office', 'At desk level', 'Glazed partitions keep the adjoining rooms in view.'],
+      ['open-office-plan', 'From above', 'The aisle separates the shared bench from the wall-facing desks.'],
+    ],
+  ),
 ];

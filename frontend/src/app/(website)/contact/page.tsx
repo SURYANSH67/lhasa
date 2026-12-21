@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from "next/link";
 import { Phone, Mail, MessageCircle, MapPin, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
@@ -114,11 +115,12 @@ export default function ContactPage() {
           </div>
 
           {/* Right Column: Direct Message Form */}
-          <div className="lg:col-span-7 flex flex-col glass-panel rounded-2xl p-8 sm:p-10">
+          <div id="quote" className="scroll-mt-24 lg:col-span-7 flex flex-col glass-panel rounded-2xl p-8 sm:p-10">
             <form onSubmit={handleSubmit} className="flex flex-col gap-6 lg:flex-1">
-              <h2 className="font-serif text-2xl text-deep-espresso">Send us a message</h2>
+              <h2 className="font-serif text-2xl text-deep-espresso">Request a quote or send a message</h2>
               <p className="text-xs text-deep-espresso/60">
-                Send your enquiry by email or continue in WhatsApp to review and send it.
+                Share your project details by email or WhatsApp.{' '}
+                <Link href="/get-a-quote" className="underline underline-offset-2">Get an instant estimate instead</Link>
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

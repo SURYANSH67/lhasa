@@ -1,5 +1,6 @@
 'use client';
 
+import { PolicyEditor } from '@/components/studio/PolicyEditor';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, Plus, Save, Trash2 } from 'lucide-react';
@@ -67,6 +68,7 @@ export default function StudioAdminPage() {
   }
   const nav = [...sections.map((section) => ({ id: section.id, title: section.title })), ...prefSections.map((section) => ({ id: section.id, title: section.title }))];
   return <StudioLayout><div className="mx-auto max-w-7xl space-y-5">
+    <PolicyEditor />
     <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] uppercase tracking-[.22em] text-coffee-brown">Studio controls</p><h2 className="mt-1 text-2xl font-medium text-dark-walnut sm:text-3xl">Admin panel</h2><p className="mt-1 text-sm text-dark-walnut/65">Manage catalogue, team, Vastu, consultations, communications, and site defaults.</p></div><div className="flex items-center gap-3">{notice && <span className="text-xs text-muted-olive">{notice}</span>}<button onClick={save} className="inline-flex items-center gap-2 rounded-full bg-coffee-brown px-4 py-2.5 text-xs text-white"><Save className="h-4 w-4"/>Save settings</button></div></header>
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand-beige bg-warm-ivory p-3 text-xs leading-5 text-dark-walnut/75"><span>Admin entries are stored in this browser until server database setup is complete. Pricing changes are managed separately and already power quote estimates. <Link className="font-medium text-coffee-brown underline" href="/studio/pricing">Open Pricing &amp; Rates</Link></span><div className="flex items-center gap-2">{databaseNotice && <span role="status" className="max-w-xs text-[11px]">{databaseNotice}</span>}<button onClick={initializeDatabase} className="shrink-0 rounded-full border border-coffee-brown/30 bg-white px-3 py-2 text-[11px] font-medium text-coffee-brown">Initialize MySQL</button></div></div>
     <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]"><nav className="flex gap-1 overflow-x-auto rounded-xl border border-sand-beige bg-white p-2 lg:flex-col lg:overflow-visible">{nav.map((entry) => <button key={entry.id} onClick={() => setActive(entry.id)} className={`shrink-0 rounded-lg px-3 py-2.5 text-left text-xs ${active === entry.id ? 'bg-coffee-brown text-white' : 'text-dark-walnut/70 hover:bg-warm-ivory'}`}>{entry.title}</button>)}</nav>

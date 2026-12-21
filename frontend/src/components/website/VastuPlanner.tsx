@@ -791,7 +791,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
             {designer&&activeStep===3&&recognitionResult&&plan&&<button type="button" disabled={recognizing} className="rounded-full border border-sand-beige px-4 py-2" onClick={()=>void recognizePlan(true)}>{recognizing?recognitionMessage:'Rescan names & furniture'}</button>}
             {recognitionResult && plan && <button type="button" disabled={recognizing} className="rounded-full bg-[#591660] px-5 py-3 text-white" onClick={startCorrection}>Correct floor plan</button>}
             {correcting && recognitionResult && <CorrectPlan geometry={correcting} url={recognitionResult.previewUrl} close={()=>correct(null)} save={saveCorrection}/>}
-            {sharedKey && geometry && <a className="rounded-full border border-sand-beige bg-white px-4 py-2" href={projectUrl(designer?'vastu-planner':'interior-designer',sharedKey)}>{designer?'Review Vastu':'Design my home in 3D'} →</a>}
+            {sharedKey && geometry && <a className="rounded-full border border-sand-beige bg-white px-4 py-2" href={designer?'/vastu-consultation':projectUrl('interior-designer',sharedKey)}>{designer?'Book Vastu consultation':'Design my home in 3D'} →</a>}
           </div>
           <div className="min-w-0 space-y-4">
             <div className={styles.card}>

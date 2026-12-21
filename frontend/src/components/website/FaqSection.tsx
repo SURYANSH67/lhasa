@@ -3,37 +3,43 @@ import { homeStyles as styles } from './HomeSections';
 
 const faqs = [
   {
-    q: 'Where do you take interior design projects?',
-    a: 'We work on site in Noida, Greater Noida, Delhi, Gurugram, Ghaziabad and Faridabad. Our Greater Noida West studio also offers online space planning and 3D visualisation worldwide.',
+    q: 'Which areas do you serve?',
+    a: 'We work on site in Noida, Greater Noida, Delhi, Gurugram, Ghaziabad and Faridabad. We also offer online space planning and 3D visualisation worldwide.',
   },
   {
-    q: 'How is a project estimate prepared?',
-    a: 'The online estimator uses your location, floor area, room types and finish choices to estimate costs for each room. We review your requirements and site measurements before preparing a final proposal.',
+    q: 'Can you handle my project from design to installation?',
+    a: 'Yes. We plan the layout, help you choose materials and coordinate contractors and installation through to the final walkthrough.',
+    link: { href: '/services', label: 'Explore our services' },
   },
   {
-    q: 'What is your typical project timeline?',
-    a: 'Modular kitchens and wardrobes typically take 3 to 4 weeks. A full home interior typically takes 6 to 10 weeks, depending on structural changes and custom work.',
+    q: 'How can I estimate the cost of my interiors?',
+    a: 'Choose your rooms and finishes in our calculator for an initial estimate. We prepare a detailed room-by-room quote after reviewing your requirements and site measurements.',
+    link: { href: '/get-a-quote', label: 'Estimate your project cost' },
   },
   {
-    q: 'Do you incorporate Vastu Shastra principles?',
-    a: 'Yes. If you’d like Vastu guidance, we can review room orientation, kitchen placement and the main entrance with you while planning the layout.',
+    q: 'How long will my project take?',
+    a: 'Timing depends on the work involved, your chosen finishes and when the site is ready. Ask the studio for a written handover date once you agree on the scope.',
+    link: { href: '/terms#delivery', label: 'View delivery conditions' },
   },
   {
-    q: 'What is the 146-point quality assurance check?',
-    a: 'Before handover, our team inspects details including cabinetry, hinges, stone edges, moisture barriers, electrical work and surface finishes.',
-  },
-  {
-    q: 'Where can I review payment milestones and warranty terms?',
-    a: 'Look for payment milestones, exclusions and applicable warranties in your project proposal. Ask the studio to confirm coverage for the products and materials you select before approving the quote.',
+    q: 'How do I book a consultation or site visit?',
+    a: 'Choose a studio visit, video call or on-site visit, then select a date and time and share your project details.',
+    link: { href: '/consultation', label: 'Book a consultation' },
   },
 ];
+
 export function FaqSection() {
   return (
-    <section className={styles.section} aria-labelledby="faq-heading">
+    <section id="faq" className={styles.section} aria-labelledby="faq-heading">
       <div className="site-width max-w-[880px]">
-        <h2 id="faq-heading" className={styles.heading + ' mb-10 text-center'}>
-          Everything You Need <em>to Know.</em>
-        </h2>
+        <header className="mb-8 text-center sm:mb-10">
+          <h2 id="faq-heading" className={styles.heading + ' font-semibold text-dark-walnut'}>
+            Frequently Asked Questions
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-dark-walnut/85 sm:text-lg">
+            Everything you need to know before starting your interior design journey with us.
+          </p>
+        </header>
         <HomeAccordion items={faqs} />
       </div>
     </section>

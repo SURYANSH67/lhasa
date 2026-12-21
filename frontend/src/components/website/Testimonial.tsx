@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 
 interface VerifiedHighlight {
   quote: string;
@@ -38,7 +37,7 @@ interface PlaceReviews {
 const mapsReviews =
   'https://www.google.com/maps/place/Lhasa+Interiors/@28.5906892,77.432546,17z/data=!4m8!3m7!1s0x390cef356222e805:0x25ba124354059f55!8m2!3d28.5906845!4d77.4351263!9m1!1b1!16s%2Fg%2F11vzsg59_r';
 
-function ReviewText({ text, pause }: { text: string; pause: () => void }) {
+function ReviewText({ text, pause }: { text: string; pause: (expanded: boolean) => void }) {
   const ref = React.useRef<HTMLQuoteElement>(null);
   const [expanded, setExpanded] = React.useState(false);
   const [long, setLong] = React.useState(false);
@@ -53,7 +52,7 @@ function ReviewText({ text, pause }: { text: string; pause: () => void }) {
     <div className="w-full">
       <blockquote
         ref={ref}
-        className={`whitespace-pre-line break-words text-base leading-[1.7] text-[#453447] sm:text-[clamp(17px,1.25vw,20px)] ${expanded ? '' : 'line-clamp-4'}`}
+        className={`whitespace-pre-line break-words text-base leading-[1.7] text-[#453447] sm:text-[17px] ${expanded ? '' : 'line-clamp-5'}`}
       >
         {text}
       </blockquote>
@@ -63,7 +62,7 @@ function ReviewText({ text, pause }: { text: string; pause: () => void }) {
           className="mt-2 text-sm underline underline-offset-4"
           aria-expanded={expanded}
           onClick={() => {
-            pause();
+            pause(!expanded);
             setExpanded(!expanded);
           }}
         >
@@ -75,7 +74,6 @@ function ReviewText({ text, pause }: { text: string; pause: () => void }) {
 }
 
 export function Testimonial() {
-  const section = React.useRef<HTMLElement>(null);
   const [place, setPlace] = React.useState<PlaceReviews>();
   const [index, select] = React.useState(0);
   React.useEffect(() => {
@@ -85,60 +83,50 @@ export function Testimonial() {
       .then((data) => {
         if (data?.reviews?.length) {
           setPlace(data);
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPaused(true);
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setReduced(true);
         }
       })
       .catch(() => undefined);
     return () => controller.abort();
   }, []);
+  const [reduced, setReduced] = React.useState(false);
+  const [focused, setFocused] = React.useState(false);
   const [paused, setPaused] = React.useState(false);
   const [hovering, setHovering] = React.useState(false);
   const count = place?.reviews.length ?? 0;
   React.useEffect(() => {
-    if (paused || hovering || count < 2) return;
-    const timer = window.setTimeout(() => select((index + 1) % count), 4000);
+    if (reduced || focused || paused || hovering || count < 2) return;
+    const timer = window.setTimeout(() => select((index + 1) % count), 3500);
     return () => window.clearTimeout(timer);
-  }, [count, index, paused, hovering]);
+  }, [count, index, reduced, focused, paused, hovering]);
 
   const reviews = place?.reviews ?? [];
-  const visibleReviews = reviews.length
-    ? [0, 1, 2].map((offset) => reviews[(index + offset) % reviews.length])
-    : [];
-  const arrow =
-    'grid size-11 place-items-center rounded-full border border-coffee-brown/30 text-coffee-brown hover:bg-white/80';
+  const visibleReviews = reduced ? reviews : reviews.slice(0, 3).map((_, offset) => reviews[(index + offset) % count]);
   return (
-    <section
-      ref={section}
-      className="scroll-mt-20 bg-[radial-gradient(ellipse_28%_40%_at_0%_0%,rgba(116,69,106,.13),transparent_72%),radial-gradient(ellipse_30%_35%_at_100%_100%,rgba(116,69,106,.11),transparent_72%),#faf6f2] text-dark-walnut"
-      aria-labelledby="testimonial-heading"
-    >
-      <div className="site-width py-14 sm:py-20">
-        <div className="mx-auto max-w-[820px] text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[.22em] text-coffee-brown before:mr-5 before:inline-block before:h-px before:w-12 before:align-middle before:bg-coffee-brown/40 after:ml-5 after:inline-block after:h-px after:w-12 after:align-middle after:bg-coffee-brown/40">
-            ✦ &nbsp; Client voices
-          </p>
-          <h2
-            id="testimonial-heading"
-            className="text-[clamp(2rem,3.45vw,4rem)] font-medium leading-[1.12] tracking-[-.055em]"
-          >
-            Trusted across <em className="text-coffee-brown">Delhi NCR.</em>
-          </h2>
-          <p className="mt-3 text-base text-dark-walnut/65 sm:text-lg">
-            Real stories from our Google reviews.
-          </p>
-          {place && (
-            <a
-              href={mapsReviews}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex gap-2 text-sm font-medium text-coffee-brown hover:underline"
-            >
-              Google · {place.rating} ★ · {place.userRatingCount.toLocaleString('en-IN')} reviews ↗
-            </a>
-          )}
+    <section id="testimonials" aria-labelledby="testimonial-heading"
+      className="scroll-mt-20 bg-cover bg-center text-[#fff4e8]"
+      style={{ backgroundImage: 'linear-gradient(rgba(25,19,18,.68),rgba(28,19,17,.54)),url(/client-voices.webp)' }}>
+      <div className="grid lg:grid-cols-[24%_1fr]">
+        <div className="flex flex-col justify-center bg-[#201b19]/75 px-[3vw] py-9 text-center lg:min-h-[clamp(600px,53vw,800px)] lg:pb-36 lg:pt-12 lg:text-left">
+          <img loading="lazy" decoding="async" src="/lhasa-interiors-logo-light.png" alt="Lhasa Interiors" className="mx-auto mb-7 hidden size-24 object-contain lg:block"/>
+          <p className="text-xs uppercase tracking-[.26em] text-[#eed2af] lg:border-t lg:border-white/25 lg:pt-8">Client voices</p>
+          <h2 id="testimonial-heading" className="mt-4 text-[clamp(2.1rem,3.7vw,4.75rem)] font-normal leading-[1.08] tracking-tight text-[#fff4e8]">What Our Clients Say</h2>
+          <a href={place?.googleMapsUri || mapsReviews} target="_blank" rel="noopener noreferrer"
+            className="mt-5 block text-[#efd4b4] hover:underline lg:mt-8">
+            {place ? <>
+              <span className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                <span className="text-5xl">{place.rating}</span>
+                <span className="text-sm"><span aria-hidden="true" className="block tracking-widest">{'★'.repeat(Math.round(place.rating))}</span>Average rating</span>
+              </span>
+              <span className="mt-3 block border-t border-white/25 pt-3 text-sm">Based on {place.userRatingCount.toLocaleString('en-IN')} Google reviews ↗</span>
+            </> : 'Read reviews on Google Maps ↗'}
+          </a>
         </div>
+        <div className="mx-auto w-full min-w-0 max-w-7xl self-center px-[3vw] py-12">
         <div
-          className="mt-10 grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-3"
+          className={`grid grid-cols-1 gap-4 text-left text-[#291e20] ${count > 1 ? 'sm:grid-cols-2' : ''} ${count > 2 ? 'xl:grid-cols-3' : ''}`}
+          onFocus={() => setFocused(true)}
+          onBlur={event => setFocused(event.currentTarget.contains(event.relatedTarget))}
           onPointerEnter={(e) => setHovering(e.pointerType === 'mouse')}
           onPointerLeave={() => setHovering(false)}
         >
@@ -148,15 +136,15 @@ export function Testimonial() {
               return (
                 <article
                   key={review.name + n}
-                  className="relative flex min-h-[290px] flex-col rounded-2xl border border-[#eaded8] bg-white/65 p-6 text-left shadow-[0_16px_45px_-38px_rgba(60,25,55,.32)] sm:p-7"
+                  className={`relative min-w-0 rounded-[20px] bg-[#fff8f1]/95 px-5 py-7 shadow-xl xl:px-[1.7vw] ${reduced ? '' : n === 2 ? 'hidden xl:block' : n === 1 ? 'hidden sm:block' : ''} ${count === 1 ? 'col-span-full mx-auto max-w-xl' : ''}`}
                 >
                   <div
                     aria-hidden="true"
-                    className="absolute right-5 top-3 text-5xl leading-none text-[#ead9de]"
+                    className="absolute right-5 top-3 text-5xl leading-none text-[#762531]"
                   >
-                    “
+                    ”
                   </div>
-                  <div className="mb-5 flex items-center gap-4">
+                  <div className="mb-5 flex items-center gap-3 pr-6 [overflow-wrap:anywhere]">
                     <span className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-[#eee2eb] text-lg font-semibold text-[#53164f]">
                       {author.displayName
                         .split(' ')
@@ -165,6 +153,7 @@ export function Testimonial() {
                         .join('')}
                       {author.photoUri && (
                         <img
+                          decoding="async"
                           src={author.photoUri}
                           alt=""
                           referrerPolicy="no-referrer"
@@ -184,20 +173,18 @@ export function Testimonial() {
                       >
                         {author.displayName}
                       </a>
-                      <p className="mt-1 text-xs text-dark-walnut/55">Google Review</p>
+                      <p className="mt-1 text-xs text-dark-walnut/80">Google Review</p>
                     </div>
                   </div>
-                  <span aria-hidden="true" className="mb-4 text-lg tracking-[.12em] text-[#53164f]">
+                  <span aria-hidden="true" className="mb-4 text-lg tracking-[.12em] text-[#762531] block">
                     {'★'.repeat(review.rating)}
                   </span>
-                  <blockquote className="line-clamp-5 text-sm leading-relaxed text-dark-walnut/85">
-                    {review.text?.text || 'Shared a review of Lhasa Interiors.'}
-                  </blockquote>
+                  <ReviewText text={review.text?.text || 'Shared a review of Lhasa Interiors.'} pause={setPaused}/>
                 </article>
               );
             })
           ) : (
-            <article className="mx-auto flex min-h-64 max-w-xl flex-col items-center justify-center rounded-2xl border border-[#e8ddd7] bg-white/80 p-8 text-center shadow-sm">
+            <article className="col-span-full mx-auto flex min-h-64 max-w-xl flex-col items-center justify-center rounded-2xl border border-[#e8ddd7] bg-[#fff8f1]/95 p-8 text-center shadow-sm">
               <span className="text-2xl text-[#53164f]">★★★★★</span>
               <blockquote className="mt-4 text-base leading-relaxed">{testimonial.quote}</blockquote>
               <p className="mt-4 font-semibold">{testimonial.author}</p>
@@ -208,37 +195,7 @@ export function Testimonial() {
             </article>
           )}
         </div>
-        {reviews.length > 1 && (
-          <div className="mt-8 flex justify-center gap-3">
-            <button
-              type="button"
-              className={arrow}
-              aria-label="Previous review"
-              onClick={() => select((index + reviews.length - 1) % reviews.length)}
-            >
-              <ChevronLeft />
-            </button>
-            <span className="self-center text-sm text-dark-walnut/60">
-              {index + 1}–{Math.min(index + 3, reviews.length)} of {reviews.length}
-            </span>
-            <button
-              type="button"
-              className={arrow}
-              aria-label="Next review"
-              onClick={() => select((index + 1) % reviews.length)}
-            >
-              <ChevronRight />
-            </button>
-            <button
-              type="button"
-              className={arrow}
-              aria-label={paused ? 'Resume reviews' : 'Pause reviews'}
-              onClick={() => setPaused(!paused)}
-            >
-              {paused ? <Play size={16} /> : <Pause size={16} />}
-            </button>
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );

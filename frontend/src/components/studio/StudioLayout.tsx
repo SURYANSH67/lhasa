@@ -67,7 +67,8 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
     { label: 'Team', href: '/studio/team', icon: UserCog },
     { label: 'Admin panel', href: '/studio/admin', icon: SlidersHorizontal },
     { label: 'Settings', href: '/studio/settings', icon: Settings },
-    { label: 'Vastu Reports', href: '/studio/vastu', icon: Compass },
+    { label: 'Vastu Consultation', href: '/studio/vastu-consultations', icon: Compass },
+    { label: 'Archived Vastu Reports', href: '/studio/vastu', icon: Compass },
     { label: 'Pricing & Rates', href: '/studio/pricing', icon: SlidersHorizontal },
   ];
   const navGroups = [
@@ -168,7 +169,7 @@ export function StudioLayout({ children }: { children: React.ReactNode }) {
               <div className="space-y-0.5 pt-1">
                 <Link href="/" onClick={() => setShortcutsOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[10px] text-[#e3d8e8]/75 transition hover:bg-white/[0.07] hover:text-white"><span>Public Website</span><ArrowUpRight className="h-3.5 w-3.5 text-[#d5b77e]" /></Link>
                 <Link href="/get-a-quote" onClick={() => setShortcutsOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[10px] text-[#e3d8e8]/75 transition hover:bg-white/[0.07] hover:text-white"><span>7-Stage Quote Wizard</span><ArrowUpRight className="h-3.5 w-3.5 text-[#d5b77e]" /></Link>
-                <Link href="/vastu-planner" onClick={() => setShortcutsOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[10px] text-[#e3d8e8]/75 transition hover:bg-white/[0.07] hover:text-white"><span>Vastu Planner</span><ArrowUpRight className="h-3.5 w-3.5 text-[#d5b77e]" /></Link>
+                <Link href="/vastu-consultation" onClick={() => setShortcutsOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-1.5 text-[10px] text-[#e3d8e8]/75 transition hover:bg-white/[0.07] hover:text-white"><span>Vastu Consultation</span><ArrowUpRight className="h-3.5 w-3.5 text-[#d5b77e]" /></Link>
               </div>
             </>}
           </div>

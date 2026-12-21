@@ -24,7 +24,7 @@ export function signed(value: string, signature: string, secret?: string) {
     timingSafeEqual(createHmac('sha256', secret).update(value).digest(), Buffer.from(signature, 'hex'))
   );
 }
-async function gateway(path: string, body?: object) {
+export async function gateway(path: string, body?: object) {
   const auth = Buffer.from(process.env.RAZORPAY_KEY_ID + ':' + process.env.RAZORPAY_KEY_SECRET).toString(
     'base64',
   );

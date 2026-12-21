@@ -116,14 +116,12 @@ global.fetch = async (url, options) => {
   const tracked=await (await check('ref',initial.ref)).json()
   assert.equal(tracked.slot,'2099-01-01T10:00')
   assert.equal(tracked.stage,'Scheduled')
-  const direct=new FormData()
-  for(const [key,val] of Object.entries({consultation:'yes',consent:'yes',direct:'yes',clientName:'Offline client',phone:'9000000001',details:JSON.stringify(details)}))direct.set(key,val)
-  global.fetch=async url=>url.endsWith('/orders')?Response.json({id:'order_direct',amount:9900,currency:'INR'}):Response.json({items:[{...p,id:'pay_direct',order_id:'order_direct'}]})
-  const result=await POST({headers:new Headers(),formData:async()=>direct})
-  assert.equal((await result.json()).paid,true)
-  assert.equal(listLocalReports()[0].planName,'')
-  assert.equal(listLocalReports()[0].score,null)
-  console.log('PASS: direct booking, studio authentication, scheduling and status')
+  // Direct bookings now use /api/vastu-bookings, covered in vastu-bookings.test.cjs.
+  const retired = await POST()
+  assert.equal(retired.status, 410)
+  assert.match((await retired.json()).error, /retired/)
+  assert.equal(listLocalReports().length, 1)
+  console.log('PASS: retired reports endpoint, studio authentication, scheduling and status')
   console.log(
     'PASS: retry, rejection, pending, capture, simultaneous callbacks, CRM deduplication and reopen',
   );

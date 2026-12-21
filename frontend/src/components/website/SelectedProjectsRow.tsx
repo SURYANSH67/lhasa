@@ -10,7 +10,7 @@ import { homeStyles as styles } from './HomeSections';
 export function SelectedProjectsRow() {
   const [start, setStart] = useState(0);
   const [rotation, setRotation] = useState(0);
-  const projects = projectsData;
+  const projects = projectsData.slice(0, 6);
   const count = projects.length;
 
   const show = (index: number) => {
@@ -48,14 +48,14 @@ export function SelectedProjectsRow() {
                     {count > 1 && <div className="lhasa-project-peek" aria-hidden="true"><Image src={previous.image} alt="" fill sizes="12vw" className="object-cover" /></div>}
                     <div className="lhasa-project-feature">
                       <div className="lhasa-project-slide is-active" aria-hidden="true">
-                        <Image src={project.image} alt="" fill sizes="(min-width: 768px) 85vw, 100vw" className="object-cover" loading={n === 0 ? undefined : 'eager'} priority={n === 0} />
+                        <Image src={project.image} alt="" fill sizes="(min-width: 768px) 85vw, 100vw" className="object-cover" />
                       </div>
                       <div className="lhasa-project-shade" aria-hidden="true" />
                       <div className="lhasa-project-copy">
                         <span className="lhasa-project-category">{project.categoryLabel}</span>
                         <h3>{project.title}</h3>
                         <p>{project.description}</p>
-                        <span className="lhasa-project-meta">{project.area} · {project.location}</span>
+                        <span className="lhasa-project-meta">{project.visualisation ? '3D visualisation' : [project.area, project.location].join(' · ')}</span>
                         <Link href={`/projects/${project.slug}`} className="lhasa-project-link">Explore Project <ArrowRight size={17} /></Link>
                       </div>
                     </div>

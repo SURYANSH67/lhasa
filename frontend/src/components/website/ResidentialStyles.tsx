@@ -47,7 +47,7 @@ export default function ResidentialStyles({
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#eee5ed] p-5 sm:p-6">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#794776]">Lhasa Interiors · Vastu Planner</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#794776]">Lhasa Interiors · Vastu Consultation</p>
             <h3 className="mt-1 font-serif text-2xl sm:text-3xl">Residential interior styles</h3>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#716675]">
               Choose an interior for {room} or apply it across your home. Existing room dimensions, walls and furniture positions are preserved.

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
 const candidates = 'main h2, main h3, main p, main .about-practice__card, main .lhasa-tool-card, footer h2';
-const excluded = 'form, dialog, [role="dialog"], [aria-live], .service-carousel, .studio-workspace, [data-editor]';
+const excluded = '#faq, form, dialog, [role="dialog"], [aria-live], .service-carousel, .studio-workspace, [data-editor]';
 
 export function PublicScrollReveals() {
   const pathname = usePathname();

@@ -14,7 +14,7 @@
   --color-sand-beige: #EDE5EF;
   --color-soft-cream: #FFFCFA;
   --color-muted-olive: #716579;
-  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Times New Roman', Times, serif;
   --font-serif: var(--font-sans);
 }
 
@@ -105,6 +105,15 @@
     object-fit: cover;
     object-position: center;
   }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .home-hero__image {
+      transition: transform 1.2s ease-out;
+      transform-origin: 70% center;
+    }
+    .home-hero:hover .home-hero__image {
+      transform: scale(1.035);
+    }
+  }
   .home-hero__content {
     position: relative;
     z-index: 1;
@@ -112,7 +121,7 @@
     padding-block: clamp(2.5rem, 7vw, 5rem);
   }
   .home-hero__copy {
-    max-width: 42rem;
+    max-width: 38rem;
   }
   .home-hero__title {
     font-size: clamp(2.25rem, 8.5vw, 4rem);
@@ -120,14 +129,14 @@
     letter-spacing: -.055em;
   }
   .home-hero__description {
-    max-width: 26em;
+    max-width: 24em;
     font-size: clamp(1rem, 1.2vw, 1.25rem);
     line-height: 1.6;
   }
   @media (min-width: 48rem) {
     .home-hero {
       align-items: center;
-      height: clamp(26rem, calc(100svh - var(--nav-height)), max(26rem, min(56.25vw, 64rem)));
+      min-height: clamp(26rem, calc(100svh - var(--nav-height)), max(26rem, min(56.25vw, 64rem)));
     }
     .home-hero__media {
       position: absolute;
@@ -139,7 +148,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, #f8f4f2eb 0%, #f8f4f2b8 27%, transparent 54%);
+      background: linear-gradient(90deg, #f8f4f2eb 0%, #f8f4f2cf 32%, transparent 58%);
       pointer-events: none;
     }
     .home-hero__content {
@@ -147,7 +156,7 @@
       padding-block: 1.5rem;
     }
     .home-hero__copy {
-      width: 47%;
+      width: 44%;
     }
     .home-hero__title {
       font-size: clamp(2.5rem, 4.2vw, 5rem);
@@ -202,10 +211,17 @@
     box-shadow: 0 5px 20px rgba(45,23,51,.04);
   }
   .liquid-navbar--hero { box-shadow: none; }
-  .liquid-navbar nav a[aria-current="page"] {
+  .liquid-navbar.liquid-navbar--scrolled {
+    background: rgba(252, 248, 245, .95);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 22px rgba(45, 23, 51, .09);
+  }
+  .liquid-navbar [aria-current="location"] {
+    font-weight: 700;
+    color: #53164f;
     text-decoration: underline;
-    text-underline-offset: 9px;
-    text-decoration-thickness: 1px;
+    text-underline-offset: 7px;
+    text-decoration-thickness: 2px;
   }
 
 
@@ -402,7 +418,7 @@
 
 .delay-100 { animation-delay: 100ms; }
 .delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
+.delay-300 { animation-delay: 100ms; }
 .delay-400 { animation-delay: 400ms; }
 
 @keyframes heroRiseIn {
@@ -582,11 +598,11 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
     animation: home-camera-settle 4.8s cubic-bezier(.18,.55,.3,1) backwards;
   }
   .home-intro > .home-hero__copy > * {
-    animation: heroRiseIn 750ms cubic-bezier(.2,.7,.2,1) backwards;
+    animation: heroRiseIn 350ms cubic-bezier(.2,.7,.2,1) backwards;
   }
-  .home-intro > .home-hero__copy > h1 { animation-delay: 100ms; }
-  .home-intro > .home-hero__copy > h1 + p { animation-delay: 200ms; }
-  .home-intro > .home-hero__copy > div { animation-delay: 300ms; }
+  .home-intro > .home-hero__copy > h1 { animation-delay: 40ms; }
+  .home-intro > .home-hero__copy > h1 + p { animation-delay: 75ms; }
+  .home-intro > .home-hero__copy > div { animation-delay: 100ms; }
 
   @supports (animation-timeline: view()) and (animation-range: entry 0% cover 25%) {
     #selected-projects a.group:not(:focus-visible) {
@@ -612,23 +628,14 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
   position: relative;
   isolation: isolate;
   margin-top: calc(-1 * var(--nav-height));
-  background: #e8d3c3 url('/hero-plum-armchair.webp') center 54% / cover no-repeat fixed;
+  background: #fcf7f1;
   color: #2d1733;
-}
-.about-page::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
 }
 .about-hero {
   position: relative;
   isolation: isolate;
   padding-top: var(--nav-height);
-  overflow: hidden;
+  background: #e8d3c3 url('/hero-plum-armchair.webp') center 54% / cover no-repeat;
 }
 .about-hero::before {
   content: '';
@@ -636,7 +643,8 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(240,223,210,.76) 0%, rgba(240,223,210,.57) 32%, rgba(240,223,210,.12) 51%, transparent 67%);
+  backdrop-filter: blur(2px);
+  background: linear-gradient(90deg, #f6e9dded, #f6e9ddb0 35%, transparent 68%);
 }
 .about-hero__copy {
   display: flex;
@@ -646,7 +654,7 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
   min-height: clamp(25rem, 34vw, 38rem);
   padding-block: clamp(2.5rem, 4.5vw, 5rem);
 }
-.about-hero__kicker, .about-practice__kicker, .about-practice__role {
+.about-hero__kicker {
   font-size: .75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -656,7 +664,7 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
 .about-hero__kicker { display: flex; align-items: center; gap: 1rem; }
 .about-hero__kicker::after { content: ''; width: 3.5rem; height: 1px; background: #b58b6d; }
 .about-hero h1 {
-  font-family: 'Cormorant Garamond Variable', Georgia, serif;
+  font-family: var(--font-serif);
   font-size: clamp(2.8rem, 4.8vw, 5.5rem);
   font-weight: 500;
   line-height: .98;
@@ -671,14 +679,6 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
   font-size: clamp(.95rem, 1.15vw, 1.1rem);
   line-height: 1.65;
   color: #443346;
-}
-.about-hero__description--studio { margin-top: 1.1rem; }
-.about-trust {
-  background: rgba(248, 235, 227, .83);
-  border: 1px solid rgba(255, 249, 244, .7);
-  border-radius: clamp(1rem, 2vw, 2rem);
-  margin-top: clamp(1rem, 2.5vw, 2.75rem);
-  margin-bottom: clamp(1.5rem, 3.5vw, 3.5rem);
 }
 .about-hero__metrics {
   display: grid;
@@ -696,91 +696,44 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
   border-radius: 50%;
   background: transparent;
 }
-.about-hero__metrics dd { font-family: 'Cormorant Garamond Variable', Georgia, serif; font-size: clamp(1.5rem, 2.5vw, 2.65rem); line-height: 1; font-weight: 600; letter-spacing: -.035em; }
+.about-hero__metrics dd { font-family: var(--font-serif); font-size: clamp(1.5rem, 2.5vw, 2.65rem); line-height: 1; font-weight: 600; letter-spacing: -.035em; }
 .about-hero__metrics dt { font-size: clamp(.72rem, 1vw, .95rem); margin-top: .25rem; color: #625364; }
 .about-hero__metrics > div > div { display: flex; flex-direction: column-reverse; }
-.about-practice-section {
-  position: relative;
-  background: transparent;
-}
-.about-practice__kicker, .about-practice > h2 {
-  text-shadow: 0 1px 12px rgba(255, 244, 233, .85);
-}
-.about-practice { padding-block: clamp(3rem, 6vw, 6rem); }
-.about-practice > h2, .about-visit h2 {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  letter-spacing: -.045em;
-  line-height: 1.12;
-  font-size: clamp(1.8rem, 3.3vw, 3.5rem);
-}
-.about-practice > h2 { max-width: 25ch; margin-top: .7rem; }
-.about-practice__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 2rem);
-  margin-top: clamp(1.8rem, 4vw, 4rem);
-}
-.about-practice__card {
-  border: 1px solid rgba(255, 244, 234, .65);
-  border-radius: clamp(1.2rem, 2vw, 2rem);
-  background: rgba(244, 225, 211, .56);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  padding: clamp(1.4rem, 2.7vw, 3rem);
-}
-.about-practice__number { color: #471447; font-size: .95rem; }
-.about-practice__card h3 { font-size: clamp(1.2rem, 2vw, 2rem); line-height: 1.2; letter-spacing: -.04em; margin-top: 1.25rem; }
-.about-practice__role { margin-top: 1.2rem; font-weight: 500; }
-.about-practice__summary { margin-top: 1rem; font-size: clamp(.9rem, 1.15vw, 1.1rem); color: #615166; }
-.about-visit {
-  width: 100%;
-  max-width: 68rem;
-  background: #2d1733;
-  color: #fffcfa;
-  border-radius: clamp(1.25rem, 2.2vw, 2rem);
-  margin: clamp(2rem, 4vw, 4rem) auto 0;
-  padding: clamp(1.5rem, 2.8vw, 2.75rem) 1.25rem;
-  text-align: center;
-}
-.about-visit h2 { font-size: clamp(1.35rem, 2.1vw, 2.25rem); }
-.about-visit p { max-width: 38rem; margin: .65rem auto 1.1rem; font-size: .95rem; color: #e4d6e4; }
-.about-visit > div { display: flex; justify-content: center; flex-wrap: wrap; gap: .9rem; }
 @media (max-width: 767px) {
   .about-hero::before { background: linear-gradient(90deg, #f0dfd2ed, #f0dfd2c9 65%, #f0dfd277); }
   .about-hero__copy { min-height: 23rem; }
   .about-hero__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem .5rem; }
-  .about-hero__metrics > div { justify-content: flex-start; }
   .about-hero__metrics > div:nth-child(3) { border-left: 0; }
-  .about-hero__metrics svg { width: 18px; }
-  .about-practice__grid { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .about-practice__card {
-      animation: about-card-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 75%;
-    }
-    @keyframes about-card-enter {
-      from { opacity: .65; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  }
+  .about-trust__icon { display: none; }
 }
 
-/* Public content rises into view as visitors scroll. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-scroll-reveal] {
-    transition: opacity 650ms ease, translate 650ms cubic-bezier(.2,.65,.25,1);
-  }
-  [data-scroll-reveal="pending"]:not(:focus-within) {
-    opacity: 0;
-    translate: 0 24px;
-  }
-  [data-scroll-reveal="visible"], [data-scroll-reveal]:focus-within {
-    opacity: 1;
-    translate: 0 0;
-  }
-  .about-practice__card[data-scroll-reveal] { animation: none; }
+/* Keep reading text visible immediately, including during fast scrolling. */
+.public-site-theme main :where(h1, h2, h3) {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.public-site-theme main :where(p, blockquote) {
+  text-wrap: pretty;
+}
+.public-site-theme main :is(p, li).text-sm {
+  font-size: .975rem;
+  line-height: 1.6;
+}
+.public-site-theme main :is(p, label, button, a).text-xs {
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.public-site-theme main :is(p, label, button, a):is(.text-\[10px\], .text-\[11px\]) {
+  font-size: .78rem;
+  letter-spacing: .12em;
+}
+.public-site-theme main :is(p, label, li):is(.text-dark-walnut\/60, .text-deep-espresso\/60, .text-dark-walnut\/55) {
+  color: #604c61;
+}
+.public-site-theme :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-intro > .home-hero__copy > * { animation: none; opacity: 1; }
 }

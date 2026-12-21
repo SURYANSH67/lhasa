@@ -2,7 +2,7 @@
 export function studioChatGuide(message: string): string {
   const text = message.toLowerCase();
   if (/vastu|vashu|direction|north|south/.test(text)) {
-    return 'Our Vastu Planner offers preliminary room-direction guidance at /vastu-planner. For a detailed plan review, contact the studio on WhatsApp at +91 84483 33561. Vastu guidance is traditional and does not replace professional architectural advice.';
+    return 'Book an expert Vastu Consultation at /vastu-consultation. You can also contact the studio on WhatsApp at +91 84483 33561. Vastu guidance is traditional and does not replace professional architectural advice.';
   }
   if (/quote|price|cost|budget|estimate|pricing/.test(text)) {
     return 'You can request an estimate at /get-a-quote. Share your space type, approximate area and preferred finishes to help the studio prepare a quote. Final pricing depends on your project details.';

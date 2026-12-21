@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/services',
     '/about',
     '/consultation',
+    '/vastu-consultation',
     '/get-a-quote',
     '/contact',
     '/privacy-policy',

@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
   ArrowUp,
   ArrowUpRight,
+  LockKeyhole,
   Phone,
   Mail,
   MapPin,
@@ -22,8 +24,8 @@ const pages = [
   ['Book Consultation', '/consultation'],
   ['Get a Quote', '/get-a-quote'],
 ];
-const heading = 'mb-4 text-[11px] uppercase tracking-[.18em] font-semibold text-[#dfc296]';
-const link = 'block py-1.5 text-sm text-white/85 hover:text-white hover:underline underline-offset-4';
+const heading = 'mb-4 text-[13px] uppercase tracking-[.18em] font-semibold text-[#dfc296]';
+const link = 'flex py-1.5 text-base leading-6 text-white/90 hover:text-white hover:underline underline-offset-4';
 
 function SocialMark({ brand }: { brand: 'instagram' | 'linkedin' | 'youtube' }) {
   if (brand === 'instagram') return (
@@ -56,27 +58,30 @@ function SocialMark({ brand }: { brand: 'instagram' | 'linkedin' | 'youtube' }) 
   );
 }
 
+const studioMapUrl = "https://www.google.com/maps/search/?api=1&query=Lhasa+Interiors+Golden+I+Greater+Noida+West&query_place_id=ChIJBegiYjXvDDkRVZ8FVEMSuiU";
+
 export function Footer() {
+  const [mapReady, setMapReady] = useState(false);
   const pathname = usePathname();
   if (pathname.startsWith('/studio')) return null;
   return (
     <footer className="site-footer mt-auto overflow-hidden bg-[radial-gradient(ellipse_at_8%_0%,rgba(123,73,112,.48),transparent_32%),radial-gradient(ellipse_at_100%_100%,rgba(123,73,112,.28),transparent_30%),linear-gradient(135deg,#351735,#240d24_65%,#321332)] py-12 lg:pt-16">
       <div className="site-width">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-9 border-b border-white/20 pb-6 lg:grid-cols-[1.2fr_.75fr_1fr_1.1fr] lg:gap-8">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-9 border-b border-white/20 pb-6 lg:grid-cols-[1.2fr_.8fr_1fr_1.2fr] lg:gap-5 xl:gap-8">
           <div className="col-span-2 lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-3">
               <Image src="/lhasa-interiors-logo-light.png" alt="" width={56} height={56} />
               <span className="text-lg font-medium uppercase tracking-[.09em]">Lhasa Interiors</span>
             </Link>
-            <p className="mt-4 text-[11px] uppercase tracking-[.19em] text-[#dfc296]">
+            <p className="mt-4 text-[13px] uppercase tracking-[.19em] text-[#dfc296]">
               Design · Plan · Transform
             </p>
-            <p className="mt-5 max-w-xs text-sm text-white/75">
-              Residential and commercial interiors in Delhi NCR since 2012.
+            <p className="mt-5 max-w-xs text-base leading-relaxed text-white/90">
+              Residential and commercial interiors in Delhi NCR since 2009.
             </p>
-            <div className={link + ' mt-4 inline-flex items-center gap-1'}>
+            <div className="mt-5 flex flex-wrap items-center gap-3 text-base text-white/90">
               Follow us on{' '}
-              <span className="ml-2 flex gap-3">
+              <span className="flex gap-3">
                 {[
                   ['instagram', 'https://www.instagram.com/lhasainteriors/'],
                   ['linkedin', 'https://www.linkedin.com/company/lhasa-interiors/home/'],
@@ -84,7 +89,7 @@ export function Footer() {
                 ].map(([brand, href], i) => (
                   <a
                     key={i}
-                    className="grid size-9 place-items-center rounded-full border border-white/50 hover:bg-white/10"
+                    className="grid size-10 shrink-0 place-items-center rounded-full border border-white/50 hover:bg-white/10"
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -96,7 +101,7 @@ export function Footer() {
               </span>
             </div>
           </div>
-          <nav aria-label="Footer" className="lg:border-l lg:border-white/20 lg:pl-8">
+          <nav aria-label="Footer" className="lg:border-l lg:border-white/20 lg:pl-5 xl:pl-8">
             <h2 className={heading}>Explore</h2>
             {pages.map(([name, href]) => (
               <Link className={link} key={href} href={href}>
@@ -104,7 +109,7 @@ export function Footer() {
               </Link>
             ))}
           </nav>
-          <div className="lg:border-l lg:border-white/20 lg:pl-8">
+          <div className="lg:border-l lg:border-white/20 lg:pl-5 xl:pl-8">
             <h2 className={heading}>Design Tools</h2>
             {toolLinks.map((tool) => (
               <Link className={link} key={tool.href} href={tool.href}>
@@ -114,36 +119,51 @@ export function Footer() {
           </div>
           <div
             id="location"
-            className="col-span-2 scroll-mt-24 lg:col-span-1 lg:border-l lg:border-white/20 lg:pl-8"
+            className="col-span-2 scroll-mt-24 lg:col-span-1 lg:border-l lg:border-white/20 lg:pl-5 xl:pl-8"
           >
             <h2 className={heading}>Contact &amp; studio</h2>
-            <a className={link + ' flex items-center gap-3'} href="tel:+918448333561">
+            <a className={link + ' items-center gap-3'} href="tel:+918448333561">
               <Phone size={17} className="text-[#dfc296]" /> +91 84483 33561
             </a>
-            <a className={link + ' flex items-center gap-3 break-all'} href="mailto:care@lhasainteriors.com">
+            <a className={link + ' items-center gap-3 [overflow-wrap:anywhere]'} href="mailto:care@lhasainteriors.com">
               <Mail size={17} className="shrink-0 text-[#dfc296]" /> care@lhasainteriors.com
             </a>
-            <address className="mt-3 flex max-w-xs items-start gap-3 text-sm not-italic leading-relaxed text-white/75">
-              <MapPin size={17} className="mt-1 shrink-0 text-[#dfc296]" /> Golden I, T3-841, Techzone 4,
-              Greater Noida West, Delhi NCR, India
+            <address className="max-w-xs not-italic">
+              <a
+                className={link + ' items-start gap-3'}
+                href={studioMapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MapPin size={17} className="mt-1 shrink-0 text-[#dfc296]" />
+                <span>
+                  Golden I, T3-841, Techzone 4, Greater Noida West, Delhi NCR, India
+                  <ArrowUpRight size={15} className="ml-1 inline text-[#dfc296]" aria-hidden="true" />
+                </span>
+              </a>
             </address>
-            <iframe
-              title="Lhasa Interiors Studio Location"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="mt-4 h-28 w-full rounded-xl border-0"
-              src="https://maps.google.com/maps?q=Lhasa%20Interiors%20Golden%20I%20T3-841%20Greater%20Noida%20West&z=13&output=embed"
-            />
+            <div className="relative mt-3 h-24 rounded-xl bg-white/10">
+              {!mapReady && <a className="absolute inset-0 z-10 grid place-items-center rounded-xl bg-[#371b36] text-sm underline" href={studioMapUrl} target="_blank" rel="noopener noreferrer">Open studio in Google Maps ↗</a>}
+              <iframe
+                title="Lhasa Interiors Studio Location"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="relative h-full w-full rounded-xl border-0"
+                onLoad={() => setMapReady(true)}
+                src="https://maps.google.com/maps?q=Lhasa%20Interiors%20Golden%20I%20T3-841%20Greater%20Noida%20West&z=13&output=embed"
+              />
+            </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-4 pt-5 pr-14 text-xs text-white/80">
-          <p className="mr-auto">© {new Date().getFullYear()} Lhasa Interiors</p>
-          <Link href="/privacy-policy">Privacy Policy</Link>
-          <Link href="/terms">Terms &amp; Conditions</Link>
-          <Link href="/studio/dashboard">Studio CRM</Link>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-6 pr-14 text-[15px] leading-6 text-white/90">
+          <p className="mr-auto">© {new Date().getFullYear()} Lhasa Interiors. All rights reserved.</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2 underline-offset-4">
+            <Link className="hover:underline" href="/privacy-policy">Privacy Policy</Link>
+            <Link className="hover:underline" href="/terms">Terms &amp; Conditions</Link>
+          </nav>
           <button
             type="button"
-            className="inline-flex items-center gap-1"
+            className="inline-flex items-center gap-1 hover:underline underline-offset-4"
             onClick={() =>
               window.scrollTo({
                 top: 0,
@@ -153,6 +173,13 @@ export function Footer() {
           >
             Back to top <ArrowUp size={15} />
           </button>
+          <Link
+            href="/studio/dashboard"
+            aria-label="Studio CRM — staff access"
+            className="inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-sm text-[#f1d8b6] hover:bg-white/10"
+          >
+            <LockKeyhole size={15} aria-hidden="true" /> Studio CRM
+          </Link>
         </div>
       </div>
     </footer>

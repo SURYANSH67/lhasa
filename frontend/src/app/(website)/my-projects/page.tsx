@@ -129,9 +129,9 @@ export default function Projects() {
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <Link
               className="rounded-full border border-sand-beige px-4 py-3"
-              href={projectUrl('vastu-planner', key)}
+              href="/vastu-consultation"
             >
-              Review Vastu
+              Book Vastu consultation
             </Link>
             <Link
               className="rounded-full bg-coffee-brown px-4 py-3 text-white"
