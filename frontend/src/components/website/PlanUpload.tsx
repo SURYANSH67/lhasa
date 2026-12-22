@@ -104,9 +104,9 @@ export default function PlanUpload({
             <p>
               {designer ? (
                 <>
-                  Arrange furniture on your 2D floor plan
+                  Upload a floor plan to open your 2D and 3D design.
                   <br />
-                  and explore finishes in 3D.
+                  We’ll read room names and estimate sizes on this device.
                 </>
               ) : (
                 <>

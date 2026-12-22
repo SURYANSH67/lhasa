@@ -1,3 +1,4 @@
+import { isStudioAdmin } from '@/lib/studioSession';
 import { readDetails } from '@/lib/consultationDetails';
 import { begin, configured } from '@/lib/vastuCheckout';
 import { localReportsEnabled, saveLocalReport, listLocalReports } from '@/lib/localVastuReports';
@@ -237,7 +238,7 @@ export async function GET(request: NextRequest) {
       { error: 'Configure STUDIO_VASTU_REVIEW_KEY on the server to enable studio review access.' },
       { status: 503 },
     );
-  if (!authorized(request))
+  if (!authorized(request) || !(await isStudioAdmin()))
     return NextResponse.json({ error: 'Studio review access is required.' }, { status: 401 });
   try {
     if (localReportsEnabled()) return NextResponse.json({ reports: listLocalReports() });

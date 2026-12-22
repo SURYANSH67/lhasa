@@ -1,5 +1,5 @@
-import { AuthScreen } from '@/components/studio/AuthScreen';
+import { redirect } from 'next/navigation';
 
-export default function StudioRegisterPage() {
-  return <AuthScreen mode="register" />;
+export default function Register() {
+  redirect('/studio/login');
 }

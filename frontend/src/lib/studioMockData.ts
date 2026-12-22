@@ -22,6 +22,9 @@ export const PIPELINE_STAGES: PipelineStage[] = [
 ];
 
 export interface StudioLead {
+  revision?: number;
+  customerId?: string;
+  message?: string;
   id: string;
   name: string;
   phone: string;

@@ -31,7 +31,7 @@ function Cushion({
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial color={color} map={map} roughness={0.83} />
+      <meshStandardMaterial color={color} map={map} bumpMap={map} bumpScale={.002} roughness={0.83} />
     </RoundedBox>
   );
 }
@@ -43,6 +43,55 @@ function Disk({ pos, r, h, color }: { pos: XYZ; r: number; h: number; color: str
     </mesh>
   );
 }
+// Model parts in a unit footprint so resizing keeps the plan and scene aligned.
+function Joinery({ i, map }: { i: Item; map: Texture | null }) {
+  const doors = Math.max(1, Math.min(8, Math.round(i.w / .53)));
+  const wood = i.woodColor || '#815b41';
+  const upper = i.name === 'Upper cabinet';
+  const consoleUnit = i.asset === 'tv-unit';
+  const counter = !upper && !consoleUnit && i.name !== 'Storage cabinet';
+  const base = upper ? 0 : .09;
+  const top = counter ? .94 : .96;
+  return <>
+    {!upper && <Cushion pos={[0,.045,0]} size={[.92,.09,.8]} r={.005} color="#493833"/>}
+    <Cushion pos={[0,(top+base)/2,-.04]} size={[.99,top-base,.92]} color={wood} r={.008}/>
+    <Cushion pos={[0,(1+top)/2,0]} size={[1,1-top,1]} r={.008}
+      color={counter ? '#eee6dc' : wood}/>
+    {Array.from({length:doors}, (_,k) => (
+      <group key={k} position={[(k+.5)/doors-.5,(top+base)/2,.45]}>
+        <Cushion pos={[0,0,0]} size={[.98/doors,top-base-.016,.053]}
+          color={i.color} map={map} r={.006}/>
+        <mesh position={[0,(upper ? -1 : 1)*(top-base)*.35,.038]} castShadow>
+          <boxGeometry args={[.38/doors,.019,.023]}/>
+          <meshStandardMaterial color={brass} metalness={.48} roughness={.32}/>
+        </mesh>
+      </group>
+    ))}
+  </>;
+}
+
+function IndoorPlant({color}: {color: string}) {
+  return <>
+    <mesh position={[0,.15,0]} castShadow>
+      <cylinderGeometry args={[.26,.19,.3,32]}/>
+      <meshStandardMaterial color={color} roughness={.65}/>
+    </mesh>
+    <Disk pos={[0,.301,0]} r={.235} h={.008} color="#463226"/>
+    {Array.from({length:12}, (_,k) => {
+      const length = .34 + (k%4)*.095;
+      return <group key={k} rotation={[0,k*2.4,0]} position={[0,.3,0]}>
+        <group rotation={[.88-(k%4)*.23,0,0]}>
+          <Disk pos={[0,length*.35,0]} r={.009} h={length*.7} color="#526337"/>
+          <mesh position={[0,length*.84,.062]} rotation={[.42,0,0]} scale={[.085,.16,.022]} castShadow>
+            <sphereGeometry args={[1,12,8]}/>
+            <meshStandardMaterial color={['#52633c','#83945b','#394d2d'][k%3]} roughness={.56}/>
+          </mesh>
+        </group>
+      </group>;
+    })}
+  </>;
+}
+
 export default function Furnishing({ i, map, night }: { i: Item; map: Texture | null; night: boolean }) {
   const { w, d, h, color } = i;
   const timber = i.woodColor || '#70472f';
@@ -51,6 +100,45 @@ export default function Furnishing({ i, map, night }: { i: Item; map: Texture | 
   const classicPanel = ['Modern Luxury', 'Neo-Classical', 'Traditional Indian'].includes(i.themeStyle || '');
   return (
     <group scale={[w, h, d]}>
+      {(i.asset === 'cabinet' || i.asset === 'tv-unit') && <Joinery i={i} map={map}/>}
+      {i.asset === 'plant' && <IndoorPlant color={color}/>}
+      {i.asset === 'dining-table' && <>
+        <Cushion size={[1,.075,1]} pos={[0,.96,0]} r={.025} color={color} map={map}/>
+        {[-1,1].map(x => <group key={x} position={[x*.36,0,0]}>
+          <Cushion size={[.058,.9,.7]} pos={[0,.48,0]} r={.015} color={timber}/>
+          <Cushion size={[.065,.04,.71]} pos={[0,.02,0]} r={.005} color={brass}/>
+        </group>)}
+      </>}
+      {i.asset === 'chair' && (
+        <>
+          {[-1,1].flatMap(x => [-1,1].map(z => (
+            <mesh key={x+','+z} position={[x*.35,.21,z*.34]} rotation={[z*.11,0,-x*.11]} castShadow>
+              <cylinderGeometry args={[.044,.029,.43,12]} />
+              <meshStandardMaterial color={timber} roughness={.48} />
+            </mesh>
+          )))}
+          <Cushion size={[.92,.08,.86]} pos={[0,.415,0]} color={timber} r={.025}/>
+          <Cushion size={[.99,.14,.85]} pos={[0,.51,.055]} color={color} map={map}/>
+          <Cushion size={[.96,.56,.12]} pos={[0,.715,-.39]} color={timber} tilt={-.14} r={.05}/>
+          <Cushion size={[.91,.38,.12]} pos={[0,.79,-.29]} color={color} map={map} tilt={-.14}/>
+          {i.name === 'Accent chair' && [-1,1].map(x =>
+            <Cushion key={x} size={[.13,.27,.73]} pos={[x*.43,.61,-.02]} color={color} map={map}/>
+          )}
+        </>
+      )}
+      {i.asset === 'floor-lamp' && (
+        <>
+          <Disk pos={[0,.021,0]} r={.36} h={.04} color={timber}/>
+          <Disk pos={[0,.44,0]} r={.025} h={.84} color={brass}/>
+          <mesh position={[0,.877,0]} castShadow>
+            <cylinderGeometry args={[.32,.49,.24,40,1,true]} />
+            <meshStandardMaterial color={color} map={map} side={2} emissive="#ffba69" emissiveIntensity={night ? .85 : .08}/>
+          </mesh>
+          <Disk pos={[0,.76,0]} r={.49} h={.009} color={brass}/>
+          <Disk pos={[0,.995,0]} r={.32} h={.009} color={brass}/>
+          {night && <pointLight position={[0,.73,0]} distance={2.4} intensity={1.2} color="#ffd8a4"/>}
+        </>
+      )}
       {i.asset === 'wardrobe' && (
         <>
           <Cushion size={[0.98, 0.96, 0.92]} pos={[0, 0.5, -0.035]} color={timber} r={0.005} />
@@ -207,7 +295,18 @@ export default function Furnishing({ i, map, night }: { i: Item; map: Texture | 
           <Disk pos={[-0.35, 0.96, 0]} r={0.023} h={0.01} color="#888785" />
         </>
       )}
-      {i.asset === 'sofa' && (
+      {i.name === 'Balcony sofa' && (
+        <group position={[0,0,.5]} scale={[.5,1,1]}>
+          {Array.from({length:16},(_,k)=>(
+            <group key={k} rotation={[0,(k-7.5)*Math.PI/16,0]}>
+              <Cushion size={[.15,.3,.49]} pos={[0,.2,-.71]} color={timber} r={.02}/>
+              <Cushion size={[.17,.24,.46]} pos={[0,.46,-.66]} color={color} map={map} r={.034}/>
+              <Cushion size={[.195,.75,.13]} pos={[0,.59,-.93]} color={color} map={map} r={.04}/>
+            </group>
+          ))}
+        </group>
+      )}
+      {i.asset === 'sofa' && i.name !== 'Balcony sofa' && (
         <>
           <Cushion size={[0.97, 0.24, 0.87]} pos={[0, 0.25, 0]} color={timber} r={0.035} />
           <Cushion size={[1, 0.72, 0.23]} pos={[0, 0.61, -0.38]} color={color} map={map} />

@@ -78,7 +78,7 @@ An editorial, architectural web platform and studio management suite designed fo
 - **Leads**: Search by name/phone/ID; filter by status, date range, budget, city/PIN, property type, service, assigned teammate, and source. Record drawer includes Overview, Requirements, Floor Plan, Quotation, Design, Vastu, Consultations, and Activity tabs.
 - **Pipeline**: Controlled stage changes across `New` → `Contacted` → `Requirement Reviewed` → `Quote Generated` → `Quote Sent` → `Consultation Scheduled` → `Negotiation` → `Won` / `Lost`. Status and assignment changes write an activity entry. Search and filters cover stage, city, and assignee.
 - **Operational modules**: Quote versions, follow-up scheduling/completion, consultation rescheduling/cancellation, won projects, customer grouping, source analytics, team workload, and team directory settings.
-- **Admin panel (`/studio/admin`)**: Browser-local editors for services, materials, finish tiers, projects, team/role records, Vastu scope, consultation rules, communication templates, follow-up triggers, quote defaults, and site settings. Pricing & Rates remains the live quote-engine configuration.
+- **Admin panel (`/studio/admin`)**: Shared MySQL draft editors for services, materials, finish tiers, projects, team/role records, Vastu scope, consultation rules, communication templates, follow-up triggers, quote defaults, and site settings. Older browser drafts are not imported automatically. Directory labels do not grant login permissions. Admins can disable staff access and revoke sessions under Employee Access. Pricing & Rates remains the live quote-engine configuration.
 - **Communication outbox (`/api/automation/queue`, `/api/automation/dispatch`)**: Consent-gated, idempotent notification requests with provider status, bounded batches, and delivery logs. The dispatch route requires an `AUTOMATION_CRON_SECRET` bearer token and must be called by a private scheduler; it is not a public endpoint or an always-running background worker.
 - **Studio MySQL schema**: First schema initialization creates CRM users/roles/permissions, customers/leads and activity, property/floor-plan, catalogue/pricing, quote versions/items, consultations/follow-ups, notifications, projects, design/Vastu links, message logs, analytics, and settings tables. CRM/admin browser-local data is not migrated automatically.
 - **Consultation Schedule (`/studio/consultations`)**:
@@ -88,11 +88,11 @@ An editorial, architectural web platform and studio management suite designed fo
 
 ## 🛠️ Technology Stack
 
-- **Framework**: Next.js 14.2 (App Router)
+- **Framework**: Next.js 16 (App Router), React 19. Use Node 24.
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 3.4
 - **Icons**: Lucide React
-- **State & Persistence**: Browser `localStorage` with initial seed datasets
+- **State & Persistence**: MySQL for Studio and bookings, browser storage for personal design drafts. Run `node scripts/local-staff.cjs test settings` against the local preview to check staff access and shared settings.
 
 ### Communication and durable storage setup
 
@@ -125,3 +125,40 @@ npm run dev
 # Production build test
 npm run build
 ```
+
+### Local MySQL development
+
+Run these commands from frontend with MySQL 8.0 (mysqld, mysql and mysqladmin), OpenSSL and Node on PATH.
+
+1. Run `bash scripts/local-db.sh start`. The first run creates a separate loopback-only server on port 33316, database lhasa_dev and a restricted app user. It appends MYSQL_URL with the pinned server public key to .env.local. It refuses to overwrite an existing MYSQL_URL.
+2. Run `npm run dev` on port 3000. Leave Resend credentials unset during local tests. Use synthetic data only.
+3. In another terminal run `node scripts/check-contact.cjs`. The contact API creates the studio tables on first valid submission. The test checks validation and the customer, lead and activity transaction, then removes its own sample rows.
+4. Run `bash scripts/local-db.sh stop` to shut down this instance. Start it again with step 1 after a reboot. Data persists in .local-mysql.
+
+Keep .local-mysql and .env.local private. Do not copy them to a deployment. The development instance does not import existing browser records or SQLite bookings. Studio reads shared contact enquiries from MySQL and includes legacy estimates from this browser separately. Run `node scripts/local-staff.cjs test crm` with Resend disabled to verify shared edits, permissions and conflict detection. Email delivery is optional when MySQL is configured and a saved enquiry remains successful if the notification fails.
+
+### Local staff access
+
+With the development server on port 3000 and local MySQL running, use
+`node scripts/local-staff.cjs create Admin admin@example.invalid "Local Administrator"`.
+Use Staff in place of Admin for workspace-only access, with a different email.
+The command prints the path of a private credentials file. Store the password privately and remove that file after saving it. Old browser accounts cannot sign in. Public registration is disabled.
+Run `node scripts/local-staff.cjs test` to test with disposable users. Sessions last eight hours. Setting a user's active flag to zero blocks subsequent server checks. Studio policy and Vastu tools also retain their separate access keys. Before deployment configure shared login throttling, account recovery, HTTPS and staff provisioning.
+
+### Local notifications and estimate verification
+
+Run the dev server on localhost. Estimate verification displays a local six-digit test code. It expires in five minutes with five attempts and a one-minute resend interval. After a successful check the form has 30 minutes to submit once. Test verification never sets phone_verified. Production estimate submissions require a real SMS integration, which is still pending.
+
+Estimate and design consultation submissions enqueue opted-in messages in MySQL. Studio Admin shows the latest 100 notifications and delivery attempts. Simulate delivery processes up to 20 due local messages without contacting providers. Local rows remain separate from live jobs. Simulated failures retry after 1, 5 and 25 minutes when dispatched again. Run `node scripts/local-staff.cjs test design` for disposable local checks.
+
+Before deployment configure the SMS provider, approved WhatsApp templates, email sender and a private scheduled dispatch job. Provider acceptance is separate from confirmed delivery. Review ambiguous timeouts and interrupted sending jobs manually.
+
+### Local backup and recovery
+
+Start the dedicated local MySQL server before running `npm run dev`. The development launcher checks at startup and hourly while running. It creates a snapshot if the newest is at least 24 hours old. No system service is installed.
+
+- `npm run db:backup` creates a private snapshot in .local-backups only after an isolated recovery test succeeds. The daily check replaces a failed checksum with a fresh snapshot and keeps older snapshots.
+- `npm run db:verify` verifies checksums, restores the latest dump into a fresh temporary MySQL database, checks tables, customer links and stored booking plan sizes and signatures, tests copied SQLite files and removes the temporary restore. It never replaces the active database.
+- The snapshot includes lhasa_dev tables (excluding session and OTP rows), backend/private_storage and frontend/.private-vastu. Custom storage paths and external databases need separate backups. Pause writes for a consistent cross-service snapshot. Before recovering into service, review pending notifications and disable dispatch until they are reconciled.
+- Snapshots stay on the same disk, are not encrypted by the script and are retained until manually removed. Monitor disk usage. Keep separately encrypted off-site backups and schedule production backups independently.
+- `npm run check:production` checks exported environment variables without loading .env.local or printing values. It cannot verify account activation, connectivity or actual delivery. Production SMS support is still outstanding.

@@ -1,3 +1,4 @@
+import { isStudioAdmin } from '@/lib/studioSession';
 import { timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { database } from '@/lib/vastuBookings';
@@ -22,7 +23,7 @@ async function readPolicy() {
 
 export async function GET(req: NextRequest) {
   const admin = req.nextUrl.searchParams.has('admin');
-  if (admin && !allowed(req)) return reply({error:'Check the studio policy key and server configuration.'}, 403);
+  if (admin && (!allowed(req) || !(await isStudioAdmin()))) return reply({error:'Check the studio policy key and server configuration.'}, 403);
   try {
     if (admin) await database(q => q.run('CREATE TABLE IF NOT EXISTS lhasa_project_policy (id INTEGER PRIMARY KEY, body TEXT NOT NULL)'));
     const p = await readPolicy();
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!allowed(req)) return reply({error:'Check your policy key.'},403);
+  if (!allowed(req) || !(await isStudioAdmin())) return reply({error:'Check your policy key.'},403);
   const p = await req.json().catch(() => null);
   if (!validPolicy(p)) return reply({error:'Check the timelines and complete all terms marked for publication.'},400);
   try {

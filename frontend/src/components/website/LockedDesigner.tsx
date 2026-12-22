@@ -1,4 +1,6 @@
 'use client';
+import { furnish } from '@/lib/floorplan/furnish';
+import { planSnapshot, downloadPreview } from '@/lib/floorplan/exportPreview';
 import { FloorPicker, FloorPatterns, floorFill, PlanPiece, preview } from './MaterialLibrary';
 import { floorFor } from '@/lib/floorplan/floors';
 import { studioPosition } from '@/lib/floorplan/interiors';
@@ -12,7 +14,7 @@ import { residential, resolveResidentialTheme } from '@/lib/floorplan/residentia
 import { useMemo, useEffect, useRef, useState } from 'react';
 import { Undo2, Redo2, Save } from 'lucide-react';
 import type { InferenceResult } from '@/lib/floorplan/model';
-import { previewScale, metres } from '@/lib/floorplan/scale';
+import { previewScale, metres, printedSize } from '@/lib/floorplan/scale';
 import { detectFurniture } from '@/lib/floorplan/detect';
 import { request } from '@/lib/floorplan/projects';
 import {
@@ -36,7 +38,7 @@ const button =
   'max-lg:min-h-11 max-lg:min-w-11 inline-flex items-center justify-center gap-1 rounded-lg border border-[#dfd4c7] bg-white px-3 py-2 hover:bg-[#f4ece0] disabled:opacity-40';
 const field =
   'max-lg:min-h-11 max-lg:text-base min-w-0 w-full rounded-lg border border-[#dfd4c7] bg-white px-2 py-2';
-const dark = 'max-lg:min-h-11 rounded-lg bg-[#573824] text-white px-3 py-2 disabled:opacity-40';
+const dark = 'max-lg:min-h-11 rounded-lg bg-[#491640] text-white px-3 py-2 disabled:opacity-40';
 const label = 'font-semibold uppercase tracking-[.15em] text-[10px] text-[#8b593a]';
 export default function LockedDesigner({
   result,
@@ -84,10 +86,13 @@ export default function LockedDesigner({
     [labels, toggleLabels] = useState(true);
   const [wallSnap, setWallSnap] = useState(true);
   const [ruler, setRuler] = useState(false);
-  const [wide, expand] = useState(false);
+  const [tool, setTool] = useState<'Furniture' | 'Edit' | 'Full plan'>('Furniture');
   const [saving, busy] = useState(false);
+  const capture = useRef<(() => HTMLCanvasElement) | null>(null);
+  const [moving, movePiece] = useState(false);
+  useEffect(() => movePiece(false), [id, three, mode, tool]);
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ start: Pt; base: Project; offset: Pt; item?: Item }>();
+  const drag = useRef<{ start: Pt; base: Project; offset: Pt; item?: Item } | undefined>(undefined);
   const room = g.rooms.find((r) => r.id === roomId)!;
   const f = finish(room, d),
     item = d.items.find((i) => i.id === id),
@@ -166,6 +171,18 @@ export default function LockedDesigner({
     set(state.current);
     say('');
   }
+  const [suggestions, describe] = useState('');
+  function furnishHome(base: Project) {
+    const next = furnish(base, g);
+    const count = next.items.length - base.items.length;
+    if (count || Object.keys(next.finishes).length !== Object.keys(base.finishes).length) {
+      latestCommit.current(next, base);
+      describe(count + ' suggested items added. Select any piece to edit or use Undo to remove the suggestions.');
+    } else {
+      if (base.items.length > current.current.items.length) latestCommit.current(base);
+      describe('No clear space for more suggestions. Check room names and scale.');
+    }
+  }
   const [scan, scanAgain] = useState(0);
 
   const [notice, notify] = useState('');
@@ -205,7 +222,10 @@ export default function LockedDesigner({
           additions.push(theme && residential[theme] ? stylePiece(piece, theme) : piece);
         }
         setEvidence((prev) => ({ ...prev, ...grades }));
-        if (additions.length) latestCommit.current({ ...now, items: [...now.items, ...additions] });
+        const imported = { ...now, items: [...now.items, ...additions] };
+        if (!scan && !now.versions?.length && !now.items.length && now === start) {
+          furnishHome(imported);
+        } else if (additions.length) latestCommit.current(imported);
         notify(
           additions.length
             ? additions.length + ' editable pieces imported. Check their positions against the drawing.'
@@ -248,7 +268,11 @@ export default function LockedDesigner({
       select(next.room);
       set(update);
       say('');
-    } else commit(update);
+    } else {
+      commit(update);
+      select(next.room);
+      movePiece(false);
+    }
   }
   function applyStudio(p: Preset, at?: Pt, replace?: Item) {
     const [name, w, depth, h, asset] = p;
@@ -374,6 +398,15 @@ export default function LockedDesigner({
     adjusting(false);
     mark([]);
   }
+  async function exportView() {
+    try {
+      const source = three ? capture.current?.() : svg.current && await planSnapshot(svg.current, W, H);
+      if (!source) return say('Wait for the preview to load, then try again.');
+      downloadPreview(source, d.name, three);
+    } catch {
+      say('Could not download this preview. Check that the design has finished loading.');
+    }
+  }
   async function save() {
     const next = appendSavedVersion(d, versions);
     busy(true);
@@ -392,19 +425,28 @@ export default function LockedDesigner({
     }
   }
   const path = (p: Pt[]) => 'M' + p.join('L') + 'Z';
+  const printed = printedSize(g, room);
+  const unnamed = g.rooms.filter(r => /^Room \d+$/i.test(finish(r,d).name)).length;
+  const dimensions = (r: typeof room, scale: number) => {
+    const spans = [0,1].map(k => {
+      const axis = r.polygon.map(p => p[k]);
+      return ((Math.max(...axis) - Math.min(...axis)) / scale).toFixed(2);
+    });
+    return spans.join(' × ') + ' m';
+  };
   const summary = (design: Design) =>
     g.rooms.map((r) => {
       const a = design.scale ? r.area_px / design.scale ** 2 : 0;
       return (
         <option key={r.id} value={r.id}>
           {finish(r, design).name}
-          {a ? ' · ≈ ' + a.toFixed(1) + ' m²' : ''}
+          {printedSize(g,r) ? ' · ' + printedSize(g,r)!.join(' × ') + ' (plan)' : a ? ' · ≈ ' + dimensions(r,design.scale) : ''}
         </option>
       );
     });
   return (
-    <section className="space-y-3 text-xs text-[#432f23]">
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-sand-beige bg-[#faf6fa] p-3">
+    <section className="space-y-2 font-[system-ui] text-[13px] text-[#392b39]">
+      <div className="flex flex-wrap items-center gap-2 border-b border-sand-beige pb-2">
         {(['Original plan', 'Vastu suggested', 'My design'] as const).map((v) => (
           <button
             key={v}
@@ -526,10 +568,12 @@ export default function LockedDesigner({
       {!readOnly && (
         <>
           <header className="flex flex-wrap items-center gap-2">
+            <button type="button" className={dark} disabled={scanning || !s}
+              onClick={() => furnishHome(d)}>{scanning ? 'Reading plan…' : 'Furnish home'}</button>
             <div className="mr-auto">
               <input
                 aria-label="Project name"
-                className="block w-48 bg-transparent font-serif text-xl"
+                className="block w-48 bg-transparent font-semibold text-base"
                 value={d.name}
                 onChange={(e) => set({ ...d, name: e.target.value })}
               />
@@ -541,6 +585,7 @@ export default function LockedDesigner({
                 const state = undoHistory(d, past, future);
                 ahead(state.future);
                 set(state.current);
+                describe('');
                 history(state.past);
                 view(false);
               }}
@@ -553,6 +598,7 @@ export default function LockedDesigner({
               disabled={!future.length}
               onClick={() => {
                 const state = redoHistory(d, past, future);
+                describe('');
                 history(state.past);
                 set(state.current);
                 ahead(state.future);
@@ -585,18 +631,28 @@ export default function LockedDesigner({
                 Load server version
               </button>
             )}
+            <button type="button" className={button} onClick={exportView}
+              disabled={!three && (adjust || original || ruler)}
+              title="Download the design without the uploaded drawing">
+              Download {three ? '3D' : '2D'} PNG
+            </button>
             <button className={dark} disabled={saving || !s} onClick={save}>
               <Save size={14} className="inline" /> Save version
             </button>
           </header>
-
+          {suggestions && <p role="status" className="text-sm text-stone-600">{suggestions}</p>}
           <div className="flex flex-wrap items-center justify-between gap-2 text-stone-600">
             <span>
+              <strong>{g.rooms.length} spaces · {f.name}</strong>
+              {printed && <> · Read from plan: {printed.join(' × ')}</>}
+              {s > 0 && <> · Approx. span {dimensions(room,s)} · {(room.area_px/s**2).toFixed(1)} m²</>}
+              <br />
+              {unnamed > 0 && <>{unnamed} unnamed. Select a room to name it. </>}
               {d.reference?.length === 2
                 ? 'Scale confirmed · Room areas are estimates.'
                 : d.source === 'drawing'
                   ? 'Scale estimated from printed dimensions. Verify before ordering.'
-                  : 'Estimated sizes · Verify scale before ordering.'}
+                  : 'No reliable scale found. Set a known length to check sizes.'}
             </span>
             <button
               className={button}
@@ -652,7 +708,7 @@ export default function LockedDesigner({
       <div className="flex flex-wrap items-center gap-2">
         <select
           aria-label="Active room"
-          className={field + ' max-w-[210px]'}
+          className={field + ' max-w-[270px]'}
           value={roomId}
           onChange={(e) => {
             select(+e.target.value);
@@ -664,6 +720,7 @@ export default function LockedDesigner({
         {['2D plan', '3D view'].map((v, k) => (
           <button
             key={v}
+            aria-pressed={three === !!k}
             className={three === !!k ? dark : button}
 
             onClick={() => {
@@ -720,6 +777,8 @@ export default function LockedDesigner({
             >
               Measure
             </button>
+            {!!s && <button type="button" className={original ? dark : button} aria-pressed={original}
+              onClick={() => overlay(!original)}>{original ? 'Hide drawing' : 'Compare drawing'}</button>}
             <details>
               <summary className="cursor-pointer font-semibold text-purple-900">View options</summary>
               <div className="flex flex-wrap gap-3 py-3">
@@ -732,10 +791,6 @@ export default function LockedDesigner({
                 </label>
                 {!!s && (
                   <>
-                    <label>
-                      <input type="checkbox" checked={original} onChange={() => overlay(!original)} /> Compare
-                      drawing
-                    </label>
                     {original && (
                       <label className="flex items-center gap-2">
                         Model
@@ -1010,19 +1065,19 @@ export default function LockedDesigner({
       )}
       {!readOnly && (
         <>
-          {three && (
-            <button className={button} onClick={() => expand(!wide)}>
-              {wide ? 'Show controls' : 'Expand 3D view'}
-            </button>
-          )}
-          <div
-            className={
-              wide && three
-                ? 'grid [&>aside]:hidden [&>div]:!h-[76vh]'
-                : 'grid grid-cols-1 gap-3 lg:grid-cols-[198px_minmax(0,1fr)_208px]'
-            }
-          >
-            <aside className="space-y-3 rounded-xl bg-[#f9f6f0] p-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-sand-beige pt-2">
+            {(['Furniture', 'Edit', 'Full plan'] as const).map(value => (
+              <button key={value} type="button" aria-pressed={tool === value}
+                className={tool === value ? dark : button} onClick={() => setTool(value)}>
+                {value === 'Edit' ? 'Room & item settings' : value}
+              </button>
+            ))}
+            <span className="text-xs text-stone-600" aria-live="polite">
+              {three && moving ? 'Tap a clear spot on the floor to move the selected item.' : three ? 'Drag to orbit. Tap a floor or item to edit.' : adjust ? 'Mark two points a known distance apart.' : ruler ? 'Choose two points to measure.' : pan ? 'Drag to pan. Turn Pan off to edit.' : 'Tap a room to edit. Drag furniture to move it.'}
+            </span>
+          </div>
+          <div className={tool === 'Full plan' ? 'grid' : 'grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_272px]'}>
+            <aside hidden={tool !== 'Furniture'} className="order-last space-y-3 rounded-xl bg-[#f9f6f0] p-3 max-h-[65svh] overflow-auto">
               <h3 className={label}>Furniture</h3>
               <button
                 type="button"
@@ -1061,7 +1116,7 @@ export default function LockedDesigner({
               )}
               <div
                 key={category + term}
-                className="grid max-h-56 grid-cols-2 gap-2 overflow-auto overscroll-contain sm:grid-cols-3 lg:max-h-[490px] lg:grid-cols-1"
+                className="grid max-h-56 grid-cols-2 gap-2 overflow-auto overscroll-contain sm:grid-cols-3 lg:max-h-none lg:grid-cols-2"
               >
                 {!matches.length && <p>No items found.</p>}
                 {matches.map((p) => (
@@ -1112,22 +1167,25 @@ export default function LockedDesigner({
               onContextMenu={(e) => e.preventDefault()}
               onDragStart={(e) => e.preventDefault()}
               onCopy={(e) => e.preventDefault()}
-              className="relative max-lg:order-first max-lg:h-[clamp(390px,59svh,620px)] min-h-[390px] overflow-hidden rounded-xl border border-[#e2dacf] bg-[#f5f2eb] lg:min-h-[550px]"
+              className="relative max-lg:order-first max-lg:h-[clamp(390px,59svh,620px)] min-h-[390px] overflow-hidden rounded-xl border border-[#e2dacf] bg-[#f5f2eb] lg:h-[65svh] lg:min-h-[460px]"
             >
               {three && s ? (
                 <Scene
+                  capture={capture}
+                  onPlace={moving && item ? ([x,y]) => change(positioned({...item, x, y})) : undefined}
                   g={g}
                   d={d}
                   roomId={roomId}
                   onRoom={(value) => {
                     select(value);
+                    setTool('Edit');
                     pick('');
                   }}
                   selected={id}
                   onSelect={(i) => {
                     pick(i.id);
                     select(i.room);
-                    expand(false);
+                    setTool('Edit');
                   }}
                 />
               ) : (
@@ -1163,6 +1221,7 @@ export default function LockedDesigner({
                       (i) => i.id === target.closest('[data-item]')?.getAttribute('data-item'),
                     );
                     pick(i?.id || '');
+                    if (i || target.dataset.room) setTool('Edit');
                     if (i) {
                       select(i.room);
                       drag.current = { start, base: d, offset, item: i };
@@ -1196,6 +1255,7 @@ export default function LockedDesigner({
                 >
                   <FloorPatterns rooms={g.rooms} design={d} prefix="room-floor-" />
                   <image
+                    data-source-plan=""
                     href={result.previewUrl}
                     width={W}
                     height={H}
@@ -1262,8 +1322,8 @@ export default function LockedDesigner({
                           height={i.d * s}
                           rx={2 * U}
                           fill={i.color}
-                          fillOpacity={0.16}
-                          stroke={id === i.id ? '#007568' : '#594c40'}
+                          fillOpacity={id === i.id ? .12 : 0}
+                          stroke={id === i.id ? '#007568' : 'none'}
                           strokeWidth={id === i.id ? 2 * U : U * 0.6}
                         />
                         <title>{i.name}</title>
@@ -1357,7 +1417,7 @@ export default function LockedDesigner({
                 </svg>
               )}
             </div>
-            <aside className="space-y-3 rounded-xl bg-[#f9f6f0] p-3">
+            <aside hidden={tool !== 'Edit'} className="space-y-3 rounded-xl bg-[#f9f6f0] p-3 max-h-[65svh] overflow-auto">
               {d.items.length > 0 && (
                 <select
                   className={field}
@@ -1387,6 +1447,8 @@ export default function LockedDesigner({
               <h3 className={label}>{item?.name || 'Room finishes'}</h3>
               {item ? (
                 <>
+                  {three && <button type="button" className={moving ? dark : button} aria-pressed={moving}
+                    onClick={() => movePiece(!moving)}>{moving ? 'Cancel move' : 'Move in 3D'}</button>}
                   <button className={button} onClick={() => pick('')}>
                     Room finishes
                   </button>

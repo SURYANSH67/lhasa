@@ -120,3 +120,37 @@ for (const [name,w,d,h,asset] of library['Lhasa Studio']) {
   assert.equal(studioPosition(piece,plan,100,[{...second,x:250,y:250,w:5,d:5}]),undefined)
 }
 console.log('PASS studio designs face into the room and reject occupied spaces')
+
+{
+  const {walkSpace} = require('../src/lib/floorplan/walk.ts');
+  const room = x => ({polygon:[[x,0],[x+390,0],[x+390,300],[x,300]],holes:[]});
+  const partition = {id:1,p1:[400,0],p2:[400,300],thickness:20,exterior:false};
+  const door = {wall_id:1,kind:'door',width:90,center:[400,150]};
+  const layout = {rooms:[room(0),room(410)],walls:[partition],openings:[door]};
+  const valid = walkSpace(layout,100,[]);
+  for(let x=350;x<=450;x++) assert.ok(valid([x,150]));
+  assert.equal(valid([400,110]),false);
+  assert.equal(valid([400,50]),false);
+  assert.equal(valid([-1,150]),false);
+  assert.equal(walkSpace({...layout,rooms:[room(0)]},100,[])([400,150]),false);
+  assert.equal(walkSpace({...layout,openings:[{...door,kind:'window'}]},100,[])([400,150]),false);
+  assert.equal(walkSpace({...layout,walls:[{...partition,exterior:true}]},100,[])([400,150]),false);
+  assert.equal(walkSpace(layout,100,[{...chair,x:480,y:150}])([440,150]),false);
+  console.log('PASS walkthrough door, jambs, missing room, window, exterior and furniture');
+}
+
+{
+  const { furnish } = require('../src/lib/floorplan/furnish.ts');
+  const { initial } = require('../src/lib/floorplan/interiors.ts');
+  const layout = {...plan, rooms:[{...plan.rooms[0],label:'Bedroom',area_px:250000,centroid:[250,250]}],
+    openings:[{kind:'door',width:90,polygon:[[200,490],[290,490],[290,500],[200,500]]}]};
+  const source = {...initial,scale:100};
+  const staged = furnish(source,layout);
+  assert.ok(staged.items.some(i=>i.asset==='bed'));
+  assert.ok(staged.items.some(i=>i.asset==='rug'));
+  assert.ok(staged.items.every(i=>fits(i,100,layout) && !collision(i,staged.items,100)));
+  assert.deepEqual(furnish(staged,layout).items,staged.items);
+  assert.equal(source.items.length,0);
+  assert.equal(furnish(source,{...layout,rooms:[{...layout.rooms[0],label:'room'}]}).items.length,0);
+  console.log('PASS editable suggestions, room labels, doorway clearance and repeat furnishing');
+}

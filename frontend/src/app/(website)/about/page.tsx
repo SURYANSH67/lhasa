@@ -37,7 +37,7 @@ export default function AboutPage() {
       </section>
 
       <section className={`site-width ${s.split}`}>
-        <div className={s.image}><Image src="/project-minimal-residence.webp" alt="Residential interior with warm wood finishes" fill sizes="(min-width: 768px) 45vw, 90vw" /></div>
+        <div className={s.image}><Image src="/project-minimal-residence.webp" loading="eager" fetchPriority="high" alt="Residential interior with warm wood finishes" fill sizes="(min-width: 768px) 45vw, 90vw" /></div>
         <div>
           <p className={s.label}>Our Story</p>
           <h2>Rooted in <em>Greater Noida West.</em></h2>
@@ -115,6 +115,7 @@ export default function AboutPage() {
       </section>
 
       <section id="visit-studio" className={s.visit}>
+        <Image src="/luxury-forecourt-plum.webp" alt="" fill sizes="100vw" loading="lazy" className="-z-10 object-cover opacity-20" />
         <div className="site-width">
           <p className={s.label}>Visit Our Studio</p>
           <h2>Let’s meet at <em>Golden I.</em></h2>

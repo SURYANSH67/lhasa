@@ -1,13 +1,17 @@
 import { getVastuPool } from '@/lib/vastuDb';
 
-declare global { var lhasaStudioSchemaReady: Promise<void> | undefined; }
+declare global { var lhasaStudioSchemaV6Ready: Promise<void> | undefined; }
 
 /** MySQL schema foundation for the CRM, catalogue, quote, notification, and automation records. */
 export async function ensureStudioSchema() {
-  if (!globalThis.lhasaStudioSchemaReady) globalThis.lhasaStudioSchemaReady = (async () => {
+  if (!globalThis.lhasaStudioSchemaV6Ready) globalThis.lhasaStudioSchemaV6Ready = (async () => {
     const pool = getVastuPool();
     const statements = [
+      `CREATE TABLE IF NOT EXISTS lhasa_enquiry_limits (bucket CHAR(64) PRIMARY KEY, hits INT NOT NULL, expires DATETIME NOT NULL, INDEX(expires)) ENGINE=InnoDB`,
+      `CREATE TABLE IF NOT EXISTS lhasa_otp_limits (phone CHAR(10) PRIMARY KEY, sends INT NOT NULL DEFAULT 0, next_send DATETIME NOT NULL, resets DATETIME NOT NULL, INDEX(resets)) ENGINE=InnoDB`,
+      `CREATE TABLE IF NOT EXISTS lhasa_estimate_otp (phone CHAR(10) PRIMARY KEY, challenge CHAR(48) NOT NULL, code_hash CHAR(64) NOT NULL, attempts INT DEFAULT 0, proof CHAR(64), expires DATETIME NOT NULL, INDEX(expires)) ENGINE=InnoDB`,
       `CREATE TABLE IF NOT EXISTS lhasa_users (id VARCHAR(48) PRIMARY KEY, name VARCHAR(160) NOT NULL, email VARCHAR(190) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE, created_at DATETIME(3) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+      `CREATE TABLE IF NOT EXISTS lhasa_staff_sessions (token_hash CHAR(64) PRIMARY KEY, user_id VARCHAR(48) NOT NULL, expires_at DATETIME NOT NULL, INDEX (expires_at), FOREIGN KEY(user_id) REFERENCES lhasa_users(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_roles (id VARCHAR(48) PRIMARY KEY, name VARCHAR(80) NOT NULL UNIQUE, description VARCHAR(255) NOT NULL DEFAULT '') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_permissions (id VARCHAR(48) PRIMARY KEY, permission_key VARCHAR(100) NOT NULL UNIQUE, description VARCHAR(255) NOT NULL DEFAULT '') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_user_roles (user_id VARCHAR(48) NOT NULL, role_id VARCHAR(48) NOT NULL, PRIMARY KEY(user_id, role_id), FOREIGN KEY(user_id) REFERENCES lhasa_users(id) ON DELETE CASCADE, FOREIGN KEY(role_id) REFERENCES lhasa_roles(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
@@ -32,6 +36,7 @@ export async function ensureStudioSchema() {
       `CREATE TABLE IF NOT EXISTS lhasa_quote_items (id VARCHAR(48) PRIMARY KEY, version_id VARCHAR(48) NOT NULL, room_or_service VARCHAR(160) NOT NULL, quantity DECIMAL(10,2) NOT NULL DEFAULT 1, unit VARCHAR(32) NOT NULL DEFAULT '', amount DECIMAL(14,2) NOT NULL, details JSON NULL, FOREIGN KEY(version_id) REFERENCES lhasa_quote_versions(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_quote_materials (version_id VARCHAR(48) NOT NULL, material_id VARCHAR(48) NOT NULL, quantity DECIMAL(10,2) NOT NULL DEFAULT 1, unit_price DECIMAL(12,2) NOT NULL DEFAULT 0, PRIMARY KEY(version_id,material_id), FOREIGN KEY(version_id) REFERENCES lhasa_quote_versions(id) ON DELETE CASCADE, FOREIGN KEY(material_id) REFERENCES lhasa_materials(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_consultations (id VARCHAR(48) PRIMARY KEY, lead_id VARCHAR(48) NOT NULL, type VARCHAR(80) NOT NULL, starts_at DATETIME(3) NOT NULL, duration_minutes SMALLINT UNSIGNED NOT NULL, status VARCHAR(48) NOT NULL, assigned_user_id VARCHAR(48) NULL, details JSON NULL, created_at DATETIME(3) NOT NULL, INDEX idx_consultation_starts(starts_at), FOREIGN KEY(lead_id) REFERENCES lhasa_leads(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
+      `CREATE TABLE IF NOT EXISTS lhasa_design_reservations (starts_at DATETIME PRIMARY KEY, consultation_id VARCHAR(48) NOT NULL UNIQUE, FOREIGN KEY (consultation_id) REFERENCES lhasa_consultations(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_consultation_settings (id VARCHAR(48) PRIMARY KEY, consultation_type VARCHAR(80) NOT NULL, duration_minutes SMALLINT UNSIGNED NOT NULL, available_days JSON NOT NULL, working_hours JSON NOT NULL, blocked_dates JSON NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_follow_ups (id VARCHAR(48) PRIMARY KEY, lead_id VARCHAR(48) NOT NULL, owner_user_id VARCHAR(48) NULL, due_at DATETIME(3) NOT NULL, status VARCHAR(32) NOT NULL DEFAULT 'Open', outcome TEXT NULL, trigger_key VARCHAR(100) NULL, created_at DATETIME(3) NOT NULL, completed_at DATETIME(3) NULL, INDEX idx_followup_due(status,due_at), FOREIGN KEY(lead_id) REFERENCES lhasa_leads(id) ON DELETE CASCADE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
       `CREATE TABLE IF NOT EXISTS lhasa_notifications (id VARCHAR(48) PRIMARY KEY, lead_id VARCHAR(48) NULL, user_id VARCHAR(48) NULL, channel VARCHAR(32) NOT NULL, event_type VARCHAR(100) NOT NULL, status VARCHAR(32) NOT NULL, payload JSON NOT NULL, idempotency_key VARCHAR(160) NOT NULL UNIQUE, scheduled_at DATETIME(3) NOT NULL, sent_at DATETIME(3) NULL, error TEXT NULL, created_at DATETIME(3) NOT NULL, INDEX idx_notification_due(status,scheduled_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
@@ -45,6 +50,6 @@ export async function ensureStudioSchema() {
       `CREATE TABLE IF NOT EXISTS lhasa_settings (setting_key VARCHAR(120) PRIMARY KEY, value_json JSON NOT NULL, updated_at DATETIME(3) NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
     ];
     for (const statement of statements) await pool.query(statement);
-  })().catch((error) => { globalThis.lhasaStudioSchemaReady = undefined; throw error; });
-  return globalThis.lhasaStudioSchemaReady;
+  })().catch((error) => { globalThis.lhasaStudioSchemaV6Ready = undefined; throw error; });
+  return globalThis.lhasaStudioSchemaV6Ready;
 }

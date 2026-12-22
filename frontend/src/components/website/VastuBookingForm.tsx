@@ -147,7 +147,7 @@ export function VastuBookingForm() {
               <label>Email address<span className={s.inputWrap}><Mail/><input required type="email" autoComplete="email" maxLength={190} placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} className={field}/></span></label>
               <label>Property location<span className={s.inputWrap}><MapPin/><input required minLength={type === 'onsite' ? 8 : 2} maxLength={300} placeholder={type === 'onsite' ? 'Full visit address' : 'City or locality'} value={location} onChange={e => setLocation(e.target.value)} className={field}/></span></label>
             </div>
-            <label className={s.fileLabel}>Floor plan <small>(optional, PDF, JPG or PNG up to 5 MB)</small>
+            <label className={s.fileLabel}>Floor plan <small>(optional, PDF, JPG or PNG up to 5 MB, images up to 32 megapixels)</small>
               <span className={s.upload}><UploadCloud size={19}/><input type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => { const f = e.target.files?.[0] || null; setPlan(f); if (f && f.size > 5*1024*1024) setError('Floor plan must be 5 MB or smaller.'); else setError(''); }}/></span></label>
           </fieldset>
           <div className={s.actions}><button type="submit" disabled={!options?.types.some(t => t.active) || !!(plan && plan.size > 5*1024*1024)} className={s.primary}>Continue to schedule <ArrowRight size={18}/></button></div>

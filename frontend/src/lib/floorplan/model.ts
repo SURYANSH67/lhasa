@@ -4,6 +4,7 @@
  * The model was trained on synthetic plans; its outputs are draft geometry.
  */
 import { vectorize } from "./vectorize";
+import { enhanceScan } from "./contrast";
 import type { Geometry } from "./types";
 
 const MODEL_URL = "/models/floorplannet-lite.onnx";
@@ -107,6 +108,7 @@ export async function recognizeFloorPlan(file: File, onProgress: Progress = () =
     context.imageSmoothingQuality = "high";
     context.drawImage(image, 0, 0, width, height);
     const pixels = context.getImageData(0, 0, tensorWidth, tensorHeight).data;
+    enhanceScan(pixels, width, height, tensorWidth);
     const plane = tensorWidth * tensorHeight;
     const inputData = new Float32Array(3 * plane);
     for (let i = 0; i < plane; i++) {

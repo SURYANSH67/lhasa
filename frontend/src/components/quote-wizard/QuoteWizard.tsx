@@ -1,6 +1,7 @@
 'use client';
 
 import { PaymentPlanner } from '@/components/website/ProjectPlanning';
+import { submitDesign } from '@/lib/designSubmission';
 import React, { useState, useEffect } from 'react';
 import {
   Check,
@@ -15,9 +16,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
-  calculateQuotation,
   defaultPricingConfig,
-  getActivePricingConfig,
   PricingConfiguration,
   QuoteInputs,
   QuoteResult,
@@ -74,8 +73,14 @@ const SERVICE_OPTIONS = [
 ];
 
 export function QuoteWizard() {
+  const [planFile, setPlanFile] = useState<File | null>(null);
   const [step, setStep] = useState(1);
-  const [pricingConfig, setPricingConfig] = useState<PricingConfiguration>(defaultPricingConfig);
+  const [pricingConfig,setPricingConfig]=useState(defaultPricingConfig);
+  useEffect(()=>{
+    fetch('/api/pricing',{cache:'no-store'}).then(async res=>{
+      if (res.ok) setPricingConfig(await res.json());
+    }).catch(()=>undefined);
+  },[]);
 
   const [inputs, setInputs] = useState<QuoteInputs>({
     fullName: '',
@@ -109,7 +114,7 @@ export function QuoteWizard() {
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    setPricingConfig(getActivePricingConfig());
+
     const query = new URLSearchParams(window.location.search);
     const source = query.get('studio');
     if (source !== 'design') return;
@@ -167,6 +172,7 @@ export function QuoteWizard() {
         return;
       }
       setErrorMsg('');
+      setPlanFile(file);
       setInputs({
         ...inputs,
         floorPlanName: file.name,
@@ -175,25 +181,40 @@ export function QuoteWizard() {
     }
   };
 
-  const sendOtp = () => {
-    const digits = inputs.phone.replace(/\D/g, '');
-    if (digits.length < 10) {
-      setErrorMsg('Enter a valid 10-digit mobile number before requesting OTP.');
-      return;
-    }
+  const [challenge,setChallenge]=useState('');
+  const [preview,setPreview]=useState('');
+  const [proof,setProof]=useState('');
+  const [otpBusy,setOtpBusy]=useState(false);
+  const [retryAt,setRetryAt]=useState(0);
+  const [remaining,setRemaining]=useState(0);
+  useEffect(()=>{
+    if(!retryAt) return;
+    const tick=()=>{
+      const seconds=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
+      setRemaining(seconds);
+      if(!seconds) setRetryAt(0);
+    };
+    tick();
+    const timer=setInterval(tick,1000);
+    return ()=>clearInterval(timer);
+  },[retryAt]);
+  async function requestOtp(action:'send'|'verify'){
+    setOtpBusy(true);
     setErrorMsg('');
-    setOtpSent(true);
-    setOtpCode('7429');
-  };
-
-  const verifyOtp = () => {
-    if (otpCode.trim() === '7429') {
-      setOtpVerified(true);
-      setErrorMsg('');
-    } else {
-      setErrorMsg('Verification code mismatch. Enter demo verification code 7429.');
-    }
-  };
+    try {
+      const res=await fetch('/api/estimate-otp',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action,phone:inputs.phone,challenge,code:otpCode.trim()})});
+      const data=await res.json();
+      if(data.retryAfter) setRetryAt(Date.now()+data.retryAfter*1000);
+      if(!res.ok) return setErrorMsg(data.error);
+      if(action==='send'){
+        setOtpSent(true);setChallenge(data.challenge);setPreview(data.preview);setOtpCode('');
+      } else {
+        setProof(data.proof);setOtpVerified(true);setPreview('');
+      }
+    } catch {setErrorMsg('Verification unavailable. Please retry.');}
+    finally {setOtpBusy(false);}
+  }
 
   const handleNextStep = () => {
     setErrorMsg('');
@@ -203,7 +224,7 @@ export function QuoteWizard() {
         return;
       }
       if (!otpVerified) {
-        setErrorMsg('Please complete OTP verification (use Send OTP and Verify with 7429).');
+        setErrorMsg('Please complete OTP verification.');
         return;
       }
     }
@@ -218,84 +239,20 @@ export function QuoteWizard() {
     setStep((prev) => Math.min(7, prev + 1));
   };
 
-  const handleCalculateAndSubmit = (e: React.FormEvent) => {
+  const handleCalculateAndSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     setErrorMsg('');
-
-    setTimeout(() => {
-      const latestConfig = getActivePricingConfig();
-      setPricingConfig(latestConfig);
-      const result = calculateQuotation(inputs, latestConfig);
+    try {
+      const response = await submitDesign({...inputs,kind:'estimate',proof,whatsappConsent,emailConsent}, planFile);
+      const {quote:result,error} = await response.json();
+      if(response.status===401){setStep(1);setOtpVerified(false);setOtpSent(false);}
+      if (!response.ok || !result) throw new Error(error || 'Unable to generate an estimate.');
       setQuoteResult(result);
-      setIsSubmitting(false);
-
-      try {
-        const existing = JSON.parse(localStorage.getItem('lhasa_leads') || '[]');
-        const now = new Date();
-        const plus24h = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString();
-        const plus48h = new Date(now.getTime() + 48 * 60 * 60 * 1000).toISOString();
-
-        const newLead = {
-          id: result.quoteId,
-          name: inputs.fullName,
-          phone: inputs.phone,
-          whatsappConsent,
-          emailConsent: Boolean(inputs.email && emailConsent),
-          phoneVerified: otpVerified,
-          verifiedAt: otpVerified ? now.toISOString() : undefined,
-          email: inputs.email || 'care@lhasainteriors.com',
-          city: inputs.city,
-          pincode: inputs.pincode,
-          budget: inputs.budgetRange,
-          timeline: inputs.timeline,
-          property: `${inputs.bhk} ${inputs.propertyType} (${inputs.areaSqft} sq.ft)`,
-          propertyType: inputs.propertyType,
-          bhk: inputs.bhk,
-          areaSqft: inputs.areaSqft,
-          possessionStatus: inputs.propertyStatus.replace(/_/g, ' '),
-          projectType: inputs.projectType,
-          rooms: inputs.selectedRooms.join(', '),
-          services: inputs.selectedServices.join(', '),
-          status: 'Quote Generated',
-          assigned: 'Lhasa Design Desk',
-          leadSource: 'Website Quote Wizard',
-          created: now.toISOString(),
-          followUp24hDue: plus24h,
-          followUp48hDue: plus48h,
-          followUp24hDone: false,
-          followUp48hDone: false,
-          quoteAmount: result.grandTotal,
-          quoteVersion: result.version,
-          quotationVersions: [{ version: result.version, amount: result.grandTotal, status: result.approvalStatus, createdAt: now.toISOString() }],
-          approvalStatus: result.approvalStatus,
-          quoteBreakdown: result,
-          floorPlan: inputs.floorPlanName || 'Site measurement visit requested',
-          finishTier: inputs.finishTier,
-          notes: `Style: ${inputs.stylePreference}. Material preference: ${inputs.materialNotes}`,
-          history: [
-            {
-              time: now.toLocaleString('en-IN'),
-              action: 'Lead created through website quote wizard',
-            },
-            ...(otpVerified ? [{ time: now.toLocaleString('en-IN'), action: 'Customer phone verified by OTP' }] : []),
-            { time: now.toLocaleString('en-IN'), action: inputs.floorPlanName ? `Floor plan uploaded: ${inputs.floorPlanName}` : 'No floor plan uploaded; site measurement can be arranged' },
-            { time: now.toLocaleString('en-IN'), action: `Quote generated ${result.version} (${result.approvalStatus})` },
-            { time: now.toLocaleString('en-IN'), action: `Follow-up scheduled for ${plus24h}` },
-            { time: now.toLocaleString('en-IN'), action: `Second follow-up scheduled for ${plus48h}` },
-          ],
-        };
-        localStorage.setItem('lhasa_leads', JSON.stringify([newLead, ...existing]));
-        const queueNotification = (channel: 'whatsapp' | 'email', recipient: string, consent: boolean) => {
-          if (!consent || !recipient) return;
-          void fetch('/api/automation/queue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel, eventType: 'estimate_notification', recipient, consent: true, leadId: result.quoteId, idempotencyKey: `${result.quoteId}:estimate:${channel}`, templateKey: 'estimate_notification', variables: { customer: inputs.fullName, quoteReference: result.quoteId } }) }).catch(() => undefined);
-        };
-        queueNotification('whatsapp', inputs.phone, whatsappConsent);
-        queueNotification('email', inputs.email, emailConsent);
-      } catch (err) {
-        console.error('Local storage write skipped:', err);
-      }
-    }, 350);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Please try again.');
+    } finally { setIsSubmitting(false); }
   };
 
   return (
@@ -511,10 +468,10 @@ export function QuoteWizard() {
                   <input
                     type="tel"
                     required
-                    value={inputs.phone}
+                    value={inputs.phone} disabled={otpBusy}
                     onChange={(e) => {
                       setInputs({ ...inputs, phone: e.target.value });
-                      setOtpVerified(false);
+                      setOtpVerified(false);setProof('');setOtpSent(false);setRetryAt(0);setRemaining(0);setOtpCode('');setPreview('');
                     }}
                     placeholder="e.g. 9811002233"
                     className="w-full px-4 py-3 editorial-input rounded-xl text-sm"
@@ -522,10 +479,10 @@ export function QuoteWizard() {
                   {!otpVerified && (
                     <button
                       type="button"
-                      onClick={sendOtp}
+                      disabled={otpBusy || remaining>0} onClick={()=>requestOtp('send')}
                       className="px-5 py-3 bg-coffee-brown text-soft-cream rounded-xl text-xs font-medium shrink-0 hover:bg-dark-walnut transition-colors"
                     >
-                      {otpSent ? 'Resend OTP' : 'Send OTP'}
+                      {remaining ? `Retry in ${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}` : otpSent ? 'Resend OTP' : 'Send OTP'}
                     </button>
                   )}
                 </div>
@@ -534,21 +491,20 @@ export function QuoteWizard() {
               {otpSent && !otpVerified && (
                 <div className="p-4 bg-soft-cream border border-sand-beige rounded-xl space-y-3">
                   <p className="text-xs text-dark-walnut/80 m-0">
-                    Demo SMS verification notice: live carrier gateway is offline in preview mode. Enter test code{' '}
-                    <strong className="font-mono text-coffee-brown">7429</strong> to verify.
+                    Local test code <strong>{preview}</strong> · Expires in five minutes. No SMS was sent.
                   </p>
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      maxLength={4}
+                      maxLength={6}
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value)}
-                      placeholder="4-digit code"
+                      placeholder="6-digit code"
                       className="w-36 px-3 py-2 editorial-input rounded-lg text-sm font-mono tracking-widest"
                     />
                     <button
                       type="button"
-                      onClick={verifyOtp}
+                      disabled={otpBusy} onClick={()=>requestOtp('verify')}
                       className="px-4 py-2 bg-dark-walnut text-soft-cream rounded-lg text-xs font-medium hover:bg-coffee-brown transition-colors"
                     >
                       Verify OTP
@@ -560,7 +516,7 @@ export function QuoteWizard() {
               {otpVerified && (
                 <div className="p-3.5 bg-warm-ivory border border-muted-olive/40 rounded-xl flex items-center gap-2 text-xs text-muted-olive font-medium">
                   <Check className="w-4 h-4 shrink-0" />
-                  <span>Phone number verified. Proceed to property and location details.</span>
+                  <span>Test code accepted. Continue to property details.</span>
                 </div>
               )}
               <div className="space-y-2 rounded-xl border border-sand-beige bg-white p-3 text-xs text-dark-walnut/70">
@@ -829,7 +785,7 @@ export function QuoteWizard() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setInputs({ ...inputs, floorPlanName: '', hasFloorPlan: false })}
+                      onClick={() => { setPlanFile(null); setInputs({ ...inputs, floorPlanName: '', hasFloorPlan: false }); }}
                       className="p-1 text-dark-walnut/60 hover:text-red-700"
                       aria-label="Remove uploaded file"
                     >

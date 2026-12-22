@@ -31,7 +31,7 @@ export default function ContactPage() {
     window.open(`https://wa.me/918448333561?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === 'sending') return;
     setStatus('sending');
@@ -40,12 +40,12 @@ export default function ContactPage() {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({...form,website:new FormData(e.currentTarget).get('website')}),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to send your message.');
       setStatus('sent');
-      setFeedback('Thank you. Your message has been sent to our studio.');
+      setFeedback('Thank you. Our studio has received your enquiry.');
       setForm({ name: '', phone: '', email: '', city: 'Noida / Greater Noida West', message: '' });
     } catch (error) {
       setStatus('error');
@@ -117,6 +117,7 @@ export default function ContactPage() {
           {/* Right Column: Direct Message Form */}
           <div id="quote" className="scroll-mt-24 lg:col-span-7 flex flex-col glass-panel rounded-2xl p-8 sm:p-10">
             <form onSubmit={handleSubmit} className="flex flex-col gap-6 lg:flex-1">
+              <label hidden aria-hidden="true">Leave blank<input name="website" tabIndex={-1} autoComplete="off" /></label>
               <h2 className="font-serif text-2xl text-deep-espresso">Request a quote or send a message</h2>
               <p className="text-xs text-deep-espresso/60">
                 Share your project details by email or WhatsApp.{' '}

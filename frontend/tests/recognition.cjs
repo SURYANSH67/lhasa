@@ -73,3 +73,59 @@ assert.deepEqual(
 assert.ok(basins[0].evidence);
 assert.deepEqual(scanFixtures(bed, ink), []);
 console.log('PASS small space labels, basin recognition and bedroom exclusion');
+
+const { enhanceScan } = require('../src/lib/floorplan/contrast.ts');
+for (const [ink,paper] of [[155,222],[0,255],[209,215]]) {
+  const pixels = new Uint8ClampedArray(4*12*10).fill(255);
+  for(let i=0;i<120;i++) if(i%12<10) pixels.fill(i%12===2?ink:paper,4*i,4*i+3);
+  const before = pixels.slice();
+  enhanceScan(pixels,10,10,12);
+  if(ink===155) {
+    assert.ok(pixels[8]<70 && pixels[0]===255);
+    assert.equal(pixels[11],255);
+    assert.equal(pixels[44],255);
+  } else assert.deepEqual(pixels,before);
+}
+
+const {previewScale} = require('../src/lib/floorplan/scale.ts');
+{
+  const g = {width:900,height:400,openings:[],walls:[],rooms:[0,450].map((x,id)=>({
+    id,label:'room',holes:[],area_px:120000,polygon:[[x,0],[x+400,0],[x+400,300],[x,300]]
+  }))};
+  const scan = (...texts) => readLabels(g,texts.map((text,k)=>({text,bbox:{
+    x0:150+450*k,x1:250+450*k,y0:100,y1:120
+  }})),1,1);
+  assert.deepEqual(previewScale(scan('4m × 3m','4000mm X 3000mm')), {scale:100,source:'drawing'});
+  assert.equal(previewScale(scan('4m 3m','4m 3m')).source,'drawing');
+  assert.equal(previewScale(scan('4m × 3m')).source,'preview');
+  assert.equal(previewScale(scan('4m × 3m','8m x 6m')).source,'preview');
+  assert.equal(scan('Owner 9999','4 x 3').dimensions.length,0);
+  console.log('PASS printed measurements, inconsistent scales and ambiguous labels');
+}
+
+{
+  const { printedSize } = require('../src/lib/floorplan/scale.ts');
+  const shape = {polygon:[[0,0],[400,0],[400,300],[0,300]],holes:[[[10,10],[80,10],[80,80],[10,80]]]};
+  const dimensions = [{text:'4m x 3m', position:[200,150]}, {text:'1m x 1m',position:[40,40]}];
+  assert.deepEqual(printedSize({dimensions},shape),['4m','3m']);
+  assert.equal(printedSize({dimensions:[...dimensions,{text:'2m x 3m',position:[100,100]}]},shape),undefined);
+}
+
+{
+  const { passages, completeBalcony } = require('../src/lib/floorplan/gaps.ts');
+  const wall = (p1,p2) => ({p1,p2,thickness:4});
+  const door = y => ({kind:'door',center:[50,y],width:40,depth:4});
+  const corridor = {rooms:[], openings:[door(10),door(90)],
+    walls:[wall([28,10],[28,90]),wall([72,10],[72,90])]};
+  const gaps = passages(corridor);
+  assert.equal(gaps.length,1);
+  assert.equal(passages({...corridor,rooms:gaps}).length,0);
+  assert.equal(passages({...corridor,walls:[...corridor.walls,wall([28,50],[72,50])]}).length,0);
+  const balcony = {...room,label:'Balcony',area_px:2400,polygon:[[10,52],[70,52],[70,92],[10,92]],holes:[]};
+  const plan = {rooms:[balcony],openings:[{kind:'window',width:166,depth:6,center:[93,94]}],
+    walls:[wall([180,20],[180,94]),wall([0,20],[180,20]),wall([40,22],[40,50]),wall([0,50],[40,50])]};
+  const full=completeBalcony(plan,balcony);
+  assert.deepEqual(full.polygon,[[10,52],[42,52],[42,22],[178,22],[178,92],[10,92]]);
+  assert.equal(completeBalcony({...plan,openings:[]},balcony),balcony);
+  console.log('PASS passage recovery, occupied gaps and recessed balcony');
+}

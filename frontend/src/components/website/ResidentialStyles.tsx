@@ -41,16 +41,16 @@ export default function ResidentialStyles({
       </button>
       <dialog
         data-lenis-prevent=""
-        className="m-auto max-h-[92svh] w-[min(96vw,1260px)] overflow-hidden rounded-3xl border border-[#eadfe9] bg-[#fcf9f7] text-dark-walnut shadow-[0_28px_90px_rgba(38,19,38,.22)] backdrop:bg-[#231529]/55"
+        className="m-auto open:flex open:flex-col max-h-[92svh] w-[min(96vw,1260px)] overflow-hidden rounded-3xl border border-[#eadfe9] bg-[#fcf9f7] text-dark-walnut shadow-[0_28px_90px_rgba(38,19,38,.22)] backdrop:bg-[#231529]/55"
         ref={dialog}
-        aria-label="Residential interior styles"
+        aria-label="Choose a style"
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#eee5ed] p-5 sm:p-6">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#794776]">Lhasa Interiors · Vastu Consultation</p>
-            <h3 className="mt-1 font-serif text-2xl sm:text-3xl">Residential interior styles</h3>
+            <p className="text-[10px] font-semibold uppercase tracking-[.24em] text-[#794776]">Lhasa Interiors · Design studio</p>
+            <h3 className="mt-1 font-serif text-2xl sm:text-3xl">Choose a style</h3>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#716675]">
-              Choose an interior for {room} or apply it across your home. Existing room dimensions, walls and furniture positions are preserved.
+              Apply finishes to {room} or your whole home. Your layout stays the same.
             </p>
           </div>
           <button type="button" aria-label="Close styles" onClick={() => dialog.current?.close()} className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#e7dbe6] bg-white transition hover:bg-[#f7f0f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#54145f]">
@@ -58,7 +58,7 @@ export default function ResidentialStyles({
           </button>
         </div>
 
-        <div className="max-h-[min(68svh,780px)] overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <section aria-label="Theme preview" className="mb-5 overflow-hidden rounded-2xl border border-[#eadfe9] bg-white sm:flex">
             <div className="relative aspect-[16/8] w-full shrink-0 overflow-hidden sm:aspect-[16/8] sm:w-[36%]">
               <Image src={active.image} alt={`${selected} interior preview`} fill priority sizes="(max-width: 640px) 96vw, 450px" className="object-cover" />
@@ -133,7 +133,7 @@ export default function ResidentialStyles({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eee5ed] bg-white p-4 text-sm sm:px-6">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#eee5ed] bg-white p-4 text-sm sm:px-6">
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[#5d3c60] underline underline-offset-4 hover:text-[#3f1048]" onClick={() => dialog.current?.close()}>
               Keep current design

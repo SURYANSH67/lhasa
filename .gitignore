@@ -12,3 +12,6 @@ node_modules/
 private_storage/
 .venv/
 __pycache__/
+
+# Private deployment settings
+/deploy/*.env

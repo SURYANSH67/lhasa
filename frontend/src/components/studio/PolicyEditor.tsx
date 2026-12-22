@@ -21,10 +21,10 @@ export function PolicyEditor() {
     } catch { report('Connection failed. Please retry.'); }
     finally { lock(false); }
   }
-  return <details className="rounded-xl border bg-white p-5 text-sm">
-    <summary className="cursor-pointer font-semibold">Delivery &amp; EMI settings</summary>
+  return <section className="rounded-xl border border-sand-beige bg-white p-5 text-sm">
+    <h2 className="text-xl">Delivery &amp; EMI settings</h2>
     <form className="mt-4 space-y-4" onSubmit={e=>{e.preventDefault();update();}}>
-      {!p ? <label>Studio policy key<input className="ml-3 rounded border p-2" type="password" required value={key} onChange={e=>setKey(e.target.value)}/></label> :
+      {!p ? <label>Studio policy key<input className="mt-2 block w-full max-w-sm rounded-lg border p-2" type="password" required value={key} onChange={e=>setKey(e.target.value)}/></label> :
       <>
         <p>Unchecked sections stay in draft. Uncheck and save to withdraw published terms.</p>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -44,5 +44,5 @@ export function PolicyEditor() {
       <button disabled={busy} className="rounded-full bg-coffee-brown px-5 py-2 text-white">{p?'Save settings':'Unlock'}</button>
       <p role="status">{message}</p>
     </form>
-  </details>;
+  </section>;
 }

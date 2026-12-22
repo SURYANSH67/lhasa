@@ -1,3 +1,5 @@
+import { EnquiryLimit } from '@/lib/enquiryGuard';
+import { saveContactLead } from '@/lib/contactLead';
 import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -17,7 +19,7 @@ export async function POST(request: NextRequest) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
   const to = process.env.CONTACT_EMAIL_TO || 'care@lhasainteriors.com';
-  if (!key || !from) return reply('Email delivery is temporarily unavailable. Please contact the studio directly.', 503);
+  if (!process.env.MYSQL_URL && (!key || !from)) return reply('Email delivery is temporarily unavailable. Please contact the studio directly.', 503);
 
   const now = Date.now();
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
@@ -38,17 +40,32 @@ export async function POST(request: NextRequest) {
   } catch {
     return reply('Invalid form details.', 400);
   }
+  if (data.website) return NextResponse.json({ok:true});
   const field = (name: string) => typeof data[name] === 'string' ? (data[name] as string).trim() : '';
   const name = field('name');
   const phone = field('phone');
   const email = field('email');
   const city = field('city');
   const message = field('message');
-  if (!name || name.length > 100 || !/^\+?[\d\s()-]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 7 ||
-      email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+  if (!name || /[\x00-\x1f\x7f]/.test(name+phone+email) || name.length > 100 || !/^\+?[\d\s()-]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 7 ||
+      email.length > 190 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !locations.has(city) || !message || message.length > 4000) {
     return reply('Please check your name, phone, email, location and message.', 400);
   }
+
+  let leadId: string | undefined;
+  if (process.env.MYSQL_URL) {
+    try {
+      leadId = await saveContactLead({ name, phone, email, city, message });
+      if(!leadId) return NextResponse.json({ok:true});
+    } catch (error) {
+      if(error instanceof EnquiryLimit) return reply(error.message,429);
+      console.error('Contact storage failed', (error as { code?: string }).code);
+      return reply('Unable to save your enquiry. Please try again or contact the studio directly.', 503);
+    }
+  }
+  const saved = () => NextResponse.json({ ok: true, leadId });
+  if (!key || !from) return saved();
 
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -61,9 +78,13 @@ export async function POST(request: NextRequest) {
       }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) return reply('Your message could not be sent. Please try again or email the studio directly.', 502);
-    return NextResponse.json({ ok: true });
+    if (!response.ok) throw new Error('Email failed');
+    return saved();
   } catch {
+    if (leadId) {
+      console.warn('Studio email failed for saved lead', leadId);
+      return saved();
+    }
     return reply('Your message could not be sent. Please try again or email the studio directly.', 502);
   }
 }

@@ -7,6 +7,7 @@ import type { Room } from '@/lib/floorplan/types';
 
 const catalogue = Object.values(library).flat();
 export function preview(name: string) {
+  if (name === 'Balcony sofa') name = 'Sofa';
   const model = concept(catalogue.find((p) => p[0] === name)?.[4] ?? '');
   if (model) return '/studio/' + model.photo;
   return '/pieces/view' + catalogue.findIndex((p) => p[0] === name) + '.webp';
@@ -15,6 +16,13 @@ export function preview(name: string) {
 export function PlanPiece({ i, s }: { i: Item; s: number }) {
   if (['studio-cream', 'studio-channel', 'studio-glow'].includes(i.asset))
     return <ReferencePlan i={i} s={s} />;
+  if (i.name === 'Balcony sofa') return (
+    <g transform={`scale(${i.w*s/100} ${i.d*s/50}) translate(0 25)`} pointerEvents="none">
+      <path d="M-50 0 A50 50 0 0 1 50 0 H22 A22 22 0 0 0 -22 0Z" fill={i.color} stroke="#4f493e"/>
+      <path d="M-44 0 A44 44 0 0 1 44 0" fill="none" stroke="#ffffff" opacity=".6"/>
+      {[45,90,135].map(a=><path key={a} transform={`rotate(${a})`} d="M-44 0 H-22" stroke="#544e44"/>)}
+    </g>
+  );
   const index = catalogue.findIndex((p) => p[0] === i.name);
   if (index < 0) return null;
   const [, w, d] = catalogue[index];
@@ -30,8 +38,13 @@ export function PlanPiece({ i, s }: { i: Item; s: number }) {
       preserveAspectRatio="none"
       overflow="hidden"
     >
-      <image href={'/pieces/top' + index + '.webp'} width={size} height={size} />
-      {i.color !== '#946949' && (
+      {i.asset === 'rug' ? <image href="/pieces/woven.svg" x={(size-w)/2} width={w} height={d} />
+        : i.asset === 'plant' ? <g transform={`translate(${size/2} ${size/2}) scale(${size})`}>
+          <circle r=".28" fill="#8d7864"/>
+          {Array.from({length:13},(_,k) => <ellipse key={k} rx=".085" ry={.23-k*.008} cy={-.23+k*.01}
+            transform={`rotate(${k*137})`} fill={['#38533a','#647c49','#899c5c'][k%3]}/>)}
+        </g> : <image href={'/pieces/top' + index + '.webp'} width={size} height={size} />}
+      {i.asset !== 'plant' && i.color !== '#946949' && (
         <rect width={size} height={size} fill={i.color} opacity=".22" style={{ mixBlendMode: 'color' }} />
       )}
     </svg>

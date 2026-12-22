@@ -1,12 +1,12 @@
 import { initialMockLeads, PipelineStage, StudioLead } from '@/lib/studioMockData';
 
 export const STUDIO_LEADS_KEY = 'lhasa_leads';
-export const STUDIO_TEAM_KEY = 'lhasa_studio_team';
 export const TEAM_MEMBERS = ['Principal Design Desk', 'Senior Designer', 'Senior Interior Architect', 'Commercial Desk', 'Lhasa Design Desk', 'Vastu Review Desk'];
 
-export function loadStudioTeam(): string[] {
-  try { const team = JSON.parse(localStorage.getItem(STUDIO_TEAM_KEY) || 'null'); if (Array.isArray(team) && team.every((name) => typeof name === 'string')) return team; } catch { /* use defaults */ }
-  return TEAM_MEMBERS;
+export async function loadStudioTeam(): Promise<string[]> {
+  const res=await fetch('/api/studio/settings?directory=1',{cache:'no-store'});
+  if (!res.ok) throw Error('Unable to load team.');
+  return (await res.json()).names;
 }
 
 export function normalizeLead(value: StudioLead): StudioLead {

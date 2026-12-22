@@ -20,7 +20,27 @@ function ring(radius: number, n = 36): Pt[] {
     radius * Math.sin((2 * Math.PI * i) / n),
   ]);
 }
+// Concentric arcs and radial seams distinguish outdoor seating from door swings.
+function arc(radius:number):Pt[] {
+  return Array.from({length:32},(_,i)=>{
+    const a=Math.PI*i/31;
+    return [radius*Math.cos(a),15-radius*Math.sin(a)];
+  });
+}
 const symbols = [
+  {
+    name:'Balcony sofa', asset:'sofa', w:62,d:31,h:.85,color:'#87978d',material:'Linen',
+    room:/balcony|terrace/i,
+    lines:[...arc(31),...arc(27),...arc(14),...line(-31,15,-14,15),...line(14,15,31,15),
+      ...line(0,-12,0,1), ...line(-19,-4,-10,5), ...line(19,-4,10,5)],
+    empty:[...arc(21),...arc(8)],threshold:.48,
+  },
+  {
+    name:'Coffee table',asset:'coffee-table',w:26,d:16,h:.44,color:'#997658',material:'Oak',
+    room:/balcony|terrace/i,
+    lines:[...arc(13).map(([x,y]):Pt=>[x,y-8]),...line(-13,7,13,7)],
+    empty:line(-8,2,8,2),threshold:.43,
+  },
   {
     name: 'Cooktop cabinet',
     asset: 'cooktop',
@@ -144,6 +164,9 @@ export function scan(gray: Uint8Array, W: number, H: number, g: Geometry, scale:
         )
       )
         continue;
+      if (name.startsWith('Balcony') && !template.room.test(r.label)) continue;
+      const seating = result.find(i=>i.room===r.id && i.name==='Balcony sofa');
+      if (asset === 'coffee-table' && !seating) continue;
       const printed = (g.meta.marks as { room: number; name: string; position: Pt }[] | undefined)?.filter(
         (m) => m.room === r.id,
       );
@@ -188,6 +211,11 @@ export function scan(gray: Uint8Array, W: number, H: number, g: Geometry, scale:
                 Math.hypot(x * sx - kitchen.position[0], y * sy - kitchen.position[1]) > 2 * scale
               )
                 continue;
+              if (asset==='coffee-table' && seating) {
+                const a=seating.angle*Math.PI/180;
+                const offset=seating.d*scale*.84;
+                if (Math.hypot(x*sx-seating.x+offset*Math.sin(a),y*sy-seating.y-offset*Math.cos(a))>seating.d*scale*.21) continue;
+              }
               const idx = y * W + x;
               if (ink[idx] > 0.55 && asset === 'bed') continue;
               if (

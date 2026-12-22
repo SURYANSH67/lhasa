@@ -1,46 +1,17 @@
-const ACCOUNTS_KEY = 'lhasa_studio_accounts';
-const SESSION_KEY = 'lhasa_studio_session';
+import { createContext } from 'react';
 
-type StudioAccount = { name: string; email: string; passwordHash: string };
+export const StaffContext = createContext<{name:string;role:string} | null>(null);
 
-function readAccounts(): StudioAccount[] {
-  try {
-    return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]');
-  } catch {
-    return [];
-  }
+async function request(method: string, body?: string) {
+  const res = await fetch('/api/studio/session', {
+    method, body, headers: {'Content-Type':'application/json','X-Studio-Request':'1'},
+  });
+  if (!res.ok) throw new Error((await res.json()).error || 'Please try again.');
 }
-
-async function hashPassword(password: string) {
-  const bytes = new TextEncoder().encode(password);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+export function signInStudioAccount(email:string,password:string) {
+  return request('POST',JSON.stringify({email,password}));
 }
-
-export async function registerStudioAccount(name: string, email: string, password: string) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const accounts = readAccounts();
-  if (accounts.some((account) => account.email === normalizedEmail)) {
-    throw new Error('An account with this email already exists. Try signing in instead.');
-  }
-  accounts.push({ name: name.trim(), email: normalizedEmail, passwordHash: await hashPassword(password) });
-  localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-  localStorage.setItem(SESSION_KEY, normalizedEmail);
-}
-
-export async function signInStudioAccount(email: string, password: string) {
-  const normalizedEmail = email.trim().toLowerCase();
-  const account = readAccounts().find((entry) => entry.email === normalizedEmail);
-  if (!account || account.passwordHash !== await hashPassword(password)) {
-    throw new Error('The email or password doesn’t match an account on this device.');
-  }
-  localStorage.setItem(SESSION_KEY, normalizedEmail);
-}
-
-export function hasStudioSession() {
-  return typeof window !== 'undefined' && Boolean(localStorage.getItem(SESSION_KEY));
-}
-
-export function signOutStudioAccount() {
-  localStorage.removeItem(SESSION_KEY);
+export async function signOutStudioAccount() {
+  await request('DELETE');
+  window.location.replace('/studio/login');
 }

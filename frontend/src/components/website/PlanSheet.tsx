@@ -18,7 +18,7 @@ export default function PlanSheet({
   const [ratio, setRatio] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [wide, expand] = useState(false);
-  const drag = useRef<number[]>();
+  const drag = useRef<number[] | undefined>(undefined);
   useEffect(() => {
     if (!wide) return;
     const dialog = modal.current!;

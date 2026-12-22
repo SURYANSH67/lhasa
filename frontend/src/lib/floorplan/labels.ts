@@ -1,3 +1,5 @@
+import { completeBalcony, passages } from './gaps';
+import { metres } from './scale';
 import { components } from './vectorize';
 import { pointSegDist } from './vectorize';
 import { inside } from './interiors';
@@ -22,7 +24,12 @@ const names: [RegExp, string][] = [
   [/gallery/, 'Open gallery'],
   [/parking|porch|garage/, 'Porch / Parking'],
   [/utility|wash area/, 'Utility'],
-  [/stairs/, 'Stairs'],
+  [/stair|^stps$/, 'Stairs'],
+  [/lobby/, 'Lobby'],
+  [/passage|corridor/, 'Passage'],
+  [/mandir|puja/, 'Prayer room'],
+  [/^kids$/, 'Kids room'],
+  [/^washroom|^wash room/, 'Bathroom'],
 ];
 type Line = { text: string; bbox: { x0: number; x1: number; y0: number; y1: number } };
 export function readLabels(g: Geometry, lines: Line[], sx: number, sy: number, server = false) {
@@ -95,9 +102,22 @@ export function readLabels(g: Geometry, lines: Line[], sx: number, sy: number, s
             );
           }),
       );
+  // Retain only explicit measurements, never arbitrary text from the plan.
+  const dimensions = [...(g.dimensions || [])];
+  lines.forEach(({text}, index) => {
+    // OCR can drop the multiplication sign. Require two explicit metric units in that case.
+    const value = text.trim().toLowerCase().replace(/×/g, 'x')
+      .replace(/^(\d+(?:\.\d+)?\s*(?:mm|cm|m))\s+(\d+(?:\.\d+)?\s*(?:mm|cm|m))$/, '$1x$2');
+    const parts = value.split('x');
+    if (parts.length > 2 || !parts.every(v => /[′’'a-z]/.test(v) && metres(v) > 0)) return;
+    const position = labels[index].position;
+    if (!dimensions.some(d => d.text === value && Math.hypot(d.position[0]-position[0], d.position[1]-position[1]) < 3))
+      dimensions.push({text: value, position});
+  });
   const ids = new Set(walls.map((w) => w.id));
   return {
     ...g,
+    dimensions,
     rooms,
     walls,
     openings: g.openings.filter((o) => o.wall_id !== null && ids.has(o.wall_id)),
@@ -181,6 +201,10 @@ export async function recogniseLabels(img: HTMLImageElement, g: Geometry, server
       ctx.putImageData(pic, 0, 0);
       const retry = await worker.recognize(canvas, {}, { blocks: true }).catch(() => null);
       for (const line of (retry?.data.blocks || []).flatMap((b) => b.paragraphs.flatMap((p) => p.lines))) {
+        if (/[x×]/i.test(line.text) && /[0-9]/.test(line.text) && !/[a-z]{3}/i.test(line.text)) {
+          lines.push(line);
+          continue;
+        }
         const text = line.text
           .toLowerCase()
           .replace(/[^a-z]+/g, ' ')
@@ -193,7 +217,29 @@ export async function recogniseLabels(img: HTMLImageElement, g: Geometry, server
         }
       }
     }
-    return readLabels(g, lines, g.width / w, g.height / h, server);
+    const result = readLabels(g, lines, g.width / w, g.height / h, server);
+    if (server) return result;
+    const gaps = passages(result);
+    for (const gap of gaps.slice(0, 6)) {
+      // Read vertical labels across the centre strip, clear of doors and dimensions.
+      const [left, top] = gap.polygon[0], right = gap.polygon[2][0], bottom = gap.centroid[1]*2-top;
+      const crop = document.createElement('canvas');
+      crop.width = 320;
+      crop.height = 112;
+      const c = crop.getContext('2d')!;
+      c.fillStyle = 'white';
+      c.fillRect(0, 0, 320, 112);
+      c.translate(160, 56);
+      c.rotate(Math.PI / 2);
+      c.drawImage(img, (left + (right-left)*.29)*img.naturalWidth/g.width,
+        (top + (bottom-top)*.25)*img.naturalHeight/g.height,
+        (right-left)*.42*img.naturalWidth/g.width, (bottom-top)*.5*img.naturalHeight/g.height,
+        -48,-128,96,256);
+      await worker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_WORD});
+      const word = await worker.recognize(crop).catch(()=>null);
+      if (/lobby/i.test(word?.data.text || '')) gap.label = 'Lobby';
+    }
+    return {...result, rooms: [...result.rooms.map(room=>completeBalcony(result,room)), ...gaps]};
   } finally {
     await worker.terminate();
   }

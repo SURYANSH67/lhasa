@@ -1,177 +1,124 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import {useState} from 'react';
 import Link from 'next/link';
-import { Clock, ArrowUpRight, SlidersHorizontal, Users, UserPlus, Phone, FileText, Send, Clock3, Calendar, Briefcase } from 'lucide-react';
-import { StudioLayout } from '@/components/studio/StudioLayout';
-import { StudioLead } from '@/lib/studioMockData';
-import { getNextFollowUpAt, loadStudioLeads } from '@/lib/studioLeads';
-import { formatCurrency } from '@/lib/utils';
-import { Button } from '@/components/ui/Button';
+import {Calendar, Clock3, Users, FileText, ArrowRight, Search, CalendarCheck, ChevronRight} from 'lucide-react';
+import {StudioLayout} from '@/components/studio/StudioLayout';
+import {useAppointments} from '@/components/studio/useAppointments';
+import {useStudioRecords} from '@/components/studio/useStudioRecords';
+import {getNextFollowUpAt} from '@/lib/studioLeads';
+import {slotStart,studioDate} from '@/lib/designSlots';
+import {formatCurrency} from '@/lib/utils';
 
-export default function StudioDashboard() {
-  const [leads, setLeads] = useState<StudioLead[]>([]);
-  const [consultations, setConsultations] = useState<Array<{ id: string; clientName: string; date: string; slot: string; status: string; typeLabel?: string }>>([]);
+const panel='min-w-0 rounded-xl border border-[#e6e0e5] bg-white';
+const row='flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 hover:bg-[#faf7fa]';
+const dateLabel=(date:string)=>new Date(date).toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
+const leadUrl=(id:string)=>'/studio/leads?lead='+encodeURIComponent(id);
 
-  useEffect(() => {
-    setLeads(loadStudioLeads());
-    try { setConsultations(JSON.parse(localStorage.getItem('lhasa_consultations') || '[]')); } catch { setConsultations([]); }
-  }, []);
+function Heading({title,path}:{title:string;path:string}) {
+  return <div className="flex items-center justify-between gap-2 border-b border-sand-beige px-4 py-4 sm:px-5">
+    <h2 className="text-xl">{title}</h2>
+    <Link aria-label={'View all '+title} href={'/studio/'+path} className="flex shrink-0 items-center gap-1 text-sm text-coffee-brown hover:underline">View all <ArrowRight size={14}/></Link>
+  </div>
+}
 
-  const totalLeads = leads.length;
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const dueFollowUps = leads.filter((lead) => {
-    const date = getNextFollowUpAt(lead);
-    return !!date && new Date(date) <= new Date() && !['Won', 'Lost'].includes(lead.status);
-  });
-  const overdueFollowUps = dueFollowUps.filter((lead) => new Date(getNextFollowUpAt(lead) || 0) < today).length;
-  const weekEnd = new Date(today); weekEnd.setDate(weekEnd.getDate() + 7);
-  const upcomingConsultations = consultations.filter((item) => item.status !== 'Cancelled' && new Date(item.date) >= today && new Date(item.date) < weekEnd);
-  const pendingQuotes = leads.filter((lead) => lead.status === 'Quote Generated').length;
-  const sentQuotes = leads.filter((lead) => lead.status === 'Quote Sent').length;
-  const wonLeads = leads.filter((l) => l.status === 'Won').length;
-  const recentActivities = leads.flatMap((lead) => (lead.history || []).slice(0, 2).map((activity) => ({ ...activity, lead }))).sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()).slice(0, 6);
-  const leadSources = Array.from(new Set(leads.map((lead) => lead.leadSource || 'Website'))).map((source) => ({ source, count: leads.filter((lead) => (lead.leadSource || 'Website') === source).length })).sort((a, b) => b.count - a.count);
-
-  return (
-    <StudioLayout>
-      <div className="studio-dashboard relative isolate mx-auto max-w-7xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="font-sans text-2xl font-medium tracking-[-0.03em] text-dark-walnut sm:text-3xl">
-              Studio Operations Overview
-            </h2>
-            <p className="mt-1 text-sm text-dark-walnut/65">
-              A clear view of enquiries, client follow-ups, and upcoming studio work.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Button href="/studio/pricing" variant="outline" size="sm">
-              <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" /> Pricing Rules
-            </Button>
-            <Button href="/studio/leads" variant="bronze" size="sm">
-              Manage Enquiries
-            </Button>
-          </div>
+export default function StudioDashboard(){
+  const {leads,banner}=useStudioRecords();
+  const {appointments}=useAppointments();
+  const [query,setQuery]=useState('');
+  const now=Date.now();
+  const today=studioDate();
+  const due=leads.map(lead=>({lead,time:Date.parse(getNextFollowUpAt(lead)||'')}))
+    .filter(({lead,time})=>time<=now && !['Won','Lost'].includes(lead.status)).sort((a,b)=>a.time-b.time);
+  const upcoming=appointments.filter(a=>!['Cancelled','Completed'].includes(a.status) && a.date<studioDate(7) && slotStart(a.date,a.slot))
+    .sort((a,b)=>slotStart(a.date,a.slot).localeCompare(slotStart(b.date,b.slot)));
+  const count=(status:string)=>leads.filter(l=>l.status===status).length;
+  const stats=[
+    {title:'All enquiries',value:leads.length,path:'leads',icon:Users},
+    {title:'Follow-ups due',value:due.length,path:'follow-ups',icon:Clock3},
+    {title:'Pending quotes',value:count('Quote Generated'),path:'quotes',icon:FileText},
+    {title:'Consultations · 7 days',value:upcoming.length,path:'consultations',icon:Calendar},
+  ];
+  const term=query.trim().toLowerCase();
+  const matches=leads.filter(l=>[l.name,l.phone,l.city,l.email,l.id].some(v=>v?.toLowerCase().includes(term)))
+    .sort((a,b)=>(b.created || '').localeCompare(a.created || ''));
+  const activity=leads.flatMap(l=>l.history?.map(a=>({...a,lead:l}))||[]).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)).slice(0,5);
+  const sources=new Map<string,number>();
+  for(const lead of leads){
+    const source=lead.leadSource||'Website';
+    sources.set(source,(sources.get(source)||0)+1);
+  }
+  return <StudioLayout>
+    <div className="mx-auto max-w-7xl space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div><h1 className="text-3xl sm:text-4xl">Dashboard</h1>
+          <p className="mt-1 text-muted-olive">{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'})}</p>
         </div>
-
-        {/* CRM health metrics */}
-        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-          {[
-            { label: 'Total enquiries', value: totalLeads, href: '/studio/leads', icon: Users },
-            { label: 'New leads', value: leads.filter((lead) => lead.status === 'New').length, href: '/studio/leads', icon: UserPlus },
-            { label: 'Contacted', value: leads.filter((lead) => lead.status === 'Contacted').length, href: '/studio/leads', icon: Phone },
-            { label: 'Quotes pending', value: pendingQuotes, href: '/studio/quotes', icon: FileText },
-            { label: 'Quotes sent', value: sentQuotes, href: '/studio/quotes', icon: Send },
-            { label: 'Overdue follow-ups', value: overdueFollowUps, href: '/studio/follow-ups', icon: Clock3 },
-            { label: 'Consultations this week', value: upcomingConsultations.length, href: '/studio/consultations', icon: Calendar },
-            { label: 'Won projects', value: wonLeads, href: '/studio/projects', icon: Briefcase },
-          ].map(({ label, value, href, icon: Icon }) => (
-            <Link key={label} href={href} className="dashboard-panel group relative min-w-0 overflow-hidden rounded-2xl border border-sand-beige/80 bg-[#fffaf4] p-4 shadow-[0_8px_28px_-22px_rgba(56,37,27,.34)] transition duration-200 hover:-translate-y-0.5 hover:border-natural-wood hover:shadow-[0_14px_32px_-22px_rgba(56,37,27,.44)] sm:p-5">
-              <div className="flex items-start justify-between gap-3">
-                <span className="min-h-8 text-[10px] font-semibold uppercase leading-tight tracking-[.12em] text-dark-walnut/55">{label}</span>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f5eee4] text-coffee-brown transition group-hover:bg-coffee-brown group-hover:text-white"><Icon className="h-4 w-4" strokeWidth={1.8} /></span>
-              </div>
-              <div className="mt-2 flex items-end justify-between gap-2">
-                <strong className="text-3xl font-medium leading-none tracking-tight text-dark-walnut transition group-hover:text-coffee-brown sm:text-4xl">{value}</strong>
-                <ArrowUpRight className="mb-0.5 h-4 w-4 text-dark-walnut/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-coffee-brown" />
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="dashboard-panel rounded-xl border border-sand-beige/70 bg-[#fffaf4] p-5 sm:p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="flex items-center gap-2 font-sans text-base font-medium tracking-tight text-dark-walnut sm:text-lg">
-                <Clock className="w-4 h-4 text-coffee-brown" /> 24h &amp; 48h Follow-Ups
-              </h3>
-              <Link href="/studio/follow-ups" className="text-xs text-coffee-brown hover:underline">
-                View all →
-              </Link>
-            </div>
-            <div className="space-y-3 text-xs">
-              {dueFollowUps.slice(0, 3).map((lead) => (
-                <div
-                  key={lead.id}
-                  className="flex items-center justify-between gap-2 rounded-lg bg-soft-cream p-3.5"
-                >
-                  <div>
-                    <strong className="block text-dark-walnut">{lead.name}</strong>
-                    <span className="text-dark-walnut/65">{lead.city} · {lead.status}</span>
-                  </div>
-                  <div className="flex gap-1.5">
-                    {!lead.followUp24hDone && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-mono text-[10px]">
-                        24h Due
-                      </span>
-                    )}
-                    {!lead.followUp48hDone && (
-                      <span className="px-2 py-0.5 rounded-full bg-warm-ivory border border-natural-wood/40 text-coffee-brown font-mono text-[10px]">
-                        48h Due
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {dueFollowUps.length === 0 && (
-                <p className="text-xs text-muted-olive">All 24h and 48h client follow-ups completed.</p>
-              )}
-            </div>
-          </div>
-          <section className="dashboard-panel rounded-xl border border-sand-beige/70 bg-[#fffaf4] p-5 sm:p-6"><div className="flex items-center justify-between"><h3 className="text-base font-medium">Upcoming consultations</h3><Link href="/studio/consultations" className="text-xs text-coffee-brown hover:underline">View all →</Link></div><div className="mt-4 space-y-3">{upcomingConsultations.slice(0, 4).map((item) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg bg-soft-cream px-3.5 py-3 text-xs"><div><strong>{item.clientName}</strong><p className="mt-1 text-dark-walnut/60">{item.typeLabel || 'Design consultation'}</p></div><span className="shrink-0 text-right text-dark-walnut/65">{new Date(item.date).toLocaleDateString()}<br/>{item.slot}</span></div>)}{!upcomingConsultations.length && <p className="rounded-lg bg-soft-cream p-4 text-xs text-dark-walnut/55">No consultations in the next seven days.</p>}</div></section>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-          <section className="dashboard-panel rounded-xl border border-sand-beige/70 bg-[#fffaf4] p-5 sm:p-6"><div className="flex items-center justify-between"><h3 className="text-base font-medium">Recent activity</h3><Link href="/studio/leads" className="text-xs text-coffee-brown hover:underline">Open leads →</Link></div><div className="mt-4 space-y-3">{recentActivities.slice(0, 5).map((activity, index) => <div key={`${activity.lead.id}-${index}`} className="flex gap-3 text-xs"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-natural-wood"/><div className="min-w-0"><strong>{activity.lead.name}</strong><p className="mt-0.5 text-dark-walnut/65">{activity.action}</p><span className="text-[10px] text-dark-walnut/45">{activity.time}</span></div></div>)}{!recentActivities.length && <p className="text-xs text-dark-walnut/55">New lead activity will show here.</p>}</div></section>
-          <section className="dashboard-panel rounded-xl border border-sand-beige/70 bg-[#fffaf4] p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-base font-medium">Lead sources</h3><p className="mt-1 text-xs text-dark-walnut/55">Where your enquiries are coming from</p></div><span className="rounded-full bg-warm-ivory px-3 py-1 text-[11px] text-dark-walnut/65">{totalLeads} total</span></div><div className="grid gap-3 sm:grid-cols-2">{leadSources.map(({ source, count }) => <div key={source} className="rounded-lg bg-soft-cream p-3"><div className="mb-2 flex justify-between gap-3 text-xs"><span className="truncate">{source}</span><span className="font-medium">{count}</span></div><div className="h-1.5 rounded-full bg-white"><div className="h-1.5 rounded-full bg-coffee-brown" style={{ width: `${totalLeads ? count / totalLeads * 100 : 0}%` }}/></div></div>)}</div></section>
-        </div>
-
-        <div className="dashboard-panel overflow-hidden rounded-xl border border-sand-beige/70 bg-[#fffaf4]">
-          <div className="flex items-center justify-between border-b border-sand-beige px-5 py-4 sm:px-6">
-            <h3 className="font-sans text-base font-medium tracking-tight text-dark-walnut sm:text-lg">
-              Recent leads
-            </h3>
-            <Link
-              href="/studio/leads"
-              className="text-xs text-coffee-brown hover:underline font-medium flex items-center gap-1"
-            >
-              View all <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-sand-beige bg-[#f8f5ef] text-[10px] font-medium uppercase tracking-[0.12em] text-dark-walnut/65">
-                  <th className="py-3 px-4">Ref ID</th>
-                  <th className="py-3 px-4">Client</th>
-                  <th className="py-3 px-4">Property</th>
-                  <th className="py-3 px-4">Lead source</th>
-                  <th className="py-3 px-4 text-right">Estimate</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-sand-beige/60">
-                {leads.slice(0, 5).map((lead) => (
-                  <tr key={lead.id} className="hover:bg-soft-cream transition-colors">
-                    <td className="py-3.5 px-4 font-mono text-coffee-brown">{lead.id}</td>
-                    <td className="py-3.5 px-4 font-medium text-dark-walnut">
-                      <div>{lead.name}</div>
-                      <div className="text-[11px] text-dark-walnut/55 font-normal">{lead.city}</div>
-                    </td>
-                    <td className="py-3.5 px-4 text-dark-walnut/80">{lead.property}</td>
-                    <td className="py-3.5 px-4 text-dark-walnut/70">{lead.leadSource || 'Website'}</td>
-                    <td className="py-3.5 px-4 text-right font-mono font-semibold text-dark-walnut">
-                      {formatCurrency(lead.quoteAmount)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Link href="/studio/leads" className="flex items-center gap-2 rounded-lg bg-coffee-brown px-4 py-2.5 text-white hover:bg-dark-walnut">Manage enquiries <ArrowRight size={16}/></Link>
+      </header>
+      {banner}
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {stats.map(({title,value,path,icon:Icon})=><Link key={path} href={'/studio/'+path} className={panel+' flex flex-col justify-between gap-2 p-4 hover:border-coffee-brown sm:p-5'}>
+          <span className="flex items-center gap-2 text-[#594957]"><Icon size={17} className="shrink-0"/>{title}</span>
+          <strong className={'text-3xl font-medium '+(path==='follow-ups' && value?'text-[#a04519]':'')}>{value}</strong>
+        </Link>)}
       </div>
-    </StudioLayout>
-  );
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <section className={panel}>
+          <Heading title="Follow-ups due" path="follow-ups"/>
+          <div className="divide-y divide-sand-beige">
+            {due.slice(0,4).map(({lead,time})=>{
+              const late=time<Date.parse(today+'T00:00:00+05:30');
+              return <Link key={lead.id} href={leadUrl(lead.id)} className={row}>
+                <div className="min-w-0"><strong className="block truncate">{lead.name}</strong><span className="text-sm text-muted-olive">{lead.city} · {lead.phone}</span></div>
+                <span className="flex shrink-0 items-center gap-2 text-sm"><span className="rounded-md bg-[#fff1df] px-2 py-1 text-[#8a4215]">{late?'Due '+dateLabel(new Date(time).toISOString()):'Due today'}</span><ChevronRight size={15}/></span>
+              </Link>
+            })}
+            {!due.length && <p className="p-6 text-muted-olive">No follow-ups due right now.</p>}
+          </div>
+        </section>
+        <section className={panel}>
+          <Heading title="Design consultations" path="consultations"/>
+          <div className="divide-y divide-sand-beige">
+            {upcoming.slice(0,4).map(a=><Link key={a.id} href="/studio/consultations" className={row}>
+              <div className="min-w-0"><strong className="block truncate">{a.clientName}</strong><span className="text-sm text-muted-olive">{a.typeLabel}</span></div>
+              <span className="text-right text-sm">{a.date===today?'Today':dateLabel(a.date)}<br/>{a.slot} IST</span>
+            </Link>)}
+            {!upcoming.length && <div className="flex flex-col items-center gap-2 px-4 py-8 text-center text-muted-olive">
+              <CalendarCheck size={26} strokeWidth={1.4}/>No appointments in the next seven days.
+              <Link href="/studio/consultations" className="text-coffee-brown underline underline-offset-4">View schedule</Link>
+            </div>}
+          </div>
+        </section>
+      </div>
+      <section className={panel}>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-beige p-4 sm:px-5">
+          <h2 className="text-xl">{term?'Search results':'Recent enquiries'}</h2>
+          <label className="flex w-full items-center gap-2 rounded-lg border border-[#ded5dd] px-3 py-2 focus-within:border-coffee-brown sm:w-80">
+            <Search size={16}/><input type="search" aria-label="Search enquiries" placeholder="Search by name, city or phone" value={query} onChange={e=>setQuery(e.target.value)} className="min-w-0 flex-1 outline-none"/>
+          </label>
+        </div>
+        <div className="divide-y divide-sand-beige">
+          {matches.slice(0,term?matches.length:5).map(l=><Link key={l.id} href={leadUrl(l.id)} className={row}>
+            <div className="min-w-0 flex-1"><strong className="block truncate">{l.name}</strong><span className="text-sm text-muted-olive">{l.city} · {l.phone}</span></div>
+            <div className="hidden min-w-0 flex-1 truncate text-muted-olive lg:block">{l.property}</div>
+            <span className="hidden w-28 text-right sm:block">{l.quoteAmount?formatCurrency(l.quoteAmount):'—'}</span>
+            <span className="w-28 rounded-md bg-[#f4eff5] px-2 py-1 text-center text-sm sm:w-44">{l.status}</span><ChevronRight size={16}/>
+          </Link>)}
+          {!matches.length && <p className="p-5 text-muted-olive">{term?'No enquiries match your search.':'No enquiries yet.'}</p>}
+        </div>
+      </section>
+      <details className={panel+' p-5'}>
+        <summary className="cursor-pointer text-lg">Sales summary and recent activity</summary>
+        <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <div className="space-y-2">
+            {['New','Contacted','Quote Sent','Won'].map(status=><p className="flex justify-between" key={status}>{status}<strong>{count(status)}</strong></p>)}
+            <h3 className="border-t pt-3 text-lg">Enquiry sources</h3>
+            {Array.from(sources,([name,n])=><p className="flex justify-between" key={name}>{name}<strong>{n}</strong></p>)}
+          </div>
+          <div><h3 className="text-lg">Recent activity</h3>{activity.map((a,i)=><Link key={i} className="block border-b py-2 hover:underline" href={leadUrl(a.lead.id)}>{a.lead.name} · {a.action}</Link>)}{!activity.length && <p>No activity yet.</p>}</div>
+        </div>
+      </details>
+    </div>
+  </StudioLayout>
 }

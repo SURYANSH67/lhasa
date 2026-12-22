@@ -106,6 +106,8 @@ global.fetch = async (url, options) => {
   Module._resolveFilename=function(id,...args){
     return resolve.call(this,id.startsWith('@/')?path.join(root,'src',id.slice(2)):id,...args)
   }
+  // This offline handler test supplies an authenticated administrator.
+  require("../src/lib/studioSession.ts").isStudioAdmin = async () => true;
   const {PATCH}=require('../src/app/api/vastu-reports/[id]/route.ts')
   const {POST}=require('../src/app/api/vastu-reports/route.ts')
   Module._resolveFilename=resolve

@@ -1,6 +1,7 @@
+import { planLimit, validatePlan } from './floorPlan';
 import { randomUUID } from 'node:crypto';
 import { configured, gateway, signed } from './vastuCheckout';
-import { database, isType, queueConfirmation, validStart, type Booking, type Slot } from './vastuBookings';
+import { database, syncVastuLead, isType, queueConfirmation, validStart, type Booking, type Slot } from './vastuBookings';
 
 export type CustomerInput = { type: string; slot: string; name: string; phone: string; email: string; location: string; consent: boolean };
 export class BookingError extends Error { constructor(message: string, public status = 400) { super(message); } }
@@ -16,13 +17,11 @@ export async function openBooking(input: CustomerInput, plan: File | null) {
   if (!configured()) throw new BookingError('Online payment is currently unavailable. Please contact the studio.', 503);
   let bytes = Buffer.alloc(0), mime = '', filename = '';
   if (plan && plan.size) {
-    if (plan.size > 5 * 1024 * 1024) throw new BookingError('Floor plan must be 5 MB or smaller.');
+    if (plan.size > planLimit) throw new BookingError('Floor plan must be 5 MB or smaller.');
     bytes = Buffer.from(await plan.arrayBuffer());
-    mime = bytes.subarray(0, 5).toString() === '%PDF-' ? 'application/pdf'
-      : bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff ? 'image/jpeg'
-      : bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? 'image/png' : '';
-    if (!mime) throw new BookingError('Upload a PDF, JPG or PNG floor plan.');
-    filename = plan.name.replace(/[^\w. -]/g, '_').slice(0, 255) || 'floor-plan';
+    const format = await validatePlan(bytes);
+    if (!format) throw new BookingError('Choose a readable PDF, JPG or PNG floor plan. Images must be at most 32 megapixels.');
+    ({mime, filename} = format);
   }
   const id = randomUUID();
   const booking = await database(async q => {
@@ -74,6 +73,10 @@ export async function reconcileBooking(field: 'id' | 'order_id', value: string, 
     const secured = eligible && await q.run('UPDATE lhasa_vc_slots SET held_until=NULL WHERE id=? AND booking_id=? AND held_until IS NOT NULL', [b.slot_id, b.id]);
     const status = secured ? 'Confirmed' : 'Needs review';
     await q.run('UPDATE lhasa_vc_bookings SET payment=?,status=? WHERE id=?', [captured.id, status, b.id]);
+    await q.run('INSERT INTO lhasa_vc_payment_events(event_id,kind,payment_id,order_id,amount,test_mode,recorded) VALUES(?,?,?,?,?,?,?)',
+      ['capture:'+captured.id,'capture',captured.id,b.order_id,captured.amount,b.test_mode,Date.now()]);
+    await syncVastuLead(q, {...current,payment:captured.id,status},
+      (current.test_mode ? 'Test payment' : 'Payment')+' captured · '+status);
     if (secured) {
       await queueConfirmation(q, { ...current, payment: captured.id, status }, slot.instructions);
     } else if (slot?.booking_id === b.id) {

@@ -1,4 +1,5 @@
 'use client';
+import { walkSpace } from '@/lib/floorplan/walk';
 import StudioPiece from './StudioPiece';
 import { useRef, useMemo, useState, useEffect } from 'react';
 import { floorFor, repeatMetres } from '@/lib/floorplan/floors';
@@ -14,6 +15,12 @@ import { residential, resolveResidentialTheme } from '@/lib/floorplan/residentia
 function usePattern(name: string) {
   const invalidate = useThree((state) => state.invalidate);
   const texture = useMemo(() => {
+    if (name === 'Woven rug') {
+      const rug = new T.TextureLoader().load('/pieces/woven.svg', () => invalidate());
+      rug.colorSpace = T.SRGBColorSpace;
+      rug.anisotropy = 4;
+      return rug;
+    }
     const floor = floorFor(name);
     if (floor) {
       const texture = new T.TextureLoader().load(floor.texture, () => invalidate());
@@ -128,7 +135,7 @@ function Contact({ w, d }: { w: number; d: number }) {
 }
 function Piece({ i, s, night }: { i: Item; s: number; night: boolean }) {
   const { scene } = useGLTF('/models/lhasa-vastu-furniture.glb');
-  const map = usePattern(i.material);
+  const map = usePattern(i.asset === 'rug' ? 'Woven rug' : i.material);
   const props = {
     color: i.color,
     map,
@@ -186,9 +193,20 @@ function Piece({ i, s, night }: { i: Item; s: number; night: boolean }) {
           <Contact w={i.w} d={i.d} />
         </group>
       )}
-      {i.asset.startsWith('studio-') ? (
+      {i.asset === 'rug' ? (
+        <mesh position={[0,.003,0]} rotation={[-Math.PI/2,0,0]} receiveShadow>
+          <planeGeometry args={[i.w,i.d]}/>
+          <meshStandardMaterial map={map} color={i.color} roughness={1}/>
+        </mesh>
+      ) : i.asset.startsWith('studio-') ? (
         <StudioPiece i={i} night={night} />
       ) : [
+          'cabinet',
+          'dining-table',
+          'tv-unit',
+          'plant',
+          'chair',
+          'floor-lamp',
           'wardrobe',
           'coffee-table',
           'bed',
@@ -263,13 +281,13 @@ function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: D
   const f = finish(adjacent.find((r) => d.finishes[r.id]) || adjacent[0] || g.rooms[0], d);
   const map = usePattern(f.pattern);
   if (!L) return null;
-  const sill = Math.min(0.85, h * 0.35);
+  const sill = Math.min(0.85, h * 0.55);
   const gaps = g.openings
     .filter((o) => o.wall_id === w.id)
     .map((o) => ({ ...o, t: ((o.center[0] - x) * dx + (o.center[1] - y) * dy) / L }))
     .sort((a, b) => a.t - b.t);
   let last = 0;
-  const parts: JSX.Element[] = [];
+  const parts: React.JSX.Element[] = [];
   function block(a: number, b: number, low: number, high: number, glass = false) {
     if (b <= a || high <= low) return;
     const partIndex = parts.length;
@@ -291,38 +309,14 @@ function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: D
         />
       </mesh>,
     );
-    // Panelled themes get actual shallow moulding geometry, split with the wall
-    // sections so doors and windows remain open and in their original positions.
     const segmentWidth = (b - a) / s;
-    if (!glass && f.pattern === 'Panelled' && low < 0.01 && high >= 1.3 && segmentWidth > 0.55) {
-      const count = Math.max(1, Math.floor(segmentWidth / 1.05));
-      const cell = segmentWidth / count;
-      const panelTop = Math.min(1.34, high - 0.12);
-      const panelBottom = 0.22;
-      const bar = 0.035;
-      if (panelTop - panelBottom > 0.5) {
-        for (let n = 0; n < count; n++) {
-          const width = cell - 0.14;
-          if (width < 0.2) continue;
-          const center = (a + b) / (2 * s) + (n - (count - 1) / 2) * cell;
-          const z = w.thickness / s / 2 + 0.012;
-          const height = panelTop - panelBottom;
-          const frame = (x: number, y: number, ww: number, hh: number) => (
-            <mesh key={`${n}-${x}-${y}`} position={[x, y, 0]} castShadow>
-              <boxGeometry args={[ww, hh, 0.018]} />
-              <meshStandardMaterial color={f.wallTrim || '#a7835e'} roughness={0.58} />
-            </mesh>
-          );
-          parts.push(
-            <group key={`moulding-${partIndex}-${n}`} position={[center, 0, z]}>
-              {frame(-width / 2 + bar / 2, (panelTop + panelBottom) / 2, bar, height)}
-              {frame(width / 2 - bar / 2, (panelTop + panelBottom) / 2, bar, height)}
-              {frame(0, panelTop - bar / 2, width, bar)}
-              {frame(0, panelBottom + bar / 2, width, bar)}
-            </group>,
-          );
-        }
-      }
+    if (!glass && low === 0 && high >= .1) {
+      parts.push(
+        <mesh key={'trim-' + partIndex} position={[(a+b)/(2*s), .045, 0]} receiveShadow>
+          <boxGeometry args={[segmentWidth, .09, w.thickness/s + .025]} />
+          <meshStandardMaterial color="#cbb9a4" roughness={.6} />
+        </mesh>
+      );
     }
   }
   for (const o of gaps) {
@@ -342,7 +336,7 @@ function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: D
       const frame = (x: number, y: number, ww: number, hh: number, dd: number) => (
         <mesh key={x + '-' + y} position={[x, y, 0]} castShadow receiveShadow>
           <boxGeometry args={[ww, hh, dd]} />
-          <meshStandardMaterial color="#74422d" roughness={0.5} />
+          <meshStandardMaterial color={o.kind === 'window' ? '#49423c' : '#865a3c'} roughness={.43} metalness={o.kind === 'window' ? .3 : 0} />
         </mesh>
       );
       parts.push(
@@ -353,14 +347,34 @@ function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: D
           {o.kind === 'window' ? (
             <>
               {frame(0, base, width, 0.065, depth + 0.05)}
-              {frame(0, (top + base) / 2, 0.042, top - base, 0.09)}
+              {width > .8 && frame(0, (top + base) / 2, 0.035, top - base, 0.09)}
+              <mesh position={[0,base-.043,0]} receiveShadow>
+                <boxGeometry args={[width+.09,.045,depth+.14]}/>
+                <meshStandardMaterial color="#e3d6c5" roughness={.32}/>
+              </mesh>
               {frame(0, base + (top - base) * 0.68, width, 0.036, 0.09)}
             </>
           ) : (
+            <>
+            {[-1,1].map(side => (
+              <group key={side} position={[0,0,side*depth/2]}>
+                {[-1,1].map(edge => (
+                  <mesh key={edge} position={[edge*(width/2+.023),top/2,0]} castShadow>
+                    <boxGeometry args={[.076,top,.026]}/>
+                    <meshStandardMaterial color="#ab805b" roughness={.52}/>
+                  </mesh>
+                ))}
+                <mesh position={[0,top-.034,0]} castShadow>
+                  <boxGeometry args={[width+.122,.068,.028]}/>
+                  <meshStandardMaterial color="#ab805b" roughness={.52}/>
+                </mesh>
+              </group>
+            ))}
             <mesh position={[0, 0.008, 0]} receiveShadow>
               <boxGeometry args={[width, 0.02, depth]} />
               <meshStandardMaterial color="#b69a78" />
             </mesh>
+            </>
           )}
         </group>,
       );
@@ -378,12 +392,16 @@ function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: D
     </group>
   );
 }
+const slabOptions = { depth: .12, bevelEnabled: false };
+
 function Floor({
   r,
   d,
   roof,
   night,
+  onPick,
 }: {
+  onPick?: (point: T.Vector3) => void;
   night: boolean;
   r: Geometry['rooms'][number];
   d: Design;
@@ -402,7 +420,16 @@ function Floor({
   }, [r, d.scale]);
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -.125, 0]} receiveShadow>
+        <extrudeGeometry args={[shape, slabOptions]} />
+        <meshStandardMaterial color="#a8917b" roughness={.85} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow onClick={event => {
+        if (onPick && event.delta < 5) {
+          event.stopPropagation();
+          onPick(event.point);
+        }
+      }}>
         <shapeGeometry args={[shape]} />
         <meshStandardMaterial
           map={map}
@@ -421,7 +448,7 @@ function Floor({
           <meshStandardMaterial side={T.DoubleSide} color={f.ceiling} />
         </mesh>
       )}
-      <group position={[r.centroid[0] / d.scale, 0, r.centroid[1] / d.scale]}>
+      {roof && <group position={[r.centroid[0] / d.scale, 0, r.centroid[1] / d.scale]}>
         <mesh position={[0, 2.74, 0]} castShadow>
           <cylinderGeometry args={[0.08, 0.08, 0.035, 24]} />
           <meshStandardMaterial color={decorativeFixture ? '#c49b61' : palette.woodColor} metalness={decorativeFixture ? 0.52 : 0.12} roughness={0.42} />
@@ -438,7 +465,7 @@ function Floor({
           <sphereGeometry args={[0.065, 16, 12]} />
           <meshStandardMaterial color="#fff4cf" emissive="#ffc978" emissiveIntensity={night ? 1.4 : 0.3} />
         </mesh>
-      </group>
+      </group>}
       <pointLight
         position={[r.centroid[0] / d.scale, 2.45, r.centroid[1] / d.scale]}
         intensity={f.light * (night ? 8 : 1.8)}
@@ -469,21 +496,10 @@ function Walk({
   useEffect(() => {
     const r = g.rooms.find((v) => v.id === room) || g.rooms[0];
     const furniture = items.filter((i) => i.room === room && i.asset !== 'rug');
-    const valid = (p: Pt) =>
-      inside(p, r.polygon) &&
-      !r.holes.some((h) => inside(p, h)) &&
-      !g.walls.some((w) => pointSegDist(p, w.p1, w.p2) < w.thickness / 2 + scale * 0.1) &&
-      !furniture.some((i) => {
-        const a = (i.angle * Math.PI) / 180,
-          x = (p[0] - i.x) / scale,
-          z = (p[1] - i.y) / scale;
-        return (
-          Math.abs(x * Math.cos(a) + z * Math.sin(a)) < i.w / 2 + 0.11 &&
-          Math.abs(z * Math.cos(a) - x * Math.sin(a)) < i.d / 2 + 0.11
-        );
-      });
+    const valid = walkSpace(g, scale, items);
+    const validStart = (p: Pt) => inside(p, r.polygon) && !r.holes.some(h => inside(p,h)) && valid(p);
     let start = r.centroid;
-    if (!valid(start)) {
+    if (!validStart(start)) {
       const xs = r.polygon.map((p) => p[0]),
         ys = r.polygon.map((p) => p[1]);
       let best = Infinity;
@@ -493,7 +509,7 @@ function Walk({
             (a, k) => Math.min(...a) + ((Math.max(...a) - Math.min(...a)) * (k ? j : i)) / 20,
           ) as Pt;
           const score = Math.hypot(p[0] - r.centroid[0], p[1] - r.centroid[1]);
-          if (score < best && valid(p)) {
+          if (score < best && validStart(p)) {
             start = p;
             best = score;
           }
@@ -521,15 +537,33 @@ function Walk({
       camera.rotation.x = T.MathUtils.clamp(camera.rotation.x - e.movementY * 0.006, -1.35, 1.35);
       invalidate();
     }
-    step.current = (dir) => {
+    let frame = 0, distance = 0, last = 0;
+    function advance(now: number) {
       const angle = camera.rotation.y;
-      for (let i = 0; i < 10; i++) {
-        const x = camera.position.x - dir * 0.025 * Math.sin(angle),
-          z = camera.position.z - dir * 0.025 * Math.cos(angle);
-        if (!valid([(x + cx) * scale, (z + cz) * scale])) break;
+      let amount = Math.min(Math.abs(distance), Math.max(0, now-last)*.0016);
+      last = now;
+      while (amount > 0) {
+        const delta = Math.sign(distance) * Math.min(.025, amount);
+        const x = camera.position.x - delta*Math.sin(angle);
+        const z = camera.position.z - delta*Math.cos(angle);
+        if (!valid([(x + cx)*scale, (z + cz)*scale])) {
+          distance = 0;
+          break;
+        }
         camera.position.set(x, 1.55, z);
+        amount -= Math.abs(delta);
+        distance -= delta;
       }
       invalidate();
+      frame = Math.abs(distance) > .0001 ? requestAnimationFrame(advance) : 0;
+    }
+    step.current = dir => {
+      distance = Math.sign(distance) === dir ? dir*Math.min(.45,Math.abs(distance)+.25) : dir*.25;
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(advance);
+      }
+      el.focus({preventScroll:true});
     };
     function key(e: KeyboardEvent) {
       if (['w', 's', 'ArrowUp', 'ArrowDown'].includes(e.key))
@@ -547,6 +581,7 @@ function Walk({
     el.addEventListener('lostpointercapture', up);
     el.addEventListener('keydown', key);
     return () => {
+      cancelAnimationFrame(frame);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', look);
       el.removeEventListener('lostpointercapture', up);
@@ -587,17 +622,37 @@ function roomWalls(walls: Wall[], polygon: Pt[]): Wall[] {
     return merged.map(([a, b]) => ({ ...w, p1: point(a), p2: point(b) }));
   });
 }
-function Frame({ span }: { span: number }) {
+function Frame({ span, top }: { span: number; top: boolean }) {
   const { camera, size, invalidate } = useThree();
   useEffect(() => {
     const distance =
-      ((span * 0.74 + 1.25) / Math.tan((Math.PI * 48) / 360)) * Math.max(1, size.height / size.width);
-    camera.position.set(-0.4, 1.47, 0.86).normalize().multiplyScalar(distance);
+      ((span * 0.69 + 0.85) / Math.tan((Math.PI * 48) / 360)) * Math.max(1, size.height / size.width);
+    if (top) camera.position.set(0, distance, .001);
+    else camera.position.set(-0.4, 1.47, 0.86).normalize().multiplyScalar(distance);
     camera.lookAt(0, 0, 0);
     invalidate();
-  }, [camera, size.width, size.height, span, invalidate]);
+  }, [camera, size.width, size.height, span, top, invalidate]);
   return null;
 }
+function Snapshot({capture}: {capture: React.MutableRefObject<(() => HTMLCanvasElement) | null>}) {
+  const {gl, scene, camera, invalidate} = useThree();
+  useEffect(() => {
+    capture.current = () => {
+      const marker = scene.getObjectByName('selection-ring');
+      if (marker) marker.visible = false;
+      try {
+        gl.render(scene, camera);
+        return gl.domElement;
+      } finally {
+        if (marker) marker.visible = true;
+        invalidate();
+      }
+    };
+    return () => { capture.current = null; };
+  }, [gl, scene, camera, capture, invalidate]);
+  return null;
+}
+
 export default function LockedScene({
   g,
   d,
@@ -605,7 +660,11 @@ export default function LockedScene({
   onRoom,
   selected,
   onSelect,
+  onPlace,
+  capture,
 }: {
+  onPlace?: (point: Pt) => void;
+  capture?: React.MutableRefObject<(() => HTMLCanvasElement) | null>;
   g: Geometry;
   d: Design;
   roomId?: number;
@@ -625,7 +684,10 @@ export default function LockedScene({
   }, []);
   const [walk, setWalk] = useState(false);
   const step = useRef<(direction: number) => void>(() => {});
-  const [night, setNight] = useState(false);
+  const [lighting, setLighting] = useState('Daylight');
+  const night = lighting === 'Night';
+  const sunset = lighting === 'Sunset';
+  const [top, overhead] = useState(false);
   const [solo, isolate] = useState(false);
   const [reset, resetView] = useState(0);
   const [height, raise] = useState(1.15),
@@ -646,14 +708,12 @@ export default function LockedScene({
   return (
     <div className="relative h-full min-h-[280px] overflow-hidden rounded-xl">
       <div className="absolute left-2 right-2 top-2 z-10 flex w-fit max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-white/95 px-3 py-2 shadow-sm max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:whitespace-nowrap max-lg:py-0 max-lg:[&>*]:shrink-0 max-lg:[&>*]:min-h-11 max-lg:[&>label]:flex max-lg:[&>label]:items-center max-lg:[&>label]:gap-1">
-        <button
-          type="button"
-          className="font-semibold text-coffee-brown"
-          aria-pressed={night}
-          onClick={() => setNight(!night)}
-        >
-          {night ? 'Switch to day' : 'Switch to night'}
-        </button>
+        <select aria-label="Lighting preview" value={lighting} onChange={e => setLighting(e.target.value)}
+          className="rounded-lg border bg-white px-2 py-1 font-medium text-coffee-brown">
+          <option>Daylight</option>
+          <option>Sunset</option>
+          <option>Night</option>
+        </select>
         {(solo || walk) && onRoom && (
           <select
             className="max-w-36 rounded-lg border bg-white px-1 py-1"
@@ -670,6 +730,9 @@ export default function LockedScene({
         )}
         {!walk && (
           <>
+            <button type="button" aria-pressed={top} onClick={() => { overhead(!top); cover(false); }}>
+              {top ? 'Angled view' : 'Top view'}
+            </button>
             <button type="button" aria-pressed={solo} onClick={() => isolate(!solo)}>
               {solo ? 'Whole home' : 'Room view'}
             </button>
@@ -695,7 +758,7 @@ export default function LockedScene({
             </button>
           </>
         )}
-        <label>
+        {!walk && <label>
           <input
             type="checkbox"
             checked={roof}
@@ -705,14 +768,14 @@ export default function LockedScene({
             }}
           />{' '}
           Ceiling
-        </label>
+        </label>}
         <button type="button" className="font-semibold text-[#71472f]" onClick={() => setWalk(!walk)}>
-          {walk ? 'Overview' : 'Walk inside'}
+          {walk ? 'Exit walkthrough' : 'Walk inside'}
         </button>
       </div>
       {walk && (
         <div className="absolute bottom-9 left-3 z-10 max-lg:right-3 max-lg:[&>button]:min-h-11 rounded bg-white/95 p-2 text-xs">
-          Drag to look · Select a room to switch
+          Drag to look · Walk through open doors
           <button className="p-2" type="button" onClick={() => step.current(-1)}>
             Back
           </button>
@@ -722,7 +785,7 @@ export default function LockedScene({
         </div>
       )}
       <Canvas
-        key={walk ? 'walk' : (solo ? active.id : 'all') + '-' + reset}
+        key={walk ? 'walk' : (solo ? active.id : 'all') + '-' + reset + '-' + top}
         style={{ touchAction: 'none', position: 'absolute', inset: 0 }}
         frameloop="demand"
         shadows
@@ -735,21 +798,22 @@ export default function LockedScene({
         }}
         fallback={<p>WebGL unavailable. Return to the 2D plan.</p>}
       >
+        {capture && <Snapshot capture={capture} />}
         <color attach="background" args={[night ? '#182237' : '#d4d9df']} />
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
           <planeGeometry args={[size * 16, size * 16]} />
-          <meshStandardMaterial color={night ? '#394154' : '#aba7a4'} roughness={0.95} />
+          <meshStandardMaterial color={night ? '#394154' : '#e5ded3'} roughness={0.95} />
         </mesh>
         <hemisphereLight
-          intensity={night ? 0.36 : 1.45}
+          intensity={night ? 0.36 : sunset ? 1.1 : 1.45}
           color={night ? '#acc5ff' : '#fff9ee'}
           groundColor={night ? '#80618a' : '#c3a68b'}
         />
         <directionalLight
           castShadow
-          position={[-size * 0.45, size, -size * 0.35]}
-          intensity={night ? 0.33 : 2.5}
-          color={night ? '#9bbaff' : '#fff1d5'}
+          position={sunset ? [size * .95, size * .48, -size * .28] : [-size * 0.45, size, -size * 0.35]}
+          intensity={night ? 0.33 : sunset ? 3.1 : 2.5}
+          color={night ? '#9bbaff' : sunset ? '#ffb777' : '#fff1d5'}
           shadow-normalBias={0.018}
           shadow-radius={3}
           shadow-camera-far={size * 4}
@@ -762,7 +826,11 @@ export default function LockedScene({
         />
         <group position={[-cx, 0, -cz]}>
           {rooms.map((r) => (
-            <Floor night={night} key={r.id} r={r} d={d} roof={roof} />
+            <Floor night={night} key={r.id} r={r} d={d} roof={walk || roof}
+              onPick={!walk && onRoom ? point => {
+                if (onPlace) onPlace([(point.x + cx)*d.scale, (point.z + cz)*d.scale]);
+                else onRoom(r.id);
+              } : undefined} />
           ))}
           {walls.map((w) => (
             <Partition key={w.id + ':' + w.p1.join(',')} wall={w} g={g} d={d} height={walk ? 2.8 : height} />
@@ -781,7 +849,7 @@ export default function LockedScene({
               >
                 <Piece night={night} i={i} s={d.scale} />
                 {selected === i.id && (
-                  <mesh position={[i.x / d.scale, 0.018, i.y / d.scale]} rotation={[-Math.PI / 2, 0, 0]}>
+                  <mesh name="selection-ring" position={[i.x / d.scale, 0.018, i.y / d.scale]} rotation={[-Math.PI / 2, 0, 0]}>
                     <ringGeometry args={[Math.max(i.w, i.d) * 0.62, Math.max(i.w, i.d) * 0.62 + 0.035, 64]} />
                     <meshBasicMaterial color="#167668" />
                   </mesh>
@@ -802,8 +870,9 @@ export default function LockedScene({
         ) : (
           <>
             {' '}
-            <Frame span={size} />{' '}
+            <Frame span={top ? Math.max(bounds[1][1]-bounds[1][0],(bounds[0][1]-bounds[0][0])*.8) : size} top={top} />{' '}
             <OrbitControls
+              enableRotate={!top} enableDamping dampingFactor={.12}
               makeDefault
               maxPolarAngle={Math.PI * 0.49}
               minDistance={0.35}

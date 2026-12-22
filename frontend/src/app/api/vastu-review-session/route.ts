@@ -1,3 +1,4 @@
+import { isStudioAdmin } from '@/lib/studioSession';
 import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
 
@@ -5,6 +6,7 @@ export const runtime = 'nodejs';
 const recentAttempts = new Map<string, number[]>();
 
 export async function POST(request: NextRequest) {
+  if (!(await isStudioAdmin())) return NextResponse.json({error:'Admin access required.'},{status:403});
   const expected = process.env.STUDIO_VASTU_REVIEW_KEY;
   if (!expected) return NextResponse.json({ error: 'Studio report access is not configured.' }, { status: 503 });
   const address = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';

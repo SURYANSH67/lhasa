@@ -8,8 +8,8 @@ import { finish, initial } from '@/lib/floorplan/interiors';
 import { previewScale } from '@/lib/floorplan/scale';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import VastuConsultation from './VastuConsultation';
-import VastuDashboard from './VastuDashboard';
+const VastuConsultation = dynamic(() => import('./VastuConsultation'));
+const VastuDashboard = dynamic(() => import('./VastuDashboard'));
 import type {Pt,Geometry} from '@/lib/floorplan/types';
 import {roomRoles} from '@/lib/vastu';
 import PlanUpload from './PlanUpload';
@@ -34,7 +34,7 @@ import {
 } from '@/lib/vastu';
 import { type Vastu2DRoom } from './Vastu2DPreview';
 import PlanSheet from './PlanSheet';
-import FloorPlanDetectionReview from './FloorPlanDetectionReview';
+const FloorPlanDetectionReview = dynamic(() => import('./FloorPlanDetectionReview'));
 import {
   pendingPlans,
   resumePlan,
@@ -46,7 +46,10 @@ import {
   request,
 } from '@/lib/floorplan/projects';
 const CorrectPlan = dynamic(()=>import('./CorrectPlan'),{ssr:false});
-const LockedDesigner = dynamic(() => import('./LockedDesigner'), { ssr: false });
+const LockedDesigner = dynamic(() => import('./LockedDesigner'), {
+  ssr: false,
+  loading: () => <p role="status" className="py-12 text-center">Opening your floor plan…</p>,
+});
 import { rasterizePlan, recognizeFloorPlan, type InferenceResult } from '@/lib/floorplan/model';
 
 const VastuHouseDesigner = dynamic(() => import('./VastuHouseDesigner'), {
@@ -146,6 +149,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
       if (current !== sequence.current) return;
       result.key = entry.project.id;
       setRecognitionResult(result);
+      if (designer && result.geometry.rooms.length) setActiveStep(3);
       setRecognitionMessage('Review this draft before furnishing.');
       await remember(entry.file, result);
       await dismissPending(entry.project.id);
@@ -256,7 +260,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
   const [drawing, setDrawing] = useState('');
   useEffect(() => {
     setDrawing('');
-    if (!plan || imageUrl || recognitionResult) return;
+    if (!plan || imageUrl || recognitionResult || (designer && recognizing)) return;
     let cancelled = false;
     rasterizePlan(plan)
       .then(({ previewUrl }) => {
@@ -266,7 +270,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
     return () => {
       cancelled = true;
     };
-  }, [plan, imageUrl, recognitionResult]);
+  }, [plan, imageUrl, recognitionResult, designer, recognizing]);
   const preview = recognitionResult?.previewUrl || imageUrl || drawing;
   const [paperPreview, setPaperPreview] = useState(true);
   const studioPreview = designer && activeStep===0;
@@ -329,7 +333,8 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
   }, [interiorDesign, draftLoaded]);
 
   async function choosePlan(file?: File) {
-    if (!file) return;
+    if (!file || recognizing) return;
+    const selection = ++sequence.current;
     const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
     const signature = (
       {
@@ -380,7 +385,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
       }
     }
 
-    sequence.current++;
+    if (selection !== sequence.current) return;
     setRecognitionResult(null);
     clearPlacement();
     setPaperPreview(true);
@@ -391,18 +396,21 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
     setRecognitionConsent(false);
     setRecognitionMessage('');
     setError('');
+    if (designer) await recognizePlan(false, file);
   }
 
-  async function recognizePlan(fresh=false) {
-    if (!plan || (!fresh && server && !recognitionConsent) || recognizing) return;
+  async function recognizePlan(fresh=false, upload?: File) {
+    const source = upload ?? plan;
+    const useServer = !upload && !fresh && server;
+    if (!source || (useServer && !recognitionConsent) || recognizing) return;
     if(fresh&&!confirm('Scan the original drawing on this device? A new project will open. Your existing edits stay in the current project.'))return;
-    const input=fresh?new File([plan],'Rescan · '+plan.name.replace(/^Rescan · /,''),{type:plan.type}):plan;
+    const input=fresh?new File([source],'Rescan · '+source.name.replace(/^Rescan · /,''),{type:source.type}):source;
     const current = ++sequence.current;
     setRecognizing(true);
     setRecognitionMessage('Preparing your plan in this browser…');
     setError('');
     try {
-      const result = await (!fresh && server ? serverPlan : recognizeFloorPlan)(input, (msg) => {
+      const result = await (useServer ? serverPlan : recognizeFloorPlan)(input, (msg) => {
         if (sequence.current === current) setRecognitionMessage(msg);
       });
       if (current !== sequence.current) return;
@@ -416,10 +424,10 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
         window.history.replaceState(window.history.state,'',projectUrl('interior-designer',result.key));
       }
       setRecognitionResult(result);
-      if(designer && !fresh && result.geometry.rooms.length) setActiveStep(2);
+      if (designer) setActiveStep(result.geometry.rooms.length ? 3 : 0);
       setRecognitionMessage(result.geometry.rooms.length?'Review the draft or start designing with estimated measurements.':'No rooms found. Try a clearer plan or correct the drawing manually.');
       try {
-        if(!fresh)await remember(plan, result);
+        if(!fresh)await remember(input, result);
         if (result.project) await dismissPending(result.project.id);
         updateSaved(await savedPlans());
         setPending(await pendingPlans());
@@ -427,6 +435,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
         setError('Could not store the plan on this device. Take a screenshot before leaving.');
       }
     } catch (cause) {
+      if (current !== sequence.current) return;
       if(fresh)setError('The new scan could not be saved. Check available device storage and try again.');
       setRecognitionMessage(
         cause instanceof Error
@@ -592,7 +601,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
     setRecognitionConsent(false);
     assign(labels);
     correct(null);
-    setActiveStep(!designer && !facing ? 1 : 2);
+    setActiveStep(designer ? 3 : !facing ? 1 : 2);
     window.history.replaceState(window.history.state,'',projectUrl(designer?'interior-designer':'vastu-planner',key));
   }
   const sharedKey=saved.find(entry=>entry.key===recognitionResult?.key)?.key;
@@ -801,7 +810,8 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
   <div className="space-y-4">
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="!mt-0">Review your plan</h2>
+        <h2 className="!mt-0">{recognizing ? 'Reading your floor plan' : 'Review your plan'}</h2>
+        {recognizing && <p role="status" className="mt-2 flex items-center gap-2 text-sm text-coffee-brown"><LoaderCircle size={16} className="animate-spin"/>{recognitionMessage}</p>}
         <p className="truncate text-sm text-stone-500">{plan.name}</p>
       </div>
       <button type="button" disabled={recognizing} className="shrink-0 text-sm font-medium text-coffee-brown underline underline-offset-4"
@@ -809,6 +819,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
         Change plan
       </button>
     </div>
+    {!recognizing && <>
     <div className="h-[clamp(340px,54svh,680px)]">
       {preview ? (                  <PlanSheet key={preview.slice(-48)} url={preview} paper={paperPreview} toolbar={
                     <div className="flex gap-1">
@@ -841,10 +852,11 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
         <button type="button" disabled={recognizing || (server && !recognitionConsent)} onClick={()=>void recognizePlan()}
           className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-coffee-brown px-7 py-3 text-sm font-semibold text-white disabled:opacity-60">
           {recognizing?<LoaderCircle size={16} className="animate-spin"/>:<Sparkles size={16}/>}
-          {recognizing?'Detecting rooms…':'Detect rooms'}
+          {recognizing?'Detecting rooms…':'Retry scan'}
         </button>
       </>}
     </div>
+    </>}
   </div>
 )}
 {review && plan && <div>
@@ -914,6 +926,12 @@ sequence.current++;setActiveStep(0);setPlan(null);clearPlacement();setRecognitio
 {recognitionMessage && <p role="status" className="mt-2 text-sm text-coffee-brown">{recognitionResult?'No rooms detected. Select room directions below.':recognitionMessage}</p>}
 </div>}
 </div>}
+                  {designer && (activeStep === 2 || activeStep === 3) && geometry && geometry.rooms.some(room => room.area_px > geometry.width * geometry.height * .75 &&
+                      room.polygon.some(([x,y]) => x <= 2 || y <= 2 || x >= geometry.width - 2 || y >= geometry.height - 2)) && (
+                      <p role="alert" className="mb-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
+                        The scan may have mistaken the page for a room. Upload a cropped, top-down drawing or use Correct floor plan before designing.
+                      </p>
+                    )}
                   {(review || activeStep === 2) && geometry && recognitionResult && (
                     <RoomAllocation
                       result={recognitionResult}

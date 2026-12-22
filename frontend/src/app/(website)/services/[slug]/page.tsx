@@ -35,10 +35,11 @@ export function generateStaticParams() {
   return servicesData.map(({ slug }) => ({ slug }));
 }
 
-export default function ServiceDetailPage({ params }: { params: { slug: string } }) {
-  const service = servicesData.find(item => item.slug === params.slug);
+export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const {slug} = await params;
+  const service = servicesData.find(item => item.slug === slug);
   if (!service) notFound();
-  const { slug, title, heroImage, process } = service;
+  const { title, heroImage, process } = service;
   const detail = details[slug];
   const booking = slug === 'vastu' ? '/vastu-consultation' : '/consultation';
   const consultation = <Link href={booking}>Book a Consultation</Link>;

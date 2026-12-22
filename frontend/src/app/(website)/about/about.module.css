@@ -53,7 +53,9 @@
   text-align: center;
   padding-block: var(--space);
   color: var(--color-dark-walnut);
-  background: linear-gradient(#faf6f2cc, #faf6f2cc), url('/luxury-forecourt-plum.webp') center / cover;
+  position: relative;
+  isolation: isolate;
+  background: #faf6f2;
 }
 .visit p:not(.label) { margin-inline: auto; color: #49374a; }
 @media (min-width: 48rem) {

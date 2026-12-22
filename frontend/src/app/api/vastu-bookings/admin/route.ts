@@ -1,19 +1,24 @@
+import { planFormat } from '@/lib/floorPlan';
+import { currentStaff } from '@/lib/studioSession';
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
-import { authorized, database, isType, queueConfirmation, validStart, type Booking, type Slot } from '@/lib/vastuBookings';
+import { authorized, syncVastuLead, database, isType, queueConfirmation, validStart, type Booking, type Slot } from '@/lib/vastuBookings';
 import { BookingError } from '@/lib/vastuBookingPayment';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 function allowed(request: NextRequest) { return authorized(request.cookies.get('lhasa_vastu_review')?.value); }
 function denied() { return NextResponse.json({ error: 'Unlock studio access first.' }, { status: 401 }); }
 export async function GET(request: NextRequest) {
-  if (!allowed(request)) return denied();
+  const staff = await currentStaff();
+  if (!allowed(request) || staff?.role !== 'Admin') return denied();
   try {
     const planId = request.nextUrl.searchParams.get('plan');
     if (planId) {
-      const [file] = await database(q => q.rows<{plan: Buffer; plan_name: string; plan_mime: string}>('SELECT plan,plan_name,plan_mime FROM lhasa_vc_bookings WHERE id=?', [planId]));
+      const [file] = await database(q => q.rows<{plan: Buffer}>('SELECT plan FROM lhasa_vc_bookings WHERE id=?', [planId]));
       if (!file?.plan?.length) return new Response(null, { status: 404 });
-      return new Response(new Uint8Array(file.plan), { headers: { 'Content-Type': file.plan_mime, 'Content-Disposition': 'attachment; filename="' + file.plan_name + '"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+      const format = planFormat(Buffer.from(file.plan));
+      if (!format) return new Response(null, { status: 404 });
+      return new Response(new Uint8Array(file.plan), { headers: { 'Content-Type': format.mime, 'Content-Disposition': 'attachment; filename="' + format.filename + '"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     }
     const requestedPage = Number(request.nextUrl.searchParams.get('page') || '1');
     const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage <= 1000000 ? requestedPage : 1;
@@ -27,7 +32,8 @@ export async function GET(request: NextRequest) {
   } catch { return NextResponse.json({ error: 'Studio booking storage is unavailable.' }, { status: 503 }); }
 }
 export async function POST(request: NextRequest) {
-  if (!allowed(request)) return denied();
+  const staff = await currentStaff();
+  if (!allowed(request) || staff?.role !== 'Admin') return denied();
   if (request.headers.get('sec-fetch-site') === 'cross-site') return new Response(null, { status: 403 });
   try {
     const data = await request.json();
@@ -43,9 +49,11 @@ export async function POST(request: NextRequest) {
         const n = await q.run('DELETE FROM lhasa_vc_slots WHERE id=? AND (booking_id IS NULL OR (held_until IS NOT NULL AND held_until<?))', [String(data.id), Date.now()]);
         if (!n) throw new BookingError('This slot is reserved or does not exist.');
       } else if (data.action === 'status') {
+        await q.run('UPDATE lhasa_vc_bookings SET status=status WHERE id=?', [String(data.id)]);
         const [b] = await q.rows<Booking>('SELECT * FROM lhasa_vc_bookings WHERE id=?', [String(data.id)]);
-        if (!b || !['Completed','Cancelled','Needs review'].includes(data.status) || (data.status === 'Completed' && (b.status !== 'Confirmed' || !b.payment))) throw new BookingError('This status change is unavailable.');
+        if (!b || ['Completed','Cancelled'].includes(b.status) || !['Completed','Cancelled','Needs review'].includes(data.status) || (data.status === 'Completed' && (b.status !== 'Confirmed' || !b.payment))) throw new BookingError('This status change is unavailable.');
         await q.run('UPDATE lhasa_vc_bookings SET status=? WHERE id=?', [data.status, b.id]);
+        await syncVastuLead(q,{...b,status:data.status},'Vastu consultation · '+data.status,staff.id);
         if (data.status === 'Cancelled') await q.run('UPDATE lhasa_vc_slots SET booking_id=NULL,held_until=NULL WHERE booking_id=?', [b.id]);
       } else if (data.action === 'assignSlot') {
         await q.run('UPDATE lhasa_vc_bookings SET status=status WHERE id=?', [String(data.id)]);
@@ -56,6 +64,7 @@ export async function POST(request: NextRequest) {
         if (!n) throw new BookingError('That slot is no longer available.');
         await q.run('UPDATE lhasa_vc_slots SET booking_id=NULL,held_until=NULL WHERE booking_id=? AND id<>?', [b.id, slot.id]);
         await q.run("UPDATE lhasa_vc_bookings SET slot_id=?,starts=?,status='Confirmed' WHERE id=?", [slot.id, slot.starts, b.id]);
+        await syncVastuLead(q,{...b,starts:slot.starts,status:'Confirmed'},'Vastu consultation rescheduled',staff.id);
         await queueConfirmation(q, { ...b, starts: slot.starts, slot_id: slot.id, status: 'Confirmed' }, slot.instructions, randomUUID());
       } else throw new BookingError('Unknown action.');
     });

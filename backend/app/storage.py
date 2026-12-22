@@ -143,20 +143,16 @@ def save_private_upload(
     file_hash = hashlib.sha256(raw).hexdigest()
     ext = ALLOWED_MIME_TYPES[mime_type]
 
-    storage_root.mkdir(parents=True, exist_ok=True)
+    storage_root.mkdir(mode=0o700, parents=True, exist_ok=True)
     plan_dir = (storage_root / plan_id).resolve()
     if storage_root.resolve() not in plan_dir.parents:
         raise StorageValidationError("Invalid storage destination.")
-    plan_dir.mkdir(parents=True, exist_ok=True)
+    plan_dir.mkdir(mode=0o700, exist_ok=False)
 
     rel_path = f"{plan_id}/source{ext}"
-    abs_path = (storage_root / rel_path).resolve()
-    with open(abs_path, "wb") as handle:
+    abs_path = storage_root / rel_path
+    with os.fdopen(os.open(abs_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as handle:
         handle.write(raw)
-    try:
-        os.chmod(abs_path, 0o600)
-    except OSError:
-        pass
 
     return StoredUpload(
         plan_id=plan_id,

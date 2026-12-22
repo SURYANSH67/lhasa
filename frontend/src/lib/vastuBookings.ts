@@ -15,6 +15,7 @@ type Arg = string | number | Buffer | null;
 type Sqlite = { exec(sql: string): void; close(): void; prepare(sql: string): { all(...args: Arg[]): unknown[]; run(...args: Arg[]): { changes: number } } };
 type Query = { rows<T>(sql: string, args?: Arg[]): Promise<T[]>; run(sql: string, args?: Arg[]): Promise<number> };
 const schema = [
+  'CREATE TABLE IF NOT EXISTS lhasa_vc_payment_events (event_id VARCHAR(100) PRIMARY KEY, kind VARCHAR(12) NOT NULL, payment_id VARCHAR(80) NOT NULL, order_id VARCHAR(80), amount BIGINT NOT NULL, test_mode INTEGER NOT NULL, recorded BIGINT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS lhasa_vc_types (type VARCHAR(20) PRIMARY KEY, fee BIGINT NOT NULL, active INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS lhasa_vc_slots (id VARCHAR(48) PRIMARY KEY, type VARCHAR(20) NOT NULL, starts VARCHAR(16) NOT NULL, expert VARCHAR(100) NOT NULL, instructions TEXT NOT NULL, booking_id VARCHAR(48), held_until BIGINT, UNIQUE(type, starts), UNIQUE(expert, starts))',
   'CREATE TABLE IF NOT EXISTS lhasa_vc_bookings (id VARCHAR(48) PRIMARY KEY, type VARCHAR(20) NOT NULL, slot_id VARCHAR(48) NOT NULL, starts VARCHAR(16) NOT NULL, name VARCHAR(160) NOT NULL, phone VARCHAR(24) NOT NULL, email VARCHAR(190) NOT NULL, location VARCHAR(300) NOT NULL, consent INTEGER NOT NULL, fee BIGINT NOT NULL, status VARCHAR(32) NOT NULL, payment VARCHAR(80) UNIQUE, order_id VARCHAR(80) UNIQUE, test_mode INTEGER NOT NULL, created BIGINT NOT NULL, plan_name VARCHAR(255) NOT NULL, plan_mime VARCHAR(80) NOT NULL, plan LONGBLOB)',
@@ -104,4 +105,34 @@ export async function queueConfirmation(q: Query, b: Booking, instructions: stri
     await q.run('INSERT INTO lhasa_notifications(id,lead_id,channel,event_type,status,payload,idempotency_key,scheduled_at,created_at) VALUES(?,NULL,?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))',
       [randomUUID(), item.channel, 'consultation_confirmation', 'queued', payload, 'vastu:' + b.id + ':' + revision + ':' + item.channel]);
   }
+}
+
+// Booking and CRM changes share the same MySQL transaction. The booking UUID
+// is also the lead ID, so no matching by unverified customer phone is needed.
+export async function syncVastuLead(q: Query, booking: Booking, event: string, actor: string | null = null) {
+  if (localReportsEnabled() || !booking.payment) return;
+  const [lead] = await q.rows<{payload: {history?: unknown[]}}>(
+    'SELECT payload FROM lhasa_leads WHERE id=? FOR UPDATE',[booking.id]);
+  const scheduled = booking.status === 'Confirmed';
+  const activity = { time:new Date().toISOString(), action:event+' · '+booking.starts+' IST' };
+  if (!lead) {
+    const customer = randomUUID();
+    await q.run(`INSERT INTO lhasa_customers(id,name,phone,email,city,created_at,updated_at)
+      VALUES(?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`,
+      [customer,booking.name,booking.phone,booking.email,booking.location.slice(0,120)]);
+    const crm = {services:'Vastu consultation',assigned:'Vastu Review Desk',property:booking.location};
+    await q.run(`INSERT INTO lhasa_leads(id,customer_id,status,source,payload,created_at,updated_at)
+      VALUES(?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))`,
+      [booking.id,customer,scheduled?'Consultation Scheduled':'New',booking.test_mode?'Vastu consultation (test)':'Vastu consultation',
+       JSON.stringify({crm,history:[activity]})]);
+  } else {
+    const history=[activity,...(lead.payload.history ?? [])].slice(0,100);
+    await q.run(`UPDATE lhasa_leads SET payload=JSON_SET(payload,'$.history',CAST(? AS JSON),
+      '$.revision',COALESCE(JSON_EXTRACT(payload,'$.revision'),0)+1),
+      status=CASE WHEN status IN ('Won','Lost') THEN status WHEN ? THEN 'Consultation Scheduled'
+        WHEN status='Consultation Scheduled' THEN 'Contacted' ELSE status END,
+      updated_at=UTC_TIMESTAMP(3) WHERE id=?`,[JSON.stringify(history),Number(scheduled),booking.id]);
+  }
+  await q.run(`INSERT INTO lhasa_lead_activities(id,lead_id,actor_user_id,event_type,details,created_at)
+    VALUES(?,?,?,'vastu_booking',?,UTC_TIMESTAMP(3))`,[randomUUID(),booking.id,actor,JSON.stringify(activity)]);
 }

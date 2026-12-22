@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import React from 'react';
 import { QuoteWizard } from '@/components/quote-wizard/QuoteWizard';
 import { ShieldCheck, Clock, FileSpreadsheet } from 'lucide-react';
@@ -7,7 +8,7 @@ export default function GetAQuotePage() {
     <main className="min-h-screen bg-[#f5eef7] pb-16 sm:pb-20">
       <section className="relative isolate min-h-[340px] overflow-hidden bg-[#eaddef] sm:min-h-[445px]">
         <div className="absolute inset-0 z-0">
-          <img src="/hero-plum-luxury-4k.webp" alt="" className="h-full w-full object-cover object-center" />
+          <Image fill sizes="100vw" fetchPriority="high" loading="eager" src="/hero-plum-luxury-4k.webp" alt="" className="h-full w-full object-cover object-center" />
         </div>
         <div className="absolute inset-0 z-10" style={{ background: 'linear-gradient(90deg, rgba(251,248,252,.99) 0%, rgba(251,248,252,.97) 30%, rgba(251,248,252,.88) 49%, rgba(251,248,252,.58) 66%, rgba(251,248,252,.12) 100%)' }} />
         <div className="relative z-20 mx-auto max-w-7xl px-6 pb-24 pt-12 sm:px-10 sm:pb-28 sm:pt-16 lg:px-14">
