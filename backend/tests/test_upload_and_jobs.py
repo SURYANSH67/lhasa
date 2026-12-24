@@ -169,11 +169,11 @@ def test_real_model_job(tmp_path):
         result = c.get(base+"results/"+jid,headers=headers).json()
         assert len(result["geometry"]["rooms"])>=2
         url = base+pid+"/project"
-        assert c.put(url,headers=headers,json={"items":[],"walls":[]}).status_code==422
-        assert c.put(url,headers=headers,json={"items":[],"name":"Test","scale":42,"reference":[[1,1],[43,1]]}).is_success
+        assert c.put(url,headers=headers,json={"items":[],"walls":[]}).status_code==405
+        assert c.put(url,headers=headers,json={"items":[],"name":"Test","scale":42,"reference":[[1,1],[43,1]]}).status_code==405
         project = c.get(url,headers=headers).json()
         assert project["geometry"]==result["geometry"]
-        assert project["scene_3d"]["scene"]["name"]=="Test"
+        assert project["scene_3d"] is None
 
 
 def test_interior_constraints():

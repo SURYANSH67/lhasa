@@ -208,7 +208,7 @@ export function QuoteWizard() {
       if(data.retryAfter) setRetryAt(Date.now()+data.retryAfter*1000);
       if(!res.ok) return setErrorMsg(data.error);
       if(action==='send'){
-        setOtpSent(true);setChallenge(data.challenge);setPreview(data.preview);setOtpCode('');
+        setOtpSent(true);setChallenge(data.challenge);setPreview(data.preview || '');setOtpCode('');
       } else {
         setProof(data.proof);setOtpVerified(true);setPreview('');
       }
@@ -491,7 +491,7 @@ export function QuoteWizard() {
               {otpSent && !otpVerified && (
                 <div className="p-4 bg-soft-cream border border-sand-beige rounded-xl space-y-3">
                   <p className="text-xs text-dark-walnut/80 m-0">
-                    Local test code <strong>{preview}</strong> · Expires in five minutes. No SMS was sent.
+                    {preview ? <>Local test code <strong>{preview}</strong> · No SMS was sent.</> : 'Enter the six-digit code sent to your mobile.'} The code expires in five minutes.
                   </p>
                   <div className="flex gap-2">
                     <input

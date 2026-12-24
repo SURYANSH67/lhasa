@@ -14,7 +14,7 @@ The deployment check covers both service files. Blank templates identify require
 | Payments | Live Razorpay keys and webhook secret after staging sign-off |
 | Reviews | Google Places key and the correct business listing ID for live reviews |
 
-OTP verification requires a code change. Both the OTP endpoint and estimate submission handler reject production use. Adding SMS credentials alone will not enable estimates.
+The estimate wizard and submission handler now support Twilio. Missing settings route visitors to the contact form. A live staging receipt and successful end-to-end estimate are still required.
 
 The dispatcher claims one message at a time. The next dispatch holds sends older than five minutes for review. Timeouts and missing receipts also require review. Studio Admin shows held references first. Match each reference to the private queue record and check the recipient, time and template against provider records. Leave uncertain cases on hold. Only arrange a manual retry after confirming non-delivery and current consent. Provider reconciliation is manual. Test this procedure on staging before enabling the scheduler.
 
@@ -23,7 +23,7 @@ Local tests verified concurrent dispatch, interrupted and active jobs, retry del
 ## Release gates in order
 
 1. Verify the locally tested Next.js 16 build on staging with Node 24. Check the [support policy](https://nextjs.org/support-policy). Retest server-side Studio access, cookies, redirects, image processing and uploads after upgrading.
-2. Replace the development-only code generator and submission guard together. The local preview displays a code and never establishes genuine phone ownership. On staging verify expiry, resend limits, replay rejection and phone changes against the chosen SMS provider. If deferred, disable the estimate wizard and offer an enquiry form.
+2. Configure the Twilio Messaging Service, approved template and independent verification secret. The local preview displays a code and never establishes genuine phone ownership. On staging verify expiry, resend limits, replay rejection and phone changes against the chosen SMS provider. If deferred, disable the estimate wizard and offer an enquiry form.
 3. Set up domain, HTTPS, VPS, private MySQL, private plan storage and encrypted off-host backups. Configure the Node and Python services separately using deploy/README.md. Verify login through the HTTPS proxy, shared request limits, maximum upload size, restore and rollback. Never deploy development credentials, data directories or backups.
 4. Provision a named administrator privately. The local account script deliberately refuses production databases. Verify password recovery, deactivation, least privilege and staff access boundaries. All signed-in staff currently have shared lead access. Test accounts are removed after checks.
 5. Confirm appointment hours, capacity, expert availability, fees and refund rules. Design bookings use one shared calendar and five fixed IST slots. Vastu uses separately managed slots. Verify cancellation, rescheduling and late payment handling. Refunds are manual. Configure Razorpay live keys and webhook only after sandbox sign-off.
@@ -37,11 +37,24 @@ Local tests verified concurrent dispatch, interrupted and active jobs, retry del
 | New enquiries, estimates, design bookings, paid Vastu leads, pricing, staff sessions | MySQL |
 | Admin catalogue, team directory, consultation preferences, automation settings | Shared MySQL drafts. Changes here do not configure live schedules, user access or published catalogue content. |
 | Older leads | Browser records can appear alongside shared records. Review individually before migration, especially on shared computers. |
-| My Projects and design drafts | Local browser state. No guaranteed cross-device access. |
+| My Projects and designer | Uploaded plans may persist locally. New designer edits are temporary. |
 | Chat prompt and Vastu checkout reference | Temporary tab state. Payment reconciliation uses server records. |
 | Backups | Local snapshots only. The daily check runs with the updated development launcher. |
 
-## Evidence
+## Current local checks
+
+| Check | Result |
+| --- | --- |
+| Production build, TypeScript and npm production dependency audit | Passed. No known npm advisories reported for runtime dependencies |
+| Public pages | 33 sitemap routes and 62 referenced local assets checked before and after the quote fallback change. Repeat with the live wizard and intended public origin |
+| Frontend | 15 tests passed. The optional MySQL payment, CRM and upload test also passed separately with simulated payment |
+| Backend | Nine tests passed with five dependency warnings. Local health used SQLite |
+| CRM | Disposable staff and admin tests passed for login, logout, permissions, duplicate enquiries, stale edits, calendar conflicts and recovery |
+| Messaging | Mock SMS transport, local code expiry and replay, simulated queue retries and interrupted sends passed. No live receipts |
+| Designer | Synthetic four-room plan, edit history, navigation, watermark and print checks in Chrome. Balcony and lobby spelling tests cover OCR substitutions only |
+| Manual inspection | Chrome previews of contact, estimate, bedroom and Studio login. Real devices, provider dashboards and staging remain unverified |
+
+## Earlier evidence
 
 Local HTTP crawl checked 35 public routes and 102 linked assets. The old Vastu Planner route intentionally redirects. Review, policy and Vastu availability endpoints responded. HTTP success alone cannot confirm Google data freshness, interactive layout or payment readiness.
 

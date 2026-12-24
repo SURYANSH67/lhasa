@@ -2,13 +2,13 @@
 
 These are templates for a Linux host with systemd. No live server has been changed. Confirm the hostname, domain, existing process manager, database, TLS and backup location before installing anything. Integrate with the existing website release process if one is in place.
 
-Start with [the launch audit](LAUNCH-AUDIT.md). Production estimates remain blocked by development-only OTP verification.
+Start with [the launch audit](LAUNCH-AUDIT.md). The quote page offers a contact link until SMS settings are supplied.
 
 ## Configuration
 
 Copy [web.env.example](web.env.example) and [floorplans.env.example](floorplans.env.example) to the private paths named inside each file on the server. Use separate staging and production accounts, database names, credentials and storage directories. Use simple KEY=value lines with URL-encoded database credentials. Keep the files outside the release and restrict permissions to the service administrator. Never paste keys into chat.
 
-Run the following from the release root as an operator with access to the private files. These checks print missing setting names only. The staging flag requires test payment keys. Staging estimates remain unavailable until SMS integration is complete. The production check will still flag the OTP blocker.
+Run the following from the release root as an operator with access to the private files. These checks print missing setting names only. The staging flag requires test payment keys. Use a restricted staging SMS account and consenting test numbers. A configured production build can send real messages.
 
 ```sh
 (cd frontend && npm run check:production -- --files /etc/lhasa/web.env /etc/lhasa/floorplans.env --staging)
@@ -53,3 +53,10 @@ Local projects persist in the browser profile that created them. Private server 
 - For AI makeovers, configure OPENAI_API_KEY and optionally OPENAI_MAKEOVER_MODEL. Confirm consent and cost controls before a real test. The existing three requests per minute limit is per process. Check the proxy timeout accommodates the 110-second upstream timeout.
 - For the website assistant, set OPENAI_API_KEY in the web service environment and optionally OPENAI_CHAT_MODEL to a Responses API model available to your project. Enable API billing and restart the web service. Test the chat on the public HTTPS domain. The built-in studio guide handles common questions when AI is unavailable. Chat limits are per process, so configure a trusted reverse proxy and shared rate limiting before public launch. Monitor provider errors and usage without logging visitor messages.
 - Test /vastu-planner, /interior-designer, /my-projects and /room-makeover on iOS Safari and Android Chrome. Check the 3D toolbar scrolls horizontally, room switching, touch rotation, walking and returning to 2D. Verify the quote form receives the selected style and item allowance without adding it to the full estimate. Reopen and delete a locally saved concept. Browser projects do not sync between devices.
+
+## Estimate verification and delivery
+
+1. Configure a separate Twilio Messaging Service for each environment. Use the private credentials in web.env.example and an approved India sender and message template. The quoted OTP_SMS_TEMPLATE must contain exactly one {code} placeholder. Match the approved wording and mention the five-minute expiry. Set OTP_SECRET to a distinct random secret of at least 32 characters. Changing it invalidates pending codes and proofs.
+2. Run the configuration check with the private files. Test a number you control on staging. Verify the message arrives, the response excludes preview, a second send waits 60 seconds and the proof works once for the same number. The database allows five sends per phone per hour and 100 total per hour, including failed attempts. Set proxy rate limits and provider spending alerts before opening access.
+3. Set the approved Meta estimate and consultation template names separately. Each uses name, reference and detail in that order. Vastu uses name, type, time, reference and instructions. Verify Resend sender identity and the contact inbox. Check opt-out, delivery, receipts and failed delivery handling before scheduling dispatch. The queue records provider acceptance, not confirmed delivery.
+4. Run node deploy/pages.cjs on the local production build for sitemap, metadata and asset checks. Run node deploy/smoke.cjs against the loopback services on the staging host. Check the public origin separately after DNS and TLS setup.

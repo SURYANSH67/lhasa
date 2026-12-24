@@ -43,7 +43,8 @@ export default function RootLayout({
   const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
   return (
-    <html lang="en">
+    // Browser extensions can add attributes to the document root before React loads.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://maps.google.com" />
       </head>

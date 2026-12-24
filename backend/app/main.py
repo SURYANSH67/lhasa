@@ -1,12 +1,10 @@
-"""FastAPI service for Lhasa Interiors floor-plan storage, recognition, and 3D layout persistence."""
+"""FastAPI service for Lhasa Interiors floor-plan storage, recognition, and project previews."""
 
 from __future__ import annotations
 
-import json
 import secrets
 from threading import Lock
 from .recognition import recognize
-from .interiors import Project, check_layout
 import hashlib
 import hmac
 import logging
@@ -127,24 +125,6 @@ def create_app(custom_settings: Optional[Settings] = None) -> FastAPI:
         if row["status"] != "completed":
             raise HTTPException(409,"Result unavailable")
         return require_repo().get_recognition_for_plan(row["plan_id"])
-
-    @app.put("/api/floorplans/{plan_id}/project")
-    def save_scene(plan_id: str, design: Project, x_plan_token: str = Header()):
-        authorize_plan(plan_id,x_plan_token,None,None)
-        store = require_repo()
-        geometry = store.get_latest_geometry(plan_id)
-        if not geometry:
-            raise HTTPException(409,"Recognize the drawing first")
-        body = design.model_dump()
-        if len(json.dumps(body))>1000000:
-            raise HTTPException(413,"Project too large")
-        try:
-            check_layout(design,geometry)
-        except ValueError as exc:
-            raise HTTPException(422,str(exc)) from exc
-        store.save_3d_project(plan_id=plan_id,wall_height_m=2.8,wall_thickness_m=.16,north_deg=0,
-                              furniture_json=body.pop("items"),scene_json=body)
-        return {"saved":True}
 
     @app.get("/api/health")
     def health():

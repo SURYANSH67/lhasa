@@ -12,7 +12,9 @@ const names: [RegExp, string][] = [
   [/kitchen/, 'Kitchen'],
   [/living|drawing|lounge/, 'Living room'],
   [/dining/, 'Dining'],
-  [/balcony/, 'Balcony'],
+  [/\bbal\s*c[o0]n[yv]\b|^balc$/, 'Balcony'],
+  [/\bterrace\b/, 'Terrace'],
+  [/verandah?|sit\s*out/, 'Veranda'],
   [/entry|entrance|foyer/, 'Entry'],
   [/closet|wardrobe|^wic$/, 'Closet'],
   [/pantry/, 'Pantry'],
@@ -25,7 +27,7 @@ const names: [RegExp, string][] = [
   [/parking|porch|garage/, 'Porch / Parking'],
   [/utility|wash area/, 'Utility'],
   [/stair|^stps$/, 'Stairs'],
-  [/lobby/, 'Lobby'],
+  [/\b[li]o\s*bb[yv]\b/, 'Lobby'],
   [/passage|corridor/, 'Passage'],
   [/mandir|puja/, 'Prayer room'],
   [/^kids$/, 'Kids room'],
@@ -36,6 +38,7 @@ export function readLabels(g: Geometry, lines: Line[], sx: number, sy: number, s
   const labels = lines.map(({ text, bbox: b }) => ({
     text: text
       .toLowerCase()
+      .replace(/([bcl])0(?=[bn])/g, '$1o')
       .replace(/[^a-z]+/g, ' ')
       .trim(),
     position: [((b.x0 + b.x1) * sx) / 2, ((b.y0 + b.y1) * sy) / 2] as Pt,
@@ -237,7 +240,7 @@ export async function recogniseLabels(img: HTMLImageElement, g: Geometry, server
         -48,-128,96,256);
       await worker.setParameters({tessedit_pageseg_mode: PSM.SINGLE_WORD});
       const word = await worker.recognize(crop).catch(()=>null);
-      if (/lobby/i.test(word?.data.text || '')) gap.label = 'Lobby';
+      if (/^[li][o0]\s*bb[yv]$/i.test(word?.data.text.trim() || '')) gap.label = 'Lobby';
     }
     return {...result, rooms: [...result.rooms.map(room=>completeBalcony(result,room)), ...gaps]};
   } finally {

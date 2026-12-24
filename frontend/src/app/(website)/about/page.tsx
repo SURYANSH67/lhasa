@@ -5,7 +5,7 @@ import { AnimatedStat } from '@/components/website/AnimatedStat';
 import { trustStats } from '@/components/website/trustStatsData';
 import s from './about.module.css';
 
-export const metadata = { title: 'About Lhasa Interiors' };
+export const metadata = { alternates: { canonical: '/about' }, title: 'About Lhasa Interiors' };
 
 const principles = [
   ['Everyday comfort', 'We start with where you sit, how you cook and what you reach for each morning.', '/project-minimal-kitchen.webp'],

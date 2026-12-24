@@ -797,10 +797,23 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
           </nav>}
           <div className="col-span-full mb-4 flex empty:hidden flex-wrap items-center justify-between gap-3 text-sm text-coffee-brown">
             {designer && !studioPreview && <a className="underline" href="/my-projects">My Projects</a>}
-            {designer&&activeStep===3&&recognitionResult&&plan&&<button type="button" disabled={recognizing} className="rounded-full border border-sand-beige px-4 py-2" onClick={()=>void recognizePlan(true)}>{recognizing?recognitionMessage:'Rescan names & furniture'}</button>}
+            {designer && activeStep===3 ? (
+              <details>
+                <summary className="cursor-pointer font-medium">Plan options</summary>
+                <div className="flex flex-wrap gap-4 py-2">
+                  {recognitionResult && plan && <>
+                    <button type="button" disabled={recognizing} onClick={startCorrection}>Correct floor plan</button>
+                    <button type="button" disabled={recognizing} onClick={()=>void recognizePlan(true)}>{recognizing ? recognitionMessage : 'Rescan plan'}</button>
+                  </>}
+                  {sharedKey && geometry && <a href="/vastu-consultation">Book Vastu consultation →</a>}
+                </div>
+              </details>
+            ) : <>
             {recognitionResult && plan && <button type="button" disabled={recognizing} className="rounded-full bg-[#591660] px-5 py-3 text-white" onClick={startCorrection}>Correct floor plan</button>}
-            {correcting && recognitionResult && <CorrectPlan geometry={correcting} url={recognitionResult.previewUrl} close={()=>correct(null)} save={saveCorrection}/>}
             {sharedKey && geometry && <a className="rounded-full border border-sand-beige bg-white px-4 py-2" href={designer?'/vastu-consultation':projectUrl('interior-designer',sharedKey)}>{designer?'Book Vastu consultation':'Design my home in 3D'} →</a>}
+            </>}
+            {correcting && recognitionResult && <CorrectPlan geometry={correcting} url={recognitionResult.previewUrl} close={()=>correct(null)} save={saveCorrection}/>}
+
           </div>
           <div className="min-w-0 space-y-4">
             <div className={styles.card}>

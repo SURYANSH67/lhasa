@@ -46,6 +46,9 @@ assert.equal(fp.rooms[0].label, 'Balcony');
 console.log('PASS label grouping, open areas, no furniture from text alone');
 for (const [label, expected] of [
   ['W.C.', 'Toilet'],
+  ['BAL C0NY', 'Balcony'],
+  ['L0BBY', 'Lobby'],
+  ['TERRACE','Terrace'],
   ['PANTRY', 'Pantry'],
   ['CLOSET', 'Closet'],
 ]) {

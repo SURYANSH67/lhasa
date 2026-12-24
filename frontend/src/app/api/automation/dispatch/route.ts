@@ -73,9 +73,12 @@ export async function POST(request: NextRequest) {
 
         if (message.parameters) {
           if (!process.env.META_WHATSAPP_TOKEN || !process.env.META_PHONE_NUMBER_ID || !process.env.META_GRAPH_API_VERSION) throw new Error('WhatsApp provider is not configured.');
+          const template = message.template==='estimate_notification' ? process.env.META_ESTIMATE_TEMPLATE :
+            message.template==='consultation_confirmation' ? process.env.META_CONSULTATION_TEMPLATE : message.template;
+          if(!template || !/^[a-z0-9_]+$/.test(template)) throw new Error('Missing approved WhatsApp template.');
           const variables = message.parameters;
           uncertain=true;
-          response = await fetch(`https://graph.facebook.com/${process.env.META_GRAPH_API_VERSION}/${process.env.META_PHONE_NUMBER_ID}/messages`, { method: 'POST', signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${process.env.META_WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to: String(payload.recipient).replace(/\D/g, ''), type: 'template', template: { name: message.template, language: { code: process.env.META_TEMPLATE_LANGUAGE || 'en' }, ...(variables.length ? { components: [{ type: 'body', parameters: variables.map((text) => ({ type: 'text', text })) }] } : {}) } }) });
+          response = await fetch(`https://graph.facebook.com/${process.env.META_GRAPH_API_VERSION}/${process.env.META_PHONE_NUMBER_ID}/messages`, { method: 'POST', signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${process.env.META_WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to: String(payload.recipient).replace(/\D/g, ''), type: 'template', template: { name: template, language: { code: process.env.META_TEMPLATE_LANGUAGE || 'en' }, ...(variables.length ? { components: [{ type: 'body', parameters: variables.map((text) => ({ type: 'text', text })) }] } : {}) } }) });
           if(response.status===429) uncertain=false;
           const result = await response.json();
           if (!response.ok) throw new Error(String(result?.error?.message || 'WhatsApp provider rejected the message.'));
@@ -83,7 +86,7 @@ export async function POST(request: NextRequest) {
         } else {
           if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) throw new Error('Email provider is not configured.');
           uncertain=true;
-          response = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [String(payload.recipient)], subject: message.subject, text: message.body }) });
+          response = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Idempotency-Key': 'lhasa-'+job.id, 'Content-Type': 'application/json' }, body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [String(payload.recipient)], subject: message.subject, text: message.body }) });
           if(response.status===429) uncertain=false;
           const result = await response.json();
           if (!response.ok) throw new Error(String(result?.message || 'Email provider rejected the message.'));

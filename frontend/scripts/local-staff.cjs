@@ -2,7 +2,7 @@ const {randomUUID,randomBytes,scryptSync} = require('node:crypto');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 require('@next/env').loadEnvConfig(process.cwd(), true);
-const base='http://127.0.0.1:3000';
+const base='http://127.0.0.1:'+(process.env.LHASA_TEST_PORT==='3011'?'3011':'3000');
 const session='/api/studio/session';
 const call=(path,cookie='',method='GET',credentials)=>fetch(base+path,{
   method, redirect:'manual', headers:{origin:base,cookie,'x-studio-request':'1','content-type':'application/json'},

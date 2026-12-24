@@ -18,6 +18,12 @@ from shapely.geometry import LineString, Point, Polygon
 ocr_lock = Lock()
 
 
+def normalize_room_text(text):
+    text = re.sub(r"\bbal\s*c[o0]n[yv]\b", "Balcony", text, flags=re.I)
+    return re.sub(r"\b[li][o0]\s*bb[yv]\b", "Lobby", text, flags=re.I)
+
+
+
 @lru_cache(maxsize=1)
 def session(path):
     options = ort.SessionOptions()
@@ -98,7 +104,7 @@ def recognize(path, plan, model, progress):
         values = confidence[(region>0)&(mask==cls)]
         return round(float(values.mean()),3) if values.size else 0
 
-    labels = [(Point(float(x*w/W),float(y*h/H)),s) for x,y,s in words]
+    labels = [(Point(float(x*w/W),float(y*h/H)),normalize_room_text(s)) for x,y,s in words]
     geo["dimensions"] = [dict(position=list(pt.coords[0]),text=s) for pt,s in labels if re.search(r"\d",s)]
     polygons = {}
     for room in geo["rooms"]:
@@ -108,7 +114,7 @@ def recognize(path, plan, model, progress):
             continue
         polygons[room["id"]] = poly
         name = " ".join(s for pt,s in labels if poly.contains(pt) and re.search(
-            r"bed|living|dining|hall|kitchen|bath|toilet|pooja|study|balcony|lobby|lounge|utility|room|office|porch|parking|garage|carport|gallery|verand|sit[ -]?out|passage|corridor|store|storage|drawing|stair|\bw\.?\s?c\b",s,re.I))
+            r"bed|living|dining|hall|kitchen|bath|toilet|pooja|study|balcony|terrace|lobby|lounge|utility|room|office|porch|parking|garage|carport|gallery|verand|sit[ -]?out|passage|corridor|store|storage|drawing|stair|\bw\.?\s?c\b",s,re.I))
         room.update(label=name[:60] or room["label"],confidence=score(room["polygon"],2),
                     area_px=poly.area,measurementConfirmed=False)
     geo["rooms"] = [r for r in geo["rooms"] if r["id"] in polygons]

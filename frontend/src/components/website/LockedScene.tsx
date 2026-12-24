@@ -1,4 +1,6 @@
 'use client';
+import controls from './SceneControls.module.css';
+import { Layers, DoorOpen, RotateCcw, Footprints, LogOut, ArrowDown, ArrowUp, Sun, Sunset, Moon, SlidersHorizontal } from 'lucide-react';
 import { walkSpace } from '@/lib/floorplan/walk';
 import StudioPiece from './StudioPiece';
 import { useRef, useMemo, useState, useEffect } from 'react';
@@ -269,6 +271,8 @@ function Piece({ i, s, night }: { i: Item; s: number; night: boolean }) {
     </group>
   );
 }
+const WALL_HEIGHT = 3; // metres, shared by the model and walkthrough
+
 function Partition({ wall: w, g, d, height: h }: { wall: Wall; g: Geometry; d: Design; height: number }) {
   const s = d.scale,
     [x, y] = w.p1,
@@ -443,31 +447,31 @@ function Floor({
         />
       </mesh>
       {roof && (
-        <mesh position={[0, 2.8, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[0, WALL_HEIGHT, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <shapeGeometry args={[shape]} />
           <meshStandardMaterial side={T.DoubleSide} color={f.ceiling} />
         </mesh>
       )}
-      {roof && <group position={[r.centroid[0] / d.scale, 0, r.centroid[1] / d.scale]}>
-        <mesh position={[0, 2.74, 0]} castShadow>
+      {roof && <group position={[r.centroid[0] / d.scale, WALL_HEIGHT, r.centroid[1] / d.scale]}>
+        <mesh position={[0, -0.0175, 0]} castShadow>
           <cylinderGeometry args={[0.08, 0.08, 0.035, 24]} />
           <meshStandardMaterial color={decorativeFixture ? '#c49b61' : palette.woodColor} metalness={decorativeFixture ? 0.52 : 0.12} roughness={0.42} />
         </mesh>
-        <mesh position={[0, 2.56, 0]} castShadow>
+        <mesh position={[0, -0.2, 0]} castShadow>
           <cylinderGeometry args={[0.012, 0.012, 0.33, 10]} />
           <meshStandardMaterial color={decorativeFixture ? '#c49b61' : palette.woodColor} metalness={decorativeFixture ? 0.52 : 0.12} roughness={0.42} />
         </mesh>
-        <mesh position={[0, 2.36, 0]} castShadow>
+        <mesh position={[0, -0.4, 0]} castShadow>
           <cylinderGeometry args={decorativeFixture ? [0.24, 0.34, 0.17, 32] : [0.16, 0.25, 0.2, 24]} />
           <meshStandardMaterial color={decorativeFixture ? '#f0dfc7' : '#fff2dc'} emissive="#ffbd6d" emissiveIntensity={night ? 0.7 : 0.12} roughness={0.38} />
         </mesh>
-        <mesh position={[0, 2.245, 0]}>
+        <mesh position={[0, -0.515, 0]}>
           <sphereGeometry args={[0.065, 16, 12]} />
           <meshStandardMaterial color="#fff4cf" emissive="#ffc978" emissiveIntensity={night ? 1.4 : 0.3} />
         </mesh>
       </group>}
       <pointLight
-        position={[r.centroid[0] / d.scale, 2.45, r.centroid[1] / d.scale]}
+        position={[r.centroid[0] / d.scale, WALL_HEIGHT - 0.35, r.centroid[1] / d.scale]}
         intensity={f.light * (night ? 8 : 1.8)}
         color={night ? '#ffc68a' : f.ceiling}
         distance={6}
@@ -626,7 +630,7 @@ function Frame({ span, top }: { span: number; top: boolean }) {
   const { camera, size, invalidate } = useThree();
   useEffect(() => {
     const distance =
-      ((span * 0.69 + 0.85) / Math.tan((Math.PI * 48) / 360)) * Math.max(1, size.height / size.width);
+      ((span * 0.69 + 0.85) / Math.tan((Math.PI * 48) / 360)) * Math.max(1, size.height / size.width) + WALL_HEIGHT;
     if (top) camera.position.set(0, distance, .001);
     else camera.position.set(-0.4, 1.47, 0.86).normalize().multiplyScalar(distance);
     camera.lookAt(0, 0, 0);
@@ -685,13 +689,13 @@ export default function LockedScene({
   const [walk, setWalk] = useState(false);
   const step = useRef<(direction: number) => void>(() => {});
   const [lighting, setLighting] = useState('Daylight');
+  const [expanded, expand] = useState(false);
   const night = lighting === 'Night';
   const sunset = lighting === 'Sunset';
   const [top, overhead] = useState(false);
   const [solo, isolate] = useState(false);
   const [reset, resetView] = useState(0);
-  const [height, raise] = useState(1.15),
-    [roof, cover] = useState(false);
+  const [roof, cover] = useState(false);
   const active = g.rooms.find((r) => r.id === roomId) ?? g.rooms[0];
   const rooms = solo && !walk ? [active] : g.rooms;
   const walls = useMemo(
@@ -706,14 +710,26 @@ export default function LockedScene({
   const size = Math.max(1, ...bounds.map(([a, b]) => b - a));
   const [cx, cz] = bounds.map(([a, b]) => (a + b) / 2);
   return (
-    <div className="relative h-full min-h-[280px] overflow-hidden rounded-xl">
-      <div className="absolute left-2 right-2 top-2 z-10 flex w-fit max-w-[calc(100%-1rem)] flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-white/95 px-3 py-2 shadow-sm max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:whitespace-nowrap max-lg:py-0 max-lg:[&>*]:shrink-0 max-lg:[&>*]:min-h-11 max-lg:[&>label]:flex max-lg:[&>label]:items-center max-lg:[&>label]:gap-1">
-        <select aria-label="Lighting preview" value={lighting} onChange={e => setLighting(e.target.value)}
-          className="rounded-lg border bg-white px-2 py-1 font-medium text-coffee-brown">
-          <option>Daylight</option>
-          <option>Sunset</option>
-          <option>Night</option>
-        </select>
+    <div className="relative h-full min-h-[280px] overflow-hidden rounded-xl" style={{ containerType: "inline-size" }}>
+      <div data-lenis-prevent="" className={controls.bar} role="group" aria-label="3D controls" data-expanded={expanded}>
+        {!walk && <>
+          <button type="button" aria-pressed={top} onClick={() => { overhead(!top); cover(false); }}>
+            <Layers />{top ? 'Angled view' : 'Top view'}
+          </button>
+          <button type="button" aria-pressed={solo} onClick={() => isolate(!solo)}>
+            <DoorOpen />{solo ? 'Whole home' : 'Room view'}
+          </button>
+        </>}
+        <button type="button" className={controls.primary} onClick={(event) => {
+          if (!walk) event.currentTarget.closest('[data-plan-preview]')?.scrollIntoView({ block: 'center' });
+          setWalk(!walk);
+          expand(false);
+        }}>
+          {walk ? <><LogOut />Exit walkthrough</> : <><Footprints />Walk inside</>}
+        </button>
+        {!walk && <button type="button" className={controls.more} aria-expanded={expanded} onClick={() => expand(!expanded)}>
+          <SlidersHorizontal />Settings
+        </button>}
         {(solo || walk) && onRoom && (
           <select
             className="max-w-36 rounded-lg border bg-white px-1 py-1"
@@ -728,60 +744,41 @@ export default function LockedScene({
             ))}
           </select>
         )}
+        <label className={walk ? undefined : controls.extra}>
+          {night ? <Moon /> : sunset ? <Sunset color="#c65a08" /> : <Sun color="#c65a08" />}
+          <select aria-label="Lighting preview" value={lighting} onChange={e => setLighting(e.target.value)}>
+            <option>Daylight</option>
+            <option>Sunset</option>
+            <option>Night</option>
+          </select>
+        </label>
         {!walk && (
-          <>
-            <button type="button" aria-pressed={top} onClick={() => { overhead(!top); cover(false); }}>
-              {top ? 'Angled view' : 'Top view'}
-            </button>
-            <button type="button" aria-pressed={solo} onClick={() => isolate(!solo)}>
-              {solo ? 'Whole home' : 'Room view'}
-            </button>
-            <label className="flex items-center gap-1">
-              Walls{' '}
-              <input
-                aria-label="Wall height"
-                className="w-20 accent-coffee-brown"
-                type="range"
-                min=".5"
-                max="2.8"
-                step=".05"
-                value={height}
-                onChange={(e) => {
-                  raise(+e.target.value);
-                  cover(false);
-                }}
-              />
-              {height.toFixed(2)} m
-            </label>
-            <button type="button" onClick={() => resetView((v) => v + 1)}>
-              Reset view
-            </button>
-          </>
+          <button className={controls.extra} type="button" onClick={() => {
+            overhead(false);
+            cover(false);
+            isolate(false);
+            resetView(v => v + 1);
+          }}>
+            <RotateCcw />Reset view
+          </button>
         )}
-        {!walk && <label>
+        {!walk && <label className={controls.extra}>
           <input
             type="checkbox"
             checked={roof}
             onChange={() => {
               cover(!roof);
-              if (!roof) raise(2.8);
+              if (!roof) overhead(false);
             }}
           />{' '}
           Ceiling
         </label>}
-        <button type="button" className="font-semibold text-[#71472f]" onClick={() => setWalk(!walk)}>
-          {walk ? 'Exit walkthrough' : 'Walk inside'}
-        </button>
       </div>
       {walk && (
-        <div className="absolute bottom-9 left-3 z-10 max-lg:right-3 max-lg:[&>button]:min-h-11 rounded bg-white/95 p-2 text-xs">
-          Drag to look · Walk through open doors
-          <button className="p-2" type="button" onClick={() => step.current(-1)}>
-            Back
-          </button>
-          <button className="p-2" type="button" onClick={() => step.current(1)}>
-            Forward
-          </button>
+        <div className={controls.steps}>
+          <span>Drag to look around</span>
+          <button type="button" onClick={() => step.current(-1)}><ArrowDown />Back</button>
+          <button className={controls.primary} type="button" onClick={() => step.current(1)}><ArrowUp />Forward</button>
         </div>
       )}
       <Canvas
@@ -833,7 +830,7 @@ export default function LockedScene({
               } : undefined} />
           ))}
           {walls.map((w) => (
-            <Partition key={w.id + ':' + w.p1.join(',')} wall={w} g={g} d={d} height={walk ? 2.8 : height} />
+            <Partition key={w.id + ':' + w.p1.join(',')} wall={w} g={g} d={d} height={WALL_HEIGHT} />
           ))}
           {d.items
             .filter((i) => walk || !solo || i.room === active.id)

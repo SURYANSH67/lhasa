@@ -1,6 +1,5 @@
 'use client';
 import { furnish } from '@/lib/floorplan/furnish';
-import { planSnapshot, downloadPreview } from '@/lib/floorplan/exportPreview';
 import { FloorPicker, FloorPatterns, floorFill, PlanPiece, preview } from './MaterialLibrary';
 import { floorFor } from '@/lib/floorplan/floors';
 import { studioPosition } from '@/lib/floorplan/interiors';
@@ -8,15 +7,15 @@ import { concept, bedConcept } from '@/lib/floorplan/studio';
 import PlanSheet from './PlanSheet';
 
 import ResidentialStyles from './ResidentialStyles';
-import { applyStyle, stylePiece, placementTip, suggestedDesign } from '@/lib/floorplan/designOptions';
+import { applyStyle, stylePiece, suggestedDesign } from '@/lib/floorplan/designOptions';
 import { appendSavedVersion, commitHistory, redoHistory, undoHistory } from '@/lib/floorplan/history';
 import { residential, resolveResidentialTheme } from '@/lib/floorplan/residential';
 import { useMemo, useEffect, useRef, useState } from 'react';
-import { Undo2, Redo2, Save } from 'lucide-react';
+import ui from './Designer.module.css';
+import { Undo2, Redo2, Sofa, Palette, Lightbulb, Frame, LayoutGrid, Box, Search, ChevronDown, Plus, Minus, Maximize, Minimize, Navigation, Scan, House, Pencil, Hand } from 'lucide-react';
 import type { InferenceResult } from '@/lib/floorplan/model';
 import { previewScale, metres, printedSize } from '@/lib/floorplan/scale';
 import { detectFurniture } from '@/lib/floorplan/detect';
-import { request } from '@/lib/floorplan/projects';
 import {
   library,
   finish,
@@ -49,16 +48,13 @@ export default function LockedDesigner({
   north: string;
   onNorth: (n: string) => void;
 }) {
-  const { geometry: g, project } = result;
+  const { geometry: g } = result;
   const key = 'lhasa-design-' + result.key;
   const [d, set] = useState<Project>(() => {
     const stored = JSON.parse(localStorage.getItem(key) || 'null') || initial;
     return stored.scale > 0 ? stored : { ...stored, ...previewScale(g) };
   });
   const [mode, display] = useState<'Original plan' | 'Vastu suggested' | 'My design'>('My design');
-  const [assistant, enable] = useState(false);
-  const [ignored, ignore] = useState(new Set<string>());
-  const [single, only] = useState<string>();
   const [evidence, setEvidence] = useState<Record<string, Item['evidence']>>({});
   const [scanning, working] = useState(false);
   const [baseline, record] = useState<Design>();
@@ -78,7 +74,7 @@ export default function LockedDesigner({
     [zoom, magnify] = useState(1),
     [offset, move] = useState<Pt>([0, 0]);
   const [message, say] = useState(''),
-    [category, setCategory] = useState('Bedroom'),
+    [category, setCategory] = useState('All'),
     [compare, show] = useState(false);
   const [paper, setPaper] = useState(true);
   const [opacity, setOpacity] = useState(45);
@@ -87,8 +83,10 @@ export default function LockedDesigner({
   const [wallSnap, setWallSnap] = useState(true);
   const [ruler, setRuler] = useState(false);
   const [tool, setTool] = useState<'Furniture' | 'Edit' | 'Full plan'>('Furniture');
-  const [saving, busy] = useState(false);
-  const capture = useRef<(() => HTMLCanvasElement) | null>(null);
+  const editPanel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (editPanel.current) editPanel.current.scrollTop = 0;
+  }, [tool, id, roomId]);
   const [moving, movePiece] = useState(false);
   useEffect(() => movePiece(false), [id, three, mode, tool]);
   const svg = useRef<SVGSVGElement>(null);
@@ -97,10 +95,9 @@ export default function LockedDesigner({
   const f = finish(room, d),
     item = d.items.find((i) => i.id === id),
     s = d.scale;
-  const tip = assistant && item && !ignored.has(id) ? placementTip(item, north) : null;
   const suggested = useMemo(
-    () => (mode === 'Vastu suggested' ? suggestedDesign(d, g, north, ignored, single) : d),
-    [mode, d, g, north, ignored, single],
+    () => (mode === 'Vastu suggested' ? suggestedDesign(d, g, north, new Set<string>()) : d),
+    [mode, d, g, north],
   );
   const shown = mode === 'Original plan' ? baseline : suggested;
   const [query, setQuery] = useState('');
@@ -109,21 +106,21 @@ export default function LockedDesigner({
     setCategory(value);
   }
   const term = query.trim().toLowerCase();
-  const matches = term
-    ? Object.values(library)
-        .flat()
-        .filter((p) => p[0].toLowerCase().includes(term))
-    : [
-        ...library[category],
-        ...library['Lhasa Studio'].filter((p) =>
-          category === 'Bedroom'
-            ? ['studio-channel', 'studio-glow'].includes(p[4])
-            : category === 'Living' && p[4] === 'studio-cream',
-        ),
-      ];
+  const catalog = Object.values(library).flat();
+  const filters: Record<string, RegExp> = {
+    Beds: /bed$/, Sofas: /sofa|sectional/, Tables: /table|desk|dining set/,
+    Decor: /plant|curtains|mirror|shelf/, Lighting: /lamp/, Rugs: /rug/,
+  };
+  const matches = term ? catalog.filter(p=>p[0].toLowerCase().includes(term))
+    : filters[category] ? catalog.filter(p=>filters[category].test(p[0].toLowerCase()))
+    : library[category] ?? catalog;
+  const rail = [
+    ['Furniture', Sofa], ['Decor', Palette], ['Lighting', Lightbulb], ['Rugs', Frame],
+  ] as const;
+  const section = rail.find(([name])=>name===category)?.[0] ?? 'Furniture';
+  const full = tool === 'Full plan';
   const changes = suggested.items.filter((piece, k) => piece !== d.items[k]);
-  function switchMode(next: typeof mode, one?: string) {
-    only(one);
+  function switchMode(next: typeof mode) {
     display(next);
     mark([]);
     adjusting(false);
@@ -156,14 +153,6 @@ export default function LockedDesigner({
   const versions = d.versions || [];
   const [version, choose] = useState(0);
   const other = versions[version] || versions[0];
-  useEffect(() => {
-    if (drag.current?.item) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(d));
-    } catch {
-      say('Browser storage full. Free up space to save a version.');
-    }
-  }, [key, d, past]);
   function commit(next: Project, base = d) {
     const state = commitHistory(base, next, past, future);
     history(state.past);
@@ -177,7 +166,7 @@ export default function LockedDesigner({
     const count = next.items.length - base.items.length;
     if (count || Object.keys(next.finishes).length !== Object.keys(base.finishes).length) {
       latestCommit.current(next, base);
-      describe(count + ' suggested items added. Select any piece to edit or use Undo to remove the suggestions.');
+      describe('');
     } else {
       if (base.items.length > current.current.items.length) latestCommit.current(base);
       describe('No clear space for more suggestions. Check room names and scale.');
@@ -191,8 +180,7 @@ export default function LockedDesigner({
   const latestCommit = useRef(commit);
   latestCommit.current = commit;
   useEffect(() => {
-    const marker = key + '-symbols';
-    if (!scan && (localStorage.getItem(marker) || current.current.items.length)) return;
+    if (!scan && current.current.items.length) return;
     const controller = new AbortController();
     const start = current.current;
     working(true);
@@ -233,7 +221,6 @@ export default function LockedDesigner({
               ? 'Scan complete. Matching pieces are already placed or blocked. Compare with Drawing.'
               : 'No confident furniture matches. Compare with Drawing and add missing pieces.',
         );
-        localStorage.setItem(marker, 'done');
       })
       .catch(() => {
         if (!controller.signal.aborted) notify('Furniture scan unavailable. Add pieces from the library.');
@@ -398,35 +385,8 @@ export default function LockedDesigner({
     adjusting(false);
     mark([]);
   }
-  async function exportView() {
-    try {
-      const source = three ? capture.current?.() : svg.current && await planSnapshot(svg.current, W, H);
-      if (!source) return say('Wait for the preview to load, then try again.');
-      downloadPreview(source, d.name, three);
-    } catch {
-      say('Could not download this preview. Check that the design has finished loading.');
-    }
-  }
-  async function save() {
-    const next = appendSavedVersion(d, versions);
-    busy(true);
-    try {
-      localStorage.setItem(key, JSON.stringify(next));
-      set(next);
-      choose(0);
-      ahead([]);
-      if (project)
-        await request(project.id + '/project', project, { method: 'PUT', body: JSON.stringify(next) });
-      say(project ? 'Version saved here and on the server.' : 'Version saved in this browser.');
-    } catch {
-      say('Could not finish saving. Check your connection and retry.');
-    } finally {
-      busy(false);
-    }
-  }
   const path = (p: Pt[]) => 'M' + p.join('L') + 'Z';
   const printed = printedSize(g, room);
-  const unnamed = g.rooms.filter(r => /^Room \d+$/i.test(finish(r,d).name)).length;
   const dimensions = (r: typeof room, scale: number) => {
     const spans = [0,1].map(k => {
       const axis = r.polygon.map(p => p[k]);
@@ -434,150 +394,46 @@ export default function LockedDesigner({
     });
     return spans.join(' × ') + ' m';
   };
-  const summary = (design: Design) =>
-    g.rooms.map((r) => {
-      const a = design.scale ? r.area_px / design.scale ** 2 : 0;
-      return (
-        <option key={r.id} value={r.id}>
-          {finish(r, design).name}
-          {printedSize(g,r) ? ' · ' + printedSize(g,r)!.join(' × ') + ' (plan)' : a ? ' · ≈ ' + dimensions(r,design.scale) : ''}
-        </option>
-      );
-    });
+  const roomNames = g.rooms.map(r => finish(r, d).name);
+  const options = g.rooms.map((r,index) => {
+    const name = roomNames[index];
+    const duplicate = roomNames.indexOf(name) !== roomNames.lastIndexOf(name);
+    const number = duplicate ? roomNames.slice(0,index+1).filter(n=>n===name).length : '';
+    return <option key={r.id} value={r.id}>{name} {number}</option>;
+  });
   return (
-    <section className="space-y-2 font-[system-ui] text-[13px] text-[#392b39]">
-      <div className="flex flex-wrap items-center gap-2 border-b border-sand-beige pb-2">
-        {(['Original plan', 'Vastu suggested', 'My design'] as const).map((v) => (
+    <section className={ui.editor}>
+      <header className={ui.top}>
+        <label className={ui.room}><House size={17}/><select
+          aria-label="Active room"
+          className={field + ' max-w-[min(100%,240px)]'}
+          value={roomId}
+          onChange={(e) => {
+            select(+e.target.value);
+            setTool('Edit');
+            pick('');
+          }}
+        >
+          {options}
+        </select><ChevronDown size={16}/></label>
+        {['2D plan', '3D view'].map((v, k) => (
           <button
             key={v}
-            type="button"
-            aria-pressed={mode === v}
-            className={v === mode ? dark : button}
-            onClick={() => switchMode(v)}
+            aria-pressed={three === !!k}
+            className={three === !!k ? dark : button}
+
+            onClick={() => {
+              setRuler(false);
+              hand(false);
+              view(!!k);
+              adjusting(false);
+              mark([]);
+            }}
           >
-            {v}
+            {k ? <Box size={17}/> : <LayoutGrid size={17}/>} {v}
           </button>
         ))}
-        {!readOnly && (
-          <ResidentialStyles
-            room={f.name}
-            current={f.theme}
-            apply={(theme, all) => {
-              const before = appendSavedVersion(d, versions);
-              commit(applyStyle(before, g, theme, all ? undefined : roomId));
-              choose(0);
-              show(true);
-              say(theme + ' applied. Compare the before and after 3D plans below, or switch to the 2D plan.');
-            }}
-          />
-        )}
-        {!readOnly && (
-          <label className="ml-auto">
-            <input type="checkbox" checked={assistant} onChange={(e) => enable(e.target.checked)} /> Live
-            Vastu
-          </label>
-        )}
-        {(mode === 'Vastu suggested' || (assistant && !readOnly)) && (
-          <label>
-            North on plan{' '}
-            <select
-              className="rounded border bg-white p-1"
-              value={north}
-              onChange={(e) => onNorth(e.target.value)}
-            >
-              {['Top', 'Right', 'Bottom', 'Left'].map((v) => (
-                <option key={v}>{v}</option>
-              ))}
-            </select>
-          </label>
-        )}
-        {ignored.size > 0 && (assistant || mode === 'Vastu suggested') && (
-          <button type="button" className={button} onClick={() => ignore(new Set())}>
-            Reset ignored tips
-          </button>
-        )}
-      </div>
-      {assistant && !readOnly && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#f6efe6] p-3">
-          <span>
-            Traditional guidance ·{' '}
-            {tip
-              ? tip.text + (tip.matches ? ' · Already aligned' : '')
-              : item
-                ? 'No active suggestion for this piece.'
-                : 'Select a bed, sofa, study desk or cooktop. Confirm north before applying suggestions.'}
-          </span>
-          {tip && !tip.matches && (
-            <>
-              <button type="button" className={button} onClick={() => switchMode('Vastu suggested', id)}>
-                Preview position
-              </button>
-              <button
-                type="button"
-                className={button}
-                onClick={() => ignore(new Set([...Array.from(ignored), id]))}
-              >
-                Ignore
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {mode === 'Original plan' && (
-        <p role="status">
-          Original drawing · 3D reconstructs recognisable symbols only.{' '}
-          {baselineError ? 'Furniture scan unavailable.' : !baseline ? 'Reading furniture…' : ''}
-        </p>
-      )}
-      {mode === 'Vastu suggested' && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#f6efe6] p-3">
-          <span>
-            {changes.length
-              ? changes.length +
-                ' proposed changes · ' +
-                changes
-                  .map(
-                    (i) =>
-                      i.name +
-                      ' in ' +
-                      finish(
-                        g.rooms.find((r) => r.id === i.room)!,
-                        d,
-                      ).name,
-                  )
-                  .join(', ')
-              : 'No further clear placements found for the selected traditional directions.'}
-          </span>
-          {changes.length > 0 && (
-            <button
-              type="button"
-              className={dark}
-              onClick={() => {
-                commit(suggested);
-                switchMode('My design');
-              }}
-            >
-              {single ? 'Apply position' : 'Apply suggestions'}
-            </button>
-          )}
-          <button type="button" className={button} onClick={() => switchMode('My design')}>
-            Keep my design
-          </button>
-        </div>
-      )}
-      {!readOnly && (
-        <>
-          <header className="flex flex-wrap items-center gap-2">
-            <button type="button" className={dark} disabled={scanning || !s}
-              onClick={() => furnishHome(d)}>{scanning ? 'Reading plan…' : 'Furnish home'}</button>
-            <div className="mr-auto">
-              <input
-                aria-label="Project name"
-                className="block w-48 bg-transparent font-semibold text-base"
-                value={d.name}
-                onChange={(e) => set({ ...d, name: e.target.value })}
-              />
-            </div>
+        {!readOnly && <div className="ml-auto flex flex-wrap items-center gap-1.5">
             <button
               className={button}
               disabled={!past.length}
@@ -607,52 +463,53 @@ export default function LockedDesigner({
               <Redo2 size={14} />
               Redo
             </button>
-            {project && (
-              <button
-                className={button}
-                onClick={async () => {
-                  try {
-                    const remote = await request(project.id + '/project', project);
-                    if (!remote.scene_3d) return say('Save a version first.');
-                    const saved = { ...remote.scene_3d.scene, items: remote.scene_3d.furniture };
-                    if (
-                      saved.scale &&
-                      saved.items.every(
-                        (i: Item) => fits(i, saved.scale, g) && !collision(i, saved.items, saved.scale),
-                      )
-                    )
-                      commit(saved);
-                    else say('The saved version does not fit this plan.');
-                  } catch {
-                    say('Could not load the server version.');
-                  }
-                }}
-              >
-                Load server version
-              </button>
-            )}
-            <button type="button" className={button} onClick={exportView}
-              disabled={!three && (adjust || original || ruler)}
-              title="Download the design without the uploaded drawing">
-              Download {three ? '3D' : '2D'} PNG
-            </button>
-            <button className={dark} disabled={saving || !s} onClick={save}>
-              <Save size={14} className="inline" /> Save version
-            </button>
-          </header>
-          {suggestions && <p role="status" className="text-sm text-stone-600">{suggestions}</p>}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-stone-600">
-            <span>
-              <strong>{g.rooms.length} spaces · {f.name}</strong>
-              {printed && <> · Read from plan: {printed.join(' × ')}</>}
-              {s > 0 && <> · Approx. span {dimensions(room,s)} · {(room.area_px/s**2).toFixed(1)} m²</>}
-              <br />
-              {unnamed > 0 && <>{unnamed} unnamed. Select a room to name it. </>}
+        </div>}
+      </header>
+      <details key={mode} open={readOnly || undefined} className={ui.advanced}>
+        <summary className="cursor-pointer py-1 font-medium text-coffee-brown">
+          {readOnly ? mode + ' · Preview only' : 'Plan tools'}
+          {!readOnly && <span className="ml-3 text-xs font-normal text-stone-600">
+            {printed ? printed.join(' × ') + ' on plan' : s > 0 ? 'Estimated size · ' + dimensions(room,s) : 'Check measurements'}
+          </span>}
+        </summary>
+        <div className="space-y-3 rounded-xl bg-[#faf7f4] p-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-sand-beige pb-2">
+        {(['Original plan', 'Vastu suggested', 'My design'] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={mode === v}
+            className={v === mode ? dark : button}
+            onClick={() => switchMode(v)}
+          >
+            {v}
+          </button>
+        ))}
+        {mode === 'Vastu suggested' && (
+          <label>
+            North on plan{' '}
+            <select
+              className="rounded border bg-white p-1"
+              value={north}
+              onChange={(e) => onNorth(e.target.value)}
+            >
+              {['Top', 'Right', 'Bottom', 'Left'].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+          {!readOnly && <>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className={button} disabled={scanning || !s}
+              onClick={() => furnishHome(d)}>{scanning ? 'Reading plan…' : 'Furnish home'}</button>
+            <span className="text-xs text-stone-600">
               {d.reference?.length === 2
-                ? 'Scale confirmed · Room areas are estimates.'
+                ? 'Scale confirmed.'
                 : d.source === 'drawing'
-                  ? 'Scale estimated from printed dimensions. Verify before ordering.'
-                  : 'No reliable scale found. Set a known length to check sizes.'}
+                  ? 'Verify printed dimensions.'
+                  : 'Sizes are estimates.'}
             </span>
             <button
               className={button}
@@ -703,65 +560,10 @@ export default function LockedDesigner({
               </div>
             </div>
           )}
-        </>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label="Active room"
-          className={field + ' max-w-[270px]'}
-          value={roomId}
-          onChange={(e) => {
-            select(+e.target.value);
-            pick('');
-          }}
-        >
-          {summary(d)}
-        </select>
-        {['2D plan', '3D view'].map((v, k) => (
-          <button
-            key={v}
-            aria-pressed={three === !!k}
-            className={three === !!k ? dark : button}
-
-            onClick={() => {
-              setRuler(false);
-              view(!!k);
-              adjusting(false);
-              mark([]);
-            }}
-          >
-            {v}
-          </button>
-        ))}
+          </>}
+          <div className="flex flex-wrap items-center gap-2">
         {!three && !readOnly && (
           <>
-            <button className={button} onClick={() => magnify(Math.max(1, zoom / 1.3))}>
-              −
-            </button>
-            <button
-              className={button}
-              onClick={() => {
-                magnify(1);
-                move([0, 0]);
-              }}
-            >
-              Fit
-            </button>
-            <button className={button} onClick={() => magnify(Math.min(8, zoom * 1.3))}>
-              +
-            </button>
-            <button
-              className={pan ? dark : button}
-              onClick={() => {
-                hand(!pan);
-                setRuler(false);
-                adjusting(false);
-                mark([]);
-                say('');
-              }}
-            >
-              Pan
-            </button>
             <button
               type="button"
               className={ruler ? dark : button}
@@ -814,11 +616,11 @@ export default function LockedDesigner({
             </details>
           </>
         )}
-      </div>
+          </div>
       {!readOnly && (
         <details className="space-y-2">
           <summary className="cursor-pointer font-semibold text-purple-900">
-            Room &amp; furniture tools
+            Review rooms and scanned furniture
           </summary>
           {!readOnly && !three && !adjust && (
             <details className="rounded-xl border border-[#e1d6c8] px-4 py-3">
@@ -927,9 +729,54 @@ export default function LockedDesigner({
           )}{' '}
         </details>
       )}{' '}
+        </div>
+      </details>
+      {suggestions && !readOnly && <p role="status" className="text-xs text-stone-600">{suggestions}</p>}
+      {mode === 'Original plan' && (
+        <p role="status">
+          Original drawing · 3D reconstructs recognisable symbols only.{' '}
+          {baselineError ? 'Furniture scan unavailable.' : !baseline ? 'Reading furniture…' : ''}
+        </p>
+      )}
+      {mode === 'Vastu suggested' && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-[#f6efe6] p-3">
+          <span>
+            {changes.length
+              ? changes.length +
+                ' proposed changes · ' +
+                changes
+                  .map(
+                    (i) =>
+                      i.name +
+                      ' in ' +
+                      finish(
+                        g.rooms.find((r) => r.id === i.room)!,
+                        d,
+                      ).name,
+                  )
+                  .join(', ')
+              : 'No further clear placements found for the selected traditional directions.'}
+          </span>
+          {changes.length > 0 && (
+            <button
+              type="button"
+              className={dark}
+              onClick={() => {
+                commit(suggested);
+                switchMode('My design');
+              }}
+            >
+              Apply suggestions
+            </button>
+          )}
+          <button type="button" className={button} onClick={() => switchMode('My design')}>
+            Keep my design
+          </button>
+        </div>
+      )}
       {!readOnly && (
         <>
-          <p role="status" className="text-[#92512e]">
+          <p role="status" className="text-[#92512e] empty:hidden">
             {ruler ? (
               <span aria-live="polite">
                 {distance === null ? (
@@ -950,11 +797,7 @@ export default function LockedDesigner({
               </span>
             ) : (
               message ||
-              (adjust
-                ? 'Select the two endpoints of a known length.'
-                : three
-                  ? 'Select a piece to edit it. Drag to orbit, scroll to zoom. Heights are illustrative.'
-                  : '')
+              (adjust ? 'Select both ends of a known length.' : '')
             )}
           </p>
         </>
@@ -1065,49 +908,36 @@ export default function LockedDesigner({
       )}
       {!readOnly && (
         <>
-          <div className="flex flex-wrap items-center gap-2 border-t border-sand-beige pt-2">
-            {(['Furniture', 'Edit', 'Full plan'] as const).map(value => (
-              <button key={value} type="button" aria-pressed={tool === value}
-                className={tool === value ? dark : button} onClick={() => setTool(value)}>
-                {value === 'Edit' ? 'Room & item settings' : value}
+          <div className={ui.workspace} data-full={full}>
+            <nav className={ui.rail} aria-label="Design tools">
+              {rail.map(([name,Icon])=>(
+                <button type="button" key={name} aria-pressed={tool==='Furniture' && section===name}
+                  onClick={()=>{group(name==='Furniture'?'All':name);setTool('Furniture')}}>
+                  <Icon/>{name}
+                </button>
+              ))}
+              <button type="button" aria-pressed={tool==='Edit'} onClick={()=>setTool('Edit')}><Pencil/>Edit</button>
+            </nav>
+            <aside data-lenis-prevent="" tabIndex={0} hidden={tool !== 'Furniture'} className={ui.library}>
+              <button type="button" className={ui.title} onClick={()=>setTool('Full plan')} aria-label="Hide library">
+                <Sofa size={23}/>{section}<ChevronDown size={17} className="ml-auto"/>
               </button>
-            ))}
-            <span className="text-xs text-stone-600" aria-live="polite">
-              {three && moving ? 'Tap a clear spot on the floor to move the selected item.' : three ? 'Drag to orbit. Tap a floor or item to edit.' : adjust ? 'Mark two points a known distance apart.' : ruler ? 'Choose two points to measure.' : pan ? 'Drag to pan. Turn Pan off to edit.' : 'Tap a room to edit. Drag furniture to move it.'}
-            </span>
-          </div>
-          <div className={tool === 'Full plan' ? 'grid' : 'grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_272px]'}>
-            <aside hidden={tool !== 'Furniture'} className="order-last space-y-3 rounded-xl bg-[#f9f6f0] p-3 max-h-[65svh] overflow-auto">
-              <h3 className={label}>Furniture</h3>
-              <button
-                type="button"
-                className="relative block w-full overflow-hidden rounded-xl bg-[#402638] text-white"
-                onClick={() => group('Lhasa Studio')}
-              >
-                <img className="h-20 w-full object-cover opacity-70" src="/studio/dune.jpeg" alt="" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-2 pb-2 pt-6 text-xs font-semibold">
-                  Explore studio designs
-                </span>
-              </button>
-              <input
-                type="search"
-                className={field}
-                aria-label="Search all furniture"
-                placeholder="Search furniture"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <select
-                className={field}
-                aria-label="Collection"
-                value={term ? '' : category}
-                onChange={(e) => group(e.target.value)}
-              >
-                {term && <option value="">All collections</option>}
-                {Object.keys(library).map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
+              <label className={ui.search}><Search size={16}/>
+                <input type="search" aria-label="Search all furniture" placeholder="Search furniture…"
+                  value={query} onChange={e=>setQuery(e.target.value)}/>
+              </label>
+              <div className={ui.chips}>
+                {['All','Beds','Sofas','Tables'].map(name=><button key={name} type="button"
+                  aria-pressed={!term && category===name} onClick={()=>group(name)}>{name}</button>)}
+                <label><ChevronDown size={16}/>
+                  <select aria-label="Collection" value={!term && library[category]?category:''}
+                    onChange={e=>group(e.target.value)}>
+                    <option disabled value="">Collections</option>
+                    {Object.keys(library).map(k=><option key={k}>{k}</option>)}
+                  </select>
+                </label>
+              </div>
+              {!term && library[category] && <strong>{category}</strong>}
               {!term && category === 'Lhasa Studio' && (
                 <p className="text-xs leading-5">
                   Choose a design for {f.name}. Sizes are adjustable estimates. Select a bed to restyle it in
@@ -1116,9 +946,9 @@ export default function LockedDesigner({
               )}
               <div
                 key={category + term}
-                className="grid max-h-56 grid-cols-2 gap-2 overflow-auto overscroll-contain sm:grid-cols-3 lg:max-h-none lg:grid-cols-2"
+                className={ui.cards}
               >
-                {!matches.length && <p>No items found.</p>}
+                {!matches.length && <p className="col-span-2">No matches. Try another name.</p>}
                 {matches.map((p) => (
                   <button
                     key={p[0]}
@@ -1169,9 +999,21 @@ export default function LockedDesigner({
               onCopy={(e) => e.preventDefault()}
               className="relative max-lg:order-first max-lg:h-[clamp(390px,59svh,620px)] min-h-[390px] overflow-hidden rounded-xl border border-[#e2dacf] bg-[#f5f2eb] lg:h-[65svh] lg:min-h-[460px]"
             >
+              {!three && <>
+                <div className={ui.zoom}>
+                  <button type="button" aria-label="Fit plan" onClick={()=>{hand(false);magnify(1);move([0,0]);}}><Scan/></button>
+                  {(zoom>1 || pan) && !adjust && !ruler && <button type="button" aria-label="Pan plan" aria-pressed={pan}
+                    className={pan?'bg-[#591848] text-white':''} onClick={()=>hand(!pan)}><Hand/></button>}
+                  <button type="button" aria-label="Zoom in" disabled={zoom>=8} onClick={()=>magnify(Math.min(8,zoom*1.3))}><Plus/></button>
+                  <button type="button" aria-label="Zoom out" disabled={zoom<=1} onClick={()=>magnify(Math.max(1,zoom/1.3))}><Minus/></button>
+                  <button type="button" aria-label={full?'Show library':'Full plan'} onClick={()=>setTool(full?'Furniture':'Full plan')}>{full?<Minimize/>:<Maximize/>}</button>
+                </div>
+                {['Top','Right','Bottom','Left'].includes(north) && <div className={ui.compass} aria-label={'North on '+north}>
+                  N<Navigation size={19} fill="currentColor" style={{transform:'rotate('+(['Top','Right','Bottom','Left'].indexOf(north)*90-45)+'deg)'}}/>
+                </div>}
+              </>}
               {three && s ? (
                 <Scene
-                  capture={capture}
                   onPlace={moving && item ? ([x,y]) => change(positioned({...item, x, y})) : undefined}
                   g={g}
                   d={d}
@@ -1417,7 +1259,10 @@ export default function LockedDesigner({
                 </svg>
               )}
             </div>
-            <aside hidden={tool !== 'Edit'} className="space-y-3 rounded-xl bg-[#f9f6f0] p-3 max-h-[65svh] overflow-auto">
+            <aside ref={editPanel} aria-label="Room and item settings" data-lenis-prevent="" tabIndex={0} hidden={tool !== 'Edit'} className="space-y-3 rounded-xl bg-[#f9f6f0] p-3 max-h-[65svh] overflow-auto">
+              <button type="button" className={ui.title} onClick={()=>setTool('Full plan')}>
+                <Pencil size={18}/>{item?'Edit item':'Room finishes'}<ChevronDown size={16} className="ml-auto"/>
+              </button>
               {d.items.length > 0 && (
                 <select
                   className={field}
@@ -1444,7 +1289,7 @@ export default function LockedDesigner({
                   ))}
                 </select>
               )}
-              <h3 className={label}>{item?.name || 'Room finishes'}</h3>
+              {item && <h3 className={label}>{item.name}</h3>}
               {item ? (
                 <>
                   {three && <button type="button" className={moving ? dark : button} aria-pressed={moving}
@@ -1678,6 +1523,23 @@ export default function LockedDesigner({
               )}
             </aside>
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <small className="text-stone-600">Preview only · Edits reset when you leave.</small>
+          <ResidentialStyles
+            room={f.name}
+            current={f.theme}
+            apply={(theme, all) => {
+              const before = appendSavedVersion(d, versions);
+              commit(applyStyle(before, g, theme, all ? undefined : roomId));
+              choose(0);
+              show(true);
+              say(theme + ' applied. Compare the before and after 3D plans below, or switch to the 2D plan.');
+            }}
+          />
+            <span className="ml-auto text-xs text-stone-600" aria-live="polite">
+              {three && moving ? 'Tap a clear spot on the floor to move the selected item.' : three ? 'Drag to rotate. Tap a room or item to edit.' : adjust ? 'Mark two points a known distance apart.' : ruler ? 'Choose two points to measure.' : pan ? 'Drag to pan. Turn Pan off to edit.' : 'Tap a room to edit. Drag furniture to move it.'}
+            </span>
+          </div>
           {!!versions.length && (
             <div className="flex flex-wrap gap-2">
               <select
@@ -1692,7 +1554,7 @@ export default function LockedDesigner({
                 ))}
               </select>
               <button className={button} onClick={() => show(!compare)}>
-                Compare versions
+                Compare edits
               </button>
               <button className={button} onClick={() => commit({ ...other, versions })}>
                 Restore selected
@@ -1704,7 +1566,7 @@ export default function LockedDesigner({
               {[d, other].map((v, k) => (
                 <div key={k}>
                   <strong>
-                    {k ? 'Saved' : 'Current'} · {v.name}
+                    {k ? 'Earlier' : 'Current'} · {v.name}
                   </strong>
                   <div
                     data-plan-preview=""

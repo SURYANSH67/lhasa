@@ -53,7 +53,7 @@ An editorial, architectural web platform and studio management suite designed fo
   - **Step 4**: Service scope selection (Living, Kitchen, Master Bedroom, Bathrooms, Vastu).
   - **Step 5**: Finish tiers (Classic 1.0x, Premium 1.35x, Luxury Architectural 1.75x) & aesthetic moods.
   - **Step 6**: Floor plan upload (JPG, PNG, PDF up to 10MB) with preview and remove/replace.
-  - **Step 7**: Customer contact verification with simulated OTP verification code (`7429`).
+  - **Step 7**: Customer contact verification with a temporary local preview code in development or Twilio SMS when configured in production.
 - **Room-Based Pricing Engine (`src/lib/pricingEngine.ts`)**:
   - Real-time calculation based on Blueprint formula:
     `room_base = area_sqft × base_rate`
@@ -92,7 +92,7 @@ An editorial, architectural web platform and studio management suite designed fo
 - **Language**: TypeScript 5
 - **Styling**: Tailwind CSS 3.4
 - **Icons**: Lucide React
-- **State & Persistence**: MySQL for Studio and bookings, browser storage for personal design drafts. Run `node scripts/local-staff.cjs test settings` against the local preview to check staff access and shared settings.
+- **State & Persistence**: MySQL for Studio and bookings, browser storage for source plans and temporary in-memory design edits. Run `node scripts/local-staff.cjs test settings` against the local preview to check staff access and shared settings.
 
 ### Communication and durable storage setup
 

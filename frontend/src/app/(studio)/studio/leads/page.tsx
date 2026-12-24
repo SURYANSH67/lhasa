@@ -218,14 +218,14 @@ export default function StudioLeadsPage() {
     if(item && await saveAppointment(update(item))) window.location.assign('/studio/leads?lead='+encodeURIComponent(item.linkedLeadId));
   };
 
+  const query = search.trim().toLowerCase();
+  const digits = /^[+()\d .-]+$/.test(query) ? query.replace(/\D/g,'') : '';
   const filtered = leads.filter((l) => {
-    const matchesSearch =
-      l.name.toLowerCase().includes(search.toLowerCase()) ||
-      l.phone.includes(search) ||
-      l.id.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = [l.name,l.email,l.id,l.floorPlan].some(value=>value?.toLowerCase().includes(query)) ||
+      Boolean(digits && l.phone.replace(/\D/g,'').includes(digits.replace(/^91(?=\d{10}$)/,'')));
     const matchesStatus = statusFilter === 'All' || l.status === statusFilter;
     const matchesCity = !cityFilter || `${l.city} ${l.pincode}`.toLowerCase().includes(cityFilter.toLowerCase());
-    const date = new Date(l.created).toISOString().slice(0, 10);
+    const date = Number.isFinite(Date.parse(l.created)) ? new Date(l.created).toISOString().slice(0, 10) : '';
     const matchesDate = (!dateFrom || date >= dateFrom) && (!dateTo || date <= dateTo);
     const matchesBudget = budgetFilter === 'All' || l.budget === budgetFilter;
     const matchesProperty = propertyFilter === 'All' || (l.propertyType || l.property).toLowerCase().includes(propertyFilter.toLowerCase());
@@ -279,7 +279,7 @@ export default function StudioLeadsPage() {
             <Search className="w-4 h-4 text-dark-walnut/70 absolute left-3 top-2.5" />
             <input
               type="text"
-              aria-label="Search enquiries" placeholder="Search name, phone or enquiry ID"
+              aria-label="Search enquiries" placeholder="Search name, phone, email, ID or plan file"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-xl border border-sand-beige bg-white/80 py-2.5 pl-9 pr-4 text-sm shadow-inner shadow-[#eee4d8]/40 outline-none transition focus:border-natural-wood focus:bg-white"

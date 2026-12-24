@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -13,16 +13,25 @@ const services = order.flatMap((slug) => servicesData.filter((service) => servic
 export function ServicesShowcase() {
   const [selected, setSelected] = useState(0);
   const [paused, setPaused] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
   const service = services[selected];
   const move = (direction: number) => setSelected((index) => (index + direction + services.length) % services.length);
   useEffect(() => {
-    if (paused || services.length < 2) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {threshold: 0.2});
+    if (stage.current) observer.observe(stage.current);
+    return () => observer.disconnect();
+  }, []);
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer: ReturnType<typeof setInterval> | undefined;
     const sync = () => {
       if (timer) clearInterval(timer);
-      if (!motion.matches && !document.hidden) {
-        timer = setInterval(() => setSelected((index) => (index + 1) % services.length), 3500);
+      const allowed = !motion.matches && !document.hidden;
+      setMotionAllowed(allowed);
+      if (allowed && visible && !paused && services.length > 1) {
+        timer = setInterval(() => setSelected((index) => (index + 1) % services.length), service.slug === 'bedroom' ? 11000 : 3500);
       }
     };
     sync();
@@ -33,7 +42,7 @@ export function ServicesShowcase() {
       motion.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [paused]);
+  }, [paused, visible, service.slug]);
 
   return (
     <section id="services" className={styles.section} aria-labelledby="services-heading">
@@ -64,13 +73,20 @@ export function ServicesShowcase() {
             }
           }}
         >
-          <div className="service-carousel__stage">
+          <div ref={stage} className="service-carousel__stage">
             {services.map((item, index) => {
               const offset = (index - selected + services.length) % services.length;
               const position = offset === 0 ? 'center' : offset === 1 ? 'next' : offset === services.length - 1 ? 'previous' : 'hidden';
               return (
                 <div key={item.slug} className="service-carousel__card" data-position={position} aria-hidden={position === 'hidden'}>
                   <Image src={item.heroImage} alt="" fill sizes="(max-width: 640px) 90vw, 65vw" className="service-carousel__image" />
+                  {item.slug === 'bedroom' && position === 'center' && visible && motionAllowed && (
+                    <video
+                      className="service-carousel__image absolute inset-0 h-full w-full"
+                      src="/bedroom-interiors.mp4"
+                      autoPlay muted playsInline loop aria-hidden="true"
+                    />
+                  )}
                   <div className="service-carousel__shade" />
                   {position === 'center' ? (
                     <Link href={'/services/' + item.slug} className="service-carousel__target">

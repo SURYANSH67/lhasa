@@ -5,7 +5,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { servicesData } from '@/lib/servicesData';
 import s from './directory.module.css';
 
-export const metadata = { title: 'Interior Design Services' };
+export const metadata = { alternates: { canonical: '/services' }, title: 'Interior Design Services' };
 
 const photos: Record<string, string> = {
   office: '/projects/commercial/executive.webp',

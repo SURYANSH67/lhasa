@@ -1,3 +1,4 @@
+import { proofHash, smsSettings } from '@/lib/estimateSms';
 import { readPlan, storePlan } from '@/lib/enquiryPlan';
 import { reserveEnquiry, EnquiryLimit } from '@/lib/enquiryGuard';
 import { sharedPricing } from '@/lib/sharedPricing';
@@ -75,11 +76,12 @@ async function write(db:PoolConnection,req:NextRequest,rates:PricingConfiguratio
   const now=new Date().toISOString();
   const quote=!internal && data.kind==='estimate' ? estimate(data,rates) : null;
   if (quote) {
+    if(process.env.NODE_ENV!=='development' && !smsSettings()) throw new Invalid('SMS verification unavailable.',503);
     const phone=String(data.phone).replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
     const [used]=await db.execute<import('mysql2').ResultSetHeader>(
-      'DELETE FROM lhasa_estimate_otp WHERE phone=? AND proof=SHA2(?,256) AND expires>UTC_TIMESTAMP()',
-      [phone,typeof data.proof==='string'?data.proof:'']);
-    if (!used.affectedRows || process.env.NODE_ENV!=='development') throw new Invalid('Request a new verification code.',401);
+      'DELETE FROM lhasa_estimate_otp WHERE phone=? AND proof=? AND expires>UTC_TIMESTAMP()',
+      [phone,proofHash(phone,typeof data.proof==='string'?data.proof:'')]);
+    if (!used.affectedRows) throw new Invalid('Request a new verification code.',401);
     delete data.proof;
   }
   let leadId=quote?.quoteId ?? randomUUID();

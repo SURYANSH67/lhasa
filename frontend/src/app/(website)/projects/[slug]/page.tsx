@@ -18,3 +18,10 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return <ProjectDetail project={project}/>;
 }
+
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
+  const {slug}=await params;
+  const entry=projectsData.find(item=>item.slug===slug);
+  if(!entry) notFound();
+  return {title:entry.title,description:entry.description,alternates:{canonical:'/projects/'+slug}};
+}

@@ -51,3 +51,10 @@ def test_vehicle_and_detached_opening_are_not_architecture():
     assert len(geo['walls']) >= 4
     assert all(max(w['p1'][1], w['p2'][1]) < 250 for w in geo['walls'])
     assert not geo['openings']
+
+
+def test_room_ocr_corrections_preserve_dimensions():
+    from app.recognition import normalize_room_text
+    assert normalize_room_text("BAL C0NY 23'-2") == "Balcony 23'-2"
+    assert normalize_room_text("L0BBY") == "Lobby"
+    assert normalize_room_text("10 x 10") == "10 x 10"

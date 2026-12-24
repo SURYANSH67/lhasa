@@ -49,6 +49,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       <header className={s.hero}>
         <div className={s.photo}>
           <Image src={heroImage} alt={heroImage.startsWith('/projects/commercial/') ? title + ' – 3D visualisation' : title} fill priority sizes="100vw" className="object-cover" />
+          {slug === 'bedroom' && (
+            <video autoPlay muted playsInline loop aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden">
+              <source src="/bedroom-interiors.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+            </video>
+          )}
         </div>
         <div className="site-width">
           <div className={s.intro}>
@@ -129,4 +135,11 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
       </div>
     </main>
   );
+}
+
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}) {
+  const {slug}=await params;
+  const entry=servicesData.find(item=>item.slug===slug);
+  if(!entry) notFound();
+  return {title:entry.title,description:entry.description,alternates:{canonical:'/services/'+slug}};
 }
