@@ -30,30 +30,19 @@ const link = 'flex py-1.5 text-base leading-6 text-white/90 hover:text-white hov
 function SocialMark({ brand }: { brand: 'instagram' | 'linkedin' | 'youtube' }) {
   if (brand === 'instagram') return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-      <defs>
-        <linearGradient id="footer-instagram-gradient" x1="0" y1="1" x2="1" y2="0">
-          <stop stopColor="#feda75" />
-          <stop offset=".35" stopColor="#fa7e1e" />
-          <stop offset=".65" stopColor="#d62976" />
-          <stop offset="1" stopColor="#4f5bd5" />
-        </linearGradient>
-      </defs>
-      <rect width="24" height="24" rx="6" fill="url(#footer-instagram-gradient)" />
-      <rect x="4.5" y="4.5" width="15" height="15" rx="4.5" fill="none" stroke="white" strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="3.5" fill="none" stroke="white" strokeWidth="1.8" />
-      <circle cx="17" cy="7" r="1.1" fill="white" />
+      <rect x="1.7" y="1.7" width="20.6" height="20.6" rx="6" fill="none" stroke="currentColor" strokeWidth="2.3" />
+      <circle cx="12" cy="12" r="4.8" fill="none" stroke="currentColor" strokeWidth="2.3" />
+      <circle cx="18" cy="6" r="1.35" fill="currentColor" />
     </svg>
   );
   if (brand === 'linkedin') return (
-    <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-      <rect width="24" height="24" rx="2" fill="#0A66C2" />
-      <path fill="white" d="M4.6 9h3.2v10.4H4.6zM6.2 4.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM10 9h3.1v1.4h.1a3.5 3.5 0 0 1 3.1-1.7c3.3 0 3.9 2.1 3.9 4.9v5.8H17v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.2H10z" />
+    <svg viewBox="3 3 19 19" className="size-5" aria-hidden="true">
+      <path fill="currentColor" d="M4.6 9h3.2v10.4H4.6zM6.2 4.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM10 9h3.1v1.4h.1a3.5 3.5 0 0 1 3.1-1.7c3.3 0 3.9 2.1 3.9 4.9v5.8H17v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7v5.2H10z" />
     </svg>
   );
   return (
     <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-      <path fill="#FF0000" d="M23.5 7.2a3 3 0 0 0-2.1-2.1C19.5 4.6 12 4.6 12 4.6s-7.5 0-9.4.5A3 3 0 0 0 .5 7.2C0 9 0 12 0 12s0 3 .5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.8.5-4.8.5-4.8s0-3-.5-4.8z" />
-      <path fill="white" d="M9.6 15.8V8.2l6.2 3.8z" />
+      <path fill="currentColor" fillRule="evenodd" d="M23.5 7.2a3 3 0 0 0-2.1-2.1C19.5 4.6 12 4.6 12 4.6s-7.5 0-9.4.5A3 3 0 0 0 .5 7.2C0 9 0 12 0 12s0 3 .5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.8.5-4.8.5-4.8s0-3-.5-4.8z M9.6 15.8V8.2l6.2 3.8z" />
     </svg>
   );
 }
@@ -89,7 +78,7 @@ export function Footer() {
                 ].map(([brand, href], i) => (
                   <a
                     key={i}
-                    className="grid size-10 shrink-0 place-items-center rounded-full border border-white/50 hover:bg-white/10"
+                    className="grid size-11 shrink-0 place-items-center rounded-full border border-[#c7a47a]/60 text-[#fff1da] transition-colors hover:border-[#dfc296] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#dfc296]"
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"

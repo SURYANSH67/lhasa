@@ -113,8 +113,7 @@
 .entry h1,
 .entry h2 {
   font:
-    700 40px/1.2 Georgia,
-    serif;
+    700 40px/1.2 var(--font-sans);
   letter-spacing: -0.04em;
   margin: 0;
 }
@@ -415,7 +414,7 @@
   color: var(--plum);
 }
 .vastu .intro > p {
-  font-size: clamp(16px, 1.4vw, 25px);
+  font-size: var(--page-intro);
   line-height: 1.46;
   margin: 1.7vw 0 2.7vw;
   color: inherit;
@@ -463,8 +462,7 @@
 .vastu h2 em {
   color: var(--plum);
   font:
-    italic 600 1em Georgia,
-    serif;
+    italic 600 1em var(--font-sans);
 }
 .vastu .action p {
   font-size: clamp(14px, 1.06vw, 19px);

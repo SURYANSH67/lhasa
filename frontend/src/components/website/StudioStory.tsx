@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { WhyLhasa } from './WhyLhasa';
 import { homeStyles as styles } from './HomeSections';
 
 export function StudioStory() {
   return (
     <section id="about" className={`${styles.section} bg-warm-ivory`} aria-labelledby="about-heading">
-      <div className="site-width grid items-center gap-9 md:grid-cols-2 md:gap-[7%]">
-        <div className="relative aspect-[5/4] overflow-hidden rounded-2xl md:aspect-[4/5] lg:aspect-square">
+      <div className="site-width grid items-center gap-7 md:grid-cols-[44%_1fr] md:gap-[6%]">
+        <div className="relative w-full aspect-[16/9] overflow-hidden rounded-2xl md:aspect-square md:min-h-[32rem] md:self-start">
           <Image
             src="/studio-material-library-plum.webp"
             alt="Stone, fabric and walnut samples in the studio material library"
@@ -17,31 +18,15 @@ export function StudioStory() {
           />
         </div>
         <div>
-          <p className={styles.kicker}>Lhasa Interiors · Established 2009</p>
+          <p className={styles.kicker}>Our studio · Established 2009</p>
           <h2 className={styles.heading} id="about-heading">
-            Good design is felt <em>before it is seen.</em>
+            Why choose <em>Lhasa Interiors?</em>
           </h2>
-          <div className="mt-5 max-w-xl space-y-4 leading-relaxed text-dark-walnut/80">
-            <p className="text-lg font-semibold leading-snug text-coffee-brown">
-              Good design begins with understanding how you live.
-            </p>
-            <p>
-              Every space has its own story. We begin by understanding your lifestyle, preferences and
-              practical needs before developing a design that brings everything together.
-            </p>
-            <p>
-              Based in Greater Noida West, Lhasa Interiors creates residential and commercial spaces
-              across Delhi NCR, combining thoughtful planning, carefully selected materials and detailed execution.
-            </p>
-          </div>
-          <ul className="my-6 grid gap-2 text-[15px] text-dark-walnut">
-            {['Personalised Design Approach', 'Material & Finish Selection', 'End-to-End Project Execution'].map(point => (
-              <li key={point} className="flex items-center gap-3">
-                <Check size={16} className="shrink-0 text-coffee-brown" aria-hidden="true" />
-                {point}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-4 max-w-xl leading-relaxed text-dark-walnut/80">
+            From our studio in Greater Noida West, we design homes and workplaces across Delhi NCR.
+            We start with how you use each room and work with you from the first layout to the final installation.
+          </p>
+          <WhyLhasa />
           <div className="flex flex-wrap items-center gap-3">
             <Link href="/about" className="site-action bg-coffee-brown text-white hover:bg-dark-walnut">
               Discover Our Studio <ArrowUpRight size={16} />

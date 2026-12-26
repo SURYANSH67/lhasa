@@ -1,0 +1,85 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  row-gap: clamp(1rem, 3svh, 2rem);
+  background: #fff;
+  animation: introExit 4s ease-in-out forwards;
+}
+
+.logo {
+  width: min(48vw, 34svh, 16rem);
+  height: auto;
+}
+
+.tagline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75em;
+  width: min(90vw, 30rem);
+  margin: 0;
+  color: var(--color-dark-walnut);
+  font: 500 clamp(.625rem, 2.7vw, .875rem)/1.5 var(--font-sans);
+  letter-spacing: .23em;
+  text-transform: uppercase;
+  animation: complete 650ms ease-out 2.15s both;
+}
+
+.tagline span {
+  color: #bf914a;
+  letter-spacing: 0;
+}
+
+.tagline::before,
+.tagline::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #bf914a;
+  margin-inline: .45em;
+  animation: extend 650ms ease-out 2.3s both;
+}
+
+.tagline::before { transform-origin: right; }
+.tagline::after { transform-origin: left; }
+
+@keyframes extend {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.logo path {
+  stroke-dasharray: 1;
+  animation: draw 950ms ease-in-out both;
+}
+
+.logo .signature {
+  animation: draw 1.36s linear 950ms both;
+}
+
+.finish {
+  animation: complete 150ms ease 3s both;
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes complete {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes introExit {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay { display: none; }
+}

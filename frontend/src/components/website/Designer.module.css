@@ -7,7 +7,7 @@
   border:var(--edge);
   border-radius:26px;
   color:#341c34;
-  font:500 13px/1.45 system-ui,sans-serif;
+  font:500 13px/1.45 var(--font-sans);
   display:grid;
   grid-template-columns:minmax(0,1fr);
   gap:10px;

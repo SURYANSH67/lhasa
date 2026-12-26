@@ -4,7 +4,9 @@
 
 :root {
   --site-gutter: clamp(1.25rem, 5.4vw, 6rem);
-  --section-space: clamp(3.5rem, 8vw, 8rem);
+  --section-space: clamp(2.5rem, 4.5vw, 4.75rem);
+  --page-title: clamp(2.25rem, 4.2vw, 4rem);
+  --page-intro: clamp(1rem, 1.15vw, 1.125rem);
   --content-width: 90rem;
   --nav-height: 4.75rem;
   --color-warm-ivory: #F8F4F2;
@@ -14,7 +16,7 @@
   --color-sand-beige: #EDE5EF;
   --color-soft-cream: #FFFCFA;
   --color-muted-olive: #716579;
-  --font-sans: 'Times New Roman', Times, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-serif: var(--font-sans);
 }
 
@@ -98,21 +100,12 @@
   .home-hero__media {
     position: relative;
     grid-row: 2;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 1672 / 941;
     overflow: hidden;
   }
   .home-hero__image {
     object-fit: cover;
     object-position: center;
-  }
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .home-hero__image {
-      transition: transform 1.2s ease-out;
-      transform-origin: 70% center;
-    }
-    .home-hero:hover .home-hero__image {
-      transform: scale(1.035);
-    }
   }
   .home-hero__content {
     position: relative;
@@ -136,7 +129,8 @@
   @media (min-width: 48rem) {
     .home-hero {
       align-items: center;
-      min-height: clamp(26rem, calc(100svh - var(--nav-height)), max(26rem, min(56.25vw, 64rem)));
+      aspect-ratio: 1672 / 941;
+      width: 100%;
     }
     .home-hero__media {
       position: absolute;
@@ -148,7 +142,8 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, #f8f4f2eb 0%, #f8f4f2cf 32%, transparent 58%);
+      background: linear-gradient(90deg, #f8f4f250, #f8f4f291 30%, transparent 45%);
+      mask-image: linear-gradient(transparent, black 30%, black 69%, transparent);
       pointer-events: none;
     }
     .home-hero__content {
@@ -159,7 +154,7 @@
       width: 44%;
     }
     .home-hero__title {
-      font-size: clamp(2.5rem, 4.2vw, 5rem);
+      font-size: clamp(2.5rem, 4vw, 4.25rem);
     }
   }
   .site-action {
@@ -659,7 +654,7 @@ html.public-scrollbar-hidden body::-webkit-scrollbar {
 .about-hero__kicker::after { content: ''; width: 3.5rem; height: 1px; background: #b58b6d; }
 .about-hero h1 {
   font-family: var(--font-serif);
-  font-size: clamp(2.8rem, 4.8vw, 5.5rem);
+  font-size: var(--page-title);
   font-weight: 500;
   line-height: .98;
   letter-spacing: -.035em;

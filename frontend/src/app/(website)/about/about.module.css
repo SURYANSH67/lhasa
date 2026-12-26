@@ -1,4 +1,4 @@
-.page { --plum: #49183e; --rule: #decbbb; --space: clamp(3rem, 5.5vw, 6.25rem); }
+.page { --plum: #49183e; --rule: #decbbb; --space: var(--section-space); }
 .page h2:not(.label), .page h3 {
   font-family: var(--font-serif);
   font-weight: 400;

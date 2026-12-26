@@ -1,5 +1,6 @@
 'use client';
 
+import { DetectCity } from '@/components/website/DetectCity';
 import {projectUrl} from '@/lib/designTools';
 import styles from './Planner.module.css';
 import { ChevronDown, MoveRight, Ruler } from 'lucide-react';
@@ -1086,6 +1087,7 @@ sequence.current++;setActiveStep(0);setPlan(null);clearPlacement();setRecognitio
                             placeholder="10-digit phone"
                           />
                         </label>
+                        <div className="sm:col-span-2">
                         <label className="block text-xs font-medium sm:col-span-2">
                           City <span className="font-normal text-deep-espresso/45">(optional)</span>
                           <input
@@ -1095,6 +1097,8 @@ sequence.current++;setActiveStep(0);setPlan(null);clearPlacement();setRecognitio
                             placeholder="Your city"
                           />
                         </label>
+                          <DetectCity value={client.city} onCity={city => setClient(prev => ({ ...prev, city }))} />
+                        </div>
                       </div>
                       <div className="mt-5 rounded-2xl border border-sand-beige bg-[#fbf8f2] p-4">
                         <label className="flex items-start gap-3 text-xs leading-relaxed text-deep-espresso/70">

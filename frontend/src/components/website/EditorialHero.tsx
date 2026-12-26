@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
+import { CallbackDialog } from './CallbackDialog';
 import { TrustStats } from './TrustStats';
+import { WorkTourDialog } from './WorkTourDialog';
 
 export function EditorialHero() {
   return (
@@ -9,9 +9,10 @@ export function EditorialHero() {
       <section className="home-hero" aria-labelledby="hero-headline">
         <div className="home-hero__media">
           <Image
-            src="/hero-sunlit-living-4k.webp"
+            src="/hero-plum-living.png"
             alt="Sunlit living room with a cream sofa, plum cushions and a marble coffee table"
             fill
+            quality={95}
             priority
             sizes="100vw"
             className="home-hero__image"
@@ -37,15 +38,8 @@ export function EditorialHero() {
               concept to the final detail, we bring your vision to life.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/projects" className="site-action bg-coffee-brown text-white hover:bg-dark-walnut">
-                Explore Our Projects <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-              <Link
-                href="/consultation"
-                className="site-action border border-coffee-brown bg-warm-ivory/90 text-coffee-brown hover:bg-white"
-              >
-                Book a Consultation
-              </Link>
+              <CallbackDialog />
+              <WorkTourDialog />
             </div>
           </div>
         </div>

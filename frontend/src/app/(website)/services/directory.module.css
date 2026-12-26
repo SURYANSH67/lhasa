@@ -20,7 +20,7 @@
 .header h1 { font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
 .header em { color: #602050; }
 .page p { margin-top: .55rem; line-height: 1.5; color: #604f5a; }
-.header p { font-size: clamp(1.05rem, 1.35vw, 1.25rem); }
+.header p { font-size: var(--page-intro); }
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0,1fr));

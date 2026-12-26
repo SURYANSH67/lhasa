@@ -7,8 +7,6 @@ import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X, ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-import { toolLinks } from '@/lib/designTools';
-
 const serviceMenuLinks = [
   { label: 'Residential Interiors', href: '/services/residential' },
   { label: 'Commercial Interiors', href: '/services/commercial' },
@@ -26,15 +24,10 @@ export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [dropdown, setDropdown] = useState<string | null>(null);
-  const [inProcess, setInProcess] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const processSection = pathname === '/' ? document.getElementById('process') : null;
     const handleScroll = () => {
-      const bounds = processSection?.getBoundingClientRect();
-      const marker = window.innerHeight * 0.35;
-      setInProcess(!!bounds && bounds.top <= marker && bounds.bottom > marker);
       setIsScrolled(window.scrollY > 36);
     };
     handleScroll();
@@ -50,16 +43,13 @@ export function Navbar() {
   const aboutTop = pathname === '/about' && !isScrolled;
 
   const navigation = [
-    { label: 'Home', href: '/', active: isHome && !inProcess },
+    { label: 'Home', href: '/', active: isHome },
     { label: 'Projects', href: '/projects', active: pathname.startsWith('/projects') },
     { label: 'Services', active: pathname.startsWith('/services'), items: [
       ...serviceMenuLinks, { label: 'All Services', href: '/services' },
     ] },
     { label: 'About Us', href: '/about', active: pathname === '/about' },
-    { label: 'Our Process', href: '/#process', active: isHome && inProcess },
     { label: 'Contact', href: '/contact', active: pathname === '/contact' },
-    { label: 'Design Tools', active: toolLinks.some(t => pathname === t.href),
-      items: toolLinks.map(t => ({ label: t.name, href: t.href })) },
   ];
 
   return (
@@ -193,27 +183,13 @@ export function Navbar() {
             ))}
           </div>
 
-          <div className="pt-3 border-t border-sand-beige flex flex-col gap-2.5">
+          <div className="pt-3 border-t border-sand-beige sm:hidden">
             <Link
               href="/get-a-quote"
               onClick={() => setIsOpen(false)}
               className="inline-flex items-center justify-center w-full gap-2 bg-coffee-brown text-soft-cream py-3 rounded-full text-sm font-medium"
             >
               Get a Quote <ArrowUpRight className="w-4 h-4" />
-            </Link>
-            <Link
-              href="/consultation"
-              onClick={() => setIsOpen(false)}
-              className="inline-flex items-center justify-center w-full gap-2 border border-coffee-brown/40 text-coffee-brown py-2.5 rounded-full text-xs font-medium"
-            >
-              Book a Consultation
-            </Link>
-            <Link
-              href="/studio/dashboard"
-              onClick={() => setIsOpen(false)}
-              className="text-center text-xs text-dark-walnut/65 pt-1 hover:text-coffee-brown"
-            >
-              Studio CRM Portal
             </Link>
           </div>
         </div>

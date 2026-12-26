@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource-variable/plus-jakarta-sans/wght-italic.css';
 import './globals.css';
 import '@/components/website/HomeSections.css';
 import 'lenis/dist/lenis.css';
@@ -48,7 +50,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://maps.google.com" />
       </head>
-      <body className="bg-soft-cream text-dark-walnut antialiased min-h-screen flex flex-col selection:bg-coffee-brown selection:text-soft-cream font-sans">
+      <body className="bg-soft-cream text-dark-walnut antialiased min-h-screen flex flex-col selection:bg-[#EADCF1] selection:text-dark-walnut font-sans">
         {gaId && (
           <>
             <Script

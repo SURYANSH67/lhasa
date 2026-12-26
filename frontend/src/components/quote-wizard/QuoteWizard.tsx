@@ -1,6 +1,7 @@
 'use client';
 
-import { PaymentPlanner } from '@/components/website/ProjectPlanning';
+import { DetectCity } from '@/components/website/DetectCity';
+import { Delivery, PaymentPlanner } from '@/components/website/ProjectPlanning';
 import { submitDesign } from '@/lib/designSubmission';
 import React, { useState, useEffect } from 'react';
 import {
@@ -265,7 +266,7 @@ export function QuoteWizard() {
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warm-ivory border border-natural-wood/50 text-coffee-brown text-[11px] font-medium uppercase tracking-[0.16em] mb-3">
                 <ShieldCheck className="w-3.5 h-3.5" /> {quoteResult.approvalStatus} · {quoteResult.version}
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl text-dark-walnut">
+              <h2 className="font-sans text-xl sm:text-2xl font-medium text-dark-walnut">
                 Lhasa Interiors Indicative Quotation
               </h2>
               <p className="text-xs sm:text-sm text-dark-walnut/70 mt-1">
@@ -274,7 +275,7 @@ export function QuoteWizard() {
             </div>
 
             <div className="text-left sm:text-right text-xs text-dark-walnut/75">
-              <strong className="block font-serif text-base text-dark-walnut">Lhasa Interiors</strong>
+              <strong className="block font-sans text-base text-dark-walnut">Lhasa Interiors</strong>
               <span>Golden I, T3-841, Greater Noida West</span>
               <span className="block">+91-8448333561 · care@lhasainteriors.com</span>
             </div>
@@ -283,22 +284,22 @@ export function QuoteWizard() {
           {/* Summary Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 bg-soft-cream border border-sand-beige rounded-xl my-6 text-xs">
             <div>
-              <span className="block text-dark-walnut/55 uppercase tracking-wider text-[10px]">Client</span>
+              <span className="block text-dark-walnut/55 text-[10px]">Client</span>
               <strong className="text-dark-walnut">{inputs.fullName}</strong>
               <span className="block text-dark-walnut/65">{inputs.phone}</span>
             </div>
             <div>
-              <span className="block text-dark-walnut/55 uppercase tracking-wider text-[10px]">Property</span>
+              <span className="block text-dark-walnut/55 text-[10px]">Property</span>
               <strong className="text-dark-walnut">{inputs.bhk} · {inputs.areaSqft} sq.ft</strong>
               <span className="block text-dark-walnut/65 capitalize">{inputs.propertyType.replace('_', ' ')}</span>
             </div>
             <div>
-              <span className="block text-dark-walnut/55 uppercase tracking-wider text-[10px]">Location &amp; Timeline</span>
+              <span className="block text-dark-walnut/55 text-[10px]">Location &amp; Timeline</span>
               <strong className="text-dark-walnut">{inputs.city} ({inputs.pincode})</strong>
               <span className="block text-dark-walnut/65">{inputs.timeline}</span>
             </div>
             <div>
-              <span className="block text-dark-walnut/55 uppercase tracking-wider text-[10px]">Finish &amp; Floor Plan</span>
+              <span className="block text-dark-walnut/55 text-[10px]">Finish &amp; Floor Plan</span>
               <strong className="text-dark-walnut capitalize">{inputs.finishTier}</strong>
               <span className="block text-dark-walnut/65 truncate">{inputs.floorPlanName || 'Site audit scheduled'}</span>
             </div>
@@ -306,12 +307,12 @@ export function QuoteWizard() {
 
           {/* Itemized Breakdown Table */}
           <div className="mb-8 overflow-x-auto">
-            <h3 className="font-serif text-xl text-dark-walnut mb-3">
+            <h3 className="font-sans text-xl text-dark-walnut mb-3">
               Room-Wise Indicative Breakdown
             </h3>
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-sand-beige bg-warm-ivory/60 text-dark-walnut uppercase tracking-wider">
+                <tr className="border-b border-sand-beige bg-warm-ivory/60 text-dark-walnut">
                   <th className="py-3 px-3">Space / Scope</th>
                   <th className="py-3 px-3 text-right">Est. Area</th>
                   <th className="py-3 px-3 text-right">Rate / sq.ft</th>
@@ -423,7 +424,7 @@ export function QuoteWizard() {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
+                <h2 className="font-sans text-lg font-semibold text-[#4c3453] mb-1">
                   Customer details &amp; verification
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -433,7 +434,7 @@ export function QuoteWizard() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                  <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                     Full Name *
                   </label>
                   <input
@@ -447,7 +448,7 @@ export function QuoteWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                  <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                     Email Address
                   </label>
                   <input
@@ -461,7 +462,7 @@ export function QuoteWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Mobile Number (WhatsApp enabled) *
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2.5">
@@ -530,7 +531,7 @@ export function QuoteWizard() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
+                <h2 className="font-sans text-lg font-semibold text-[#4c3453] mb-1">
                   Property type &amp; location
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -540,7 +541,7 @@ export function QuoteWizard() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                  <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                     City / Region
                   </label>
                   <select
@@ -556,10 +557,11 @@ export function QuoteWizard() {
                     <option>Faridabad</option>
                     <option>Online / Other City</option>
                   </select>
+                  <DetectCity value={inputs.city} onCity={city => setInputs(prev => ({ ...prev, city }))} />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                  <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                     PIN / ZIP Code
                   </label>
                   <input
@@ -574,7 +576,7 @@ export function QuoteWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Property Type
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -603,7 +605,7 @@ export function QuoteWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Current Property Condition
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -634,7 +636,7 @@ export function QuoteWizard() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
+                <h2 className="font-sans text-lg font-semibold text-[#4c3453] mb-1">
                   Area &amp; room selection
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -644,7 +646,7 @@ export function QuoteWizard() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                  <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                     Configuration
                   </label>
                   <select
@@ -662,7 +664,7 @@ export function QuoteWizard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                  <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                     Approx. Carpet Area (sq. ft.)
                   </label>
                   <input
@@ -679,7 +681,7 @@ export function QuoteWizard() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-medium uppercase tracking-wider text-dark-walnut/80">
+                  <label className="text-sm font-medium text-dark-walnut/80">
                     Rooms Included in Estimate
                   </label>
                   <button
@@ -725,7 +727,7 @@ export function QuoteWizard() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
+                <h2 className="font-sans text-lg font-semibold text-[#4c3453] mb-1">
                   Services required &amp; floor plan
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -768,7 +770,7 @@ export function QuoteWizard() {
               </div>
 
               <div className="pt-2 border-t border-sand-beige">
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Floor Plan Attachment (Optional)
                 </label>
 
@@ -817,7 +819,7 @@ export function QuoteWizard() {
           {step === 5 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
+                <h2 className="font-sans text-lg font-semibold text-[#4c3453] mb-1">
                   Materials &amp; finish preferences
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -857,7 +859,7 @@ export function QuoteWizard() {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="font-serif text-lg text-dark-walnut font-medium">{tier.title}</h3>
+                      <h3 className="font-sans text-lg text-dark-walnut font-medium">{tier.title}</h3>
                       <span className="font-mono text-xs text-coffee-brown font-semibold">{tier.factor}</span>
                     </div>
                     <p className="text-xs text-dark-walnut/75 leading-relaxed m-0">{tier.desc}</p>
@@ -866,7 +868,7 @@ export function QuoteWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Design Style Palette
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -893,7 +895,7 @@ export function QuoteWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Material / Finishes Notes (Optional)
                 </label>
                 <input
@@ -911,7 +913,7 @@ export function QuoteWizard() {
           {step === 6 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
+                <h2 className="font-sans text-lg font-semibold text-[#4c3453] mb-1">
                   Budget &amp; project timeline
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -920,7 +922,7 @@ export function QuoteWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Target Investment Range
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -942,7 +944,7 @@ export function QuoteWizard() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium uppercase tracking-wider text-dark-walnut/80 mb-2">
+                <label className="block text-sm font-medium text-dark-walnut/80 mb-2">
                   Preferred Start / Possession Timeline
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -973,7 +975,7 @@ export function QuoteWizard() {
           {step === 7 && (
             <form onSubmit={handleCalculateAndSubmit} className="space-y-6">
               <div>
-                <h2 className="font-serif text-xl font-semibold text-[#4c3453] mb-1">
+                <h2 className="font-sans text-lg font-semibold text-[#4c3453] mb-1">
                   Final review &amp; quotation generation
                 </h2>
                 <p className="text-xs sm:text-sm text-dark-walnut/70">
@@ -1050,7 +1052,10 @@ export function QuoteWizard() {
           </div>
         </div>
       )}
-      <div className="no-print"><PaymentPlanner key={quoteResult?.quoteId || "preview"} total={quoteResult?.grandTotal} /></div>
+      <div className="no-print">
+        {quoteResult && <PaymentPlanner key={quoteResult.quoteId} total={quoteResult.grandTotal} />}
+        <Delivery compact />
+      </div>
     </div>
   );
 }

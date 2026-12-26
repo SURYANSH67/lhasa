@@ -1,64 +1,65 @@
-import Image from 'next/image';
-import { HomeAccordion } from './HomeAccordion';
-import { homeStyles as styles } from './HomeSections';
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 
 const reasons = [
   {
-    q: 'A Clear Handover Schedule',
-    a: 'We agree on the scope, materials and site requirements with you before setting a handover date. You can see which approvals and payments keep the work on schedule.',
+    q: 'Design tailored to your routines',
+    a: 'We ask how you cook, work and host guests. Your answers guide where we place storage, furniture and lighting.',
+  },
+  {
+    q: 'Materials and finishes you can compare',
+    a: 'Review stone, fabric and wood samples together in our studio. We explain how each choice affects the look, upkeep and cost of your space.',
+  },
+  {
+    q: 'Clear room-by-room estimates',
+    a: 'Your estimate lists materials, hardware and finishes by room. You can compare costs before approving the work.',
+    link: { href: '/get-a-quote', label: 'Get a project estimate' },
+  },
+  {
+    q: 'Site supervision and quality checks',
+    a: 'Our team coordinates contractors and checks the work against your plans, from moisture protection to cabinet alignment. You can also review decisions with us online.',
+  },
+  {
+    q: 'An agreed handover schedule',
+    a: 'We confirm the scope, materials and site requirements with you before setting a handover date. We explain which approvals and payments keep work on schedule and walk through the finished space with you.',
     link: { href: '/terms#delivery', label: 'View delivery conditions' },
-  },
-  {
-    q: 'Flexible Payment Planning',
-    a: 'Compare monthly instalments for different budgets and ask our studio about financing options for your project.',
-    link: { href: '/get-a-quote#emi', label: 'Calculate monthly instalments' },
-  },
-  {
-    q: 'Designs Built Around Your Lifestyle',
-    a: 'We ask how you use each room, from preparing breakfast to hosting friends. Those conversations guide where we place storage, lighting and furniture so everyday tasks feel easier and guests have room to gather.',
-  },
-  {
-    q: 'Transparent Project Estimates',
-    a: 'Your estimate breaks down costs by room and lists the materials, hardware and finishes included. You can see how a different countertop or cabinet finish affects your budget before you approve the work.',
-  },
-  {
-    q: 'Quality Checks at Every Stage',
-    a: 'During installation, our team checks details such as moisture protection, cabinet alignment and how smoothly doors and drawers open. We review the finishes with you before handover so you can flag anything that needs attention.',
-  },
-  {
-    q: 'Dedicated Project Supervision',
-    a: 'Our site team checks work in Delhi NCR against the agreed plans and coordinates the next steps with installers. If you’re away, you can review materials and design decisions with us online without travelling to the site for every choice.',
-  },
-  {
-    q: 'Complete Project Management',
-    a: 'For turnkey projects, our studio coordinates the work from the first layout to the final walkthrough. We plan the order of plumbing, electrical work and cabinetry so you have one team to contact instead of managing several contractors yourself.',
   },
 ];
 
 export function WhyLhasa() {
+  const [selected, setSelected] = useState(0);
+
   return (
-    <section id="why-lhasa" className={styles.section + " bg-[#f7f2ee]"} aria-labelledby="why-lhasa-heading">
-      <div className="site-width grid gap-10 lg:grid-cols-[36%_1fr] lg:gap-[6%]">
-        <div className="lg:flex lg:flex-col">
-          <p className={styles.kicker}>Why Lhasa</p>
-          <h2 className={styles.heading} id="why-lhasa-heading">
-            Why choose <em>Lhasa Interiors?</em>
-          </h2>
-          <p className="my-5 max-w-md text-dark-walnut/75">
-            We believe a well-designed space should look beautiful, work effortlessly and feel right for the people who use it. Here’s what makes our approach different.
-          </p>
-          <div className="relative mt-7 aspect-[16/10] lg:mt-2 lg:w-full lg:grow overflow-hidden rounded-[1.35rem] shadow-[0_18px_48px_-34px_rgba(48,20,45,.45)]">
-            <Image
-              src="/luxury-bathroom-plum.webp"
-              fill
-              sizes="(min-width:1024px) 36vw, 90vw"
-              className="object-cover object-center"
-              alt="Bathroom interior with warm lighting and stone finishes"
-            />
-          </div>
-        </div>
-        <HomeAccordion items={reasons} numbered className="lg:flex lg:flex-col lg:[&>div]:flex lg:[&>div]:grow lg:[&>div]:flex-col lg:[&>div]:justify-center" />
+    <div id="why-lhasa" className="my-5 scroll-mt-24">
+      <div role="group" aria-label="Why choose Lhasa Interiors" className="divide-y divide-coffee-brown/15 border-y border-coffee-brown/15">
+        {reasons.map(({ q }, i) => (
+          <button
+            key={q}
+            type="button"
+            aria-pressed={selected === i}
+            aria-controls="studio-answer"
+            onClick={() => setSelected(i)}
+            className="group flex min-h-12 w-full items-center gap-3 py-2 text-left leading-snug tracking-tight hover:text-coffee-brown aria-pressed:bg-coffee-brown/5 aria-pressed:text-coffee-brown sm:text-lg"
+          >
+            <span className="w-8 shrink-0 text-center text-sm tabular-nums text-coffee-brown/70">0{i + 1}</span>
+            <span className="grow">{q}</span>
+            <ChevronRight size={18} aria-hidden className="mr-2 shrink-0 group-aria-pressed:rotate-90" />
+          </button>
+        ))}
       </div>
-    </section>
+      {/* The longest answer sizes this shared row at every viewport width. */}
+      <div id="studio-answer" aria-live="polite" aria-atomic="true" className="mt-4 grid border-l-2 border-natural-wood pl-4">
+        {reasons.map(({ q, a, link }, i) => (
+          <div key={q} aria-hidden={selected !== i}
+            className={`col-start-1 row-start-1 leading-relaxed text-dark-walnut/80 ${selected === i ? 'visible' : 'invisible'}`}>
+            <p>{a}</p>
+            {link && <Link href={link.href} className="mt-1 block w-fit text-coffee-brown underline underline-offset-4">{link.label}</Link>}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

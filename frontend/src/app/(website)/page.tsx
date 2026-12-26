@@ -1,11 +1,10 @@
 import { ToolsSection } from '@/components/website/ToolsSection';
-import React from 'react';
+import { PublicScrollReveals } from '@/components/layout/PublicScrollReveals';
 import { EditorialHero } from '@/components/website/EditorialHero';
 import { SelectedProjectsRow } from '@/components/website/SelectedProjectsRow';
 import { ServicesShowcase } from '@/components/website/ServicesShowcase';
 import { StudioStory } from '@/components/website/StudioStory';
 import { ProcessWalkthrough } from '@/components/website/ProcessWalkthrough';
-import { WhyLhasa } from '@/components/website/WhyLhasa';
 import { Testimonial } from '@/components/website/Testimonial';
 import { CtaBanner } from '@/components/website/CtaBanner';
 import { FaqSection } from '@/components/website/FaqSection';
@@ -19,13 +18,13 @@ export const metadata = {
 export default function HomePage() {
   return (
     <main id="home-content" tabIndex={-1} className="flex-1 bg-soft-cream">
+      <PublicScrollReveals />
       <EditorialHero />
       <SelectedProjectsRow />
-      <ToolsSection />
       <ServicesShowcase />
       <StudioStory />
+      <ToolsSection />
       <ProcessWalkthrough />
-      <WhyLhasa />
       <Testimonial />
       <FaqSection />
       <CtaBanner />

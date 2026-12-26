@@ -15,7 +15,9 @@ export function usePolicy() {
   return policy;
 }
 
-export function Delivery({terms=false}:{terms?:boolean}) {
+const plannerHeading = 'font-sans text-lg font-semibold text-[#4c3453]';
+
+export function Delivery({terms=false, compact=false}:{terms?:boolean; compact?:boolean}) {
   const {delivery:d,financing} = usePolicy();
   const summary = <>
     <p className="mt-2">{d ? 'Your delivery schedule depends on the agreed scope.' : 'Ask the studio for a written delivery date based on your scope, finishes and site readiness.'}</p>
@@ -27,8 +29,8 @@ export function Delivery({terms=false}:{terms?:boolean}) {
   </>;
 
   if (!terms) return (
-    <section className="scroll-mt-28 py-6 text-left text-base leading-relaxed text-dark-walnut">
-      <h2 className="font-serif text-xl text-coffee-brown">Project delivery</h2>
+    <section className={compact ? 'mt-6 rounded-3xl bg-[#fffdfb] p-5 text-left font-sans text-sm leading-relaxed text-dark-walnut sm:p-8' : 'scroll-mt-28 py-6 text-left text-base leading-relaxed text-dark-walnut'}>
+      <h2 className={compact ? plannerHeading : 'font-serif text-xl text-coffee-brown'}>Project delivery</h2>
       {summary}
       <Link href="/terms#delivery" className="mt-2 inline-block text-sm text-coffee-brown underline underline-offset-4">Delivery conditions and exclusions</Link>
     </section>
@@ -49,9 +51,8 @@ export function Delivery({terms=false}:{terms?:boolean}) {
   </>;
 }
 
-export function PaymentPlanner({total}:{total?:number}) {
-  const {financing} = usePolicy();
-  const [amount,setAmount] = useState(total ? String(Math.round(total)) : '');
+export function PaymentPlanner({total}:{total:number}) {
+  const [amount,setAmount] = useState(String(total));
   const [rate,setRate] = useState('');
   const [months,setMonths] = useState('');
   const fields = [
@@ -61,18 +62,26 @@ export function PaymentPlanner({total}:{total?:number}) {
   ];
   const valid = +amount>0 && Number.isFinite(+amount) && rate!=='' && +rate>=0 && Number.isFinite(+rate) && Number.isSafeInteger(+months) && +months>0;
   const emi = valid ? monthlyPayment(+amount,+rate,+months) : NaN;
-  return <section id="emi" className="mt-8 scroll-mt-28 rounded-3xl bg-[#fffdfb] p-5 text-left text-dark-walnut sm:p-8">
-    <h2 className="font-serif text-2xl text-coffee-brown">Beautiful interiors. Flexible payments.</h2>
-    <p className="mt-2 whitespace-pre-line">{financing || 'Explore monthly payments using your own figures. Ask the studio about financing availability and lender eligibility.'}</p>
-    <div className="my-5 grid gap-3 sm:grid-cols-3">
-      {fields.map(({value,change,label},i)=>
-        <label key={label} className="text-sm">{label}
-          <input type="number" min={i===2?1:0} step={i===2?1:'any'} className="mt-1 block w-full rounded-xl border border-sand-beige bg-white p-3 text-base" value={value} onChange={e=>change(e.target.value)}/>
-        </label>)}
-    </div>
-    <output className="text-lg text-coffee-brown">{Number.isFinite(emi) ? 'Estimated monthly instalment ₹'+emi.toLocaleString('en-IN',{maximumFractionDigits:2}) : 'Enter an amount, annual rate and whole number of months.'}</output>
-    <p className="mb-4 text-sm">Illustrative monthly payments exclude fees. A lender must confirm the final terms.</p>
-    <a className="text-coffee-brown underline underline-offset-4" href="https://wa.me/918448333561?text=I%20would%20like%20financing%20assistance%20for%20my%20interior%20project.">Request financing assistance on WhatsApp ↗</a>
-    <Delivery/>
-  </section>;
+  return (
+    <details id="emi" className="mt-6 scroll-mt-28 rounded-3xl bg-[#fffdfb] px-5 py-4 text-left font-sans text-sm leading-relaxed text-dark-walnut sm:px-8">
+      <summary className="cursor-pointer py-2 font-medium text-coffee-brown">
+        EMI calculator (optional) · Illustrative estimates only
+      </summary>
+      <p className="mt-2">
+        Adjust the amount and enter your own rate and repayment period. This example excludes fees and is not a financing offer or loan approval.
+      </p>
+      <div className="my-5 grid gap-3 sm:grid-cols-3">
+        {fields.map(({value,change,label},i) => (
+          <label key={label} className="text-sm font-medium">{label}
+            <input type="number" min={i===2?1:0} step={i===2?1:'any'} className="mt-1 block w-full rounded-xl border border-sand-beige bg-white p-3 text-base font-normal" value={value} onChange={e=>change(e.target.value)}/>
+          </label>
+        ))}
+      </div>
+      <output className="block text-sm font-medium text-coffee-brown">
+        {Number.isFinite(emi)
+          ? 'Illustrative monthly instalment ₹' + emi.toLocaleString('en-IN',{maximumFractionDigits:2})
+          : 'Enter an amount, annual rate and whole number of months.'}
+      </output>
+    </details>
+  );
 }

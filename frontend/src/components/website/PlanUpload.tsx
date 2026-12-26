@@ -28,7 +28,7 @@ async function sampleDrawing() {
     ctx.lineTo(endX, endY);
     ctx.stroke();
   }
-  ctx.font = '24px Arial';
+  ctx.font = '24px "Plus Jakarta Sans Variable", "Plus Jakarta Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Bedroom', 240, 220);
   ctx.fillText('Bedroom', 240, 600);

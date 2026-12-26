@@ -1,0 +1,46 @@
+.hero {
+  --plum:#491640;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#f9f4f0;
+  color:#301933;
+  font-family:var(--font-sans);
+  min-height:47vw;
+  display:grid;
+  align-items:start;
+}
+.room {object-fit:cover;object-position:center bottom;z-index:-2}
+.hero::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(90deg,#faf6f3f5 0%,#faf6f3db 19%,#faf6f387 34%,transparent 52%);
+}
+.copy {padding:clamp(28px,3.6vw,64px) 5.4vw 4vw}
+.kicker,.links,.links a {display:flex;align-items:center}
+.kicker {gap:16px;font-size:clamp(11px,.9vw,18px);font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--plum)}
+.kicker::after {content:"";height:1px;background:#c9976b;width:64px}
+.copy h1 {font:550 clamp(45px,4.65vw,108px)/1.01 var(--font-sans);letter-spacing:-.038em;margin:1.45vw 0;color:inherit}
+.copy em {color:var(--plum)}
+.copy p {max-width:max(32vw,355px);color:#493d42;font-size:clamp(15px,1.1vw,24px);line-height:1.6;margin:0}
+.links {gap:12px;margin-top:2vw;flex-wrap:wrap}
+.links a {justify-content:center;gap:10px;padding:0 1.5vw;min-height:max(46px,3.25vw);font-weight:600;font-size:max(13px,.96vw);border:1px solid var(--plum);border-radius:100px;color:var(--plum);background:#faf6f3de;transition:background .2s}
+.links a:first-child {background:var(--plum);color:white}
+.links a:hover {background:white}
+.links a:first-child:hover {background:#74265f}
+@media(max-width:1000px){
+  .hero::before {background:linear-gradient(90deg,#faf6f3 0%,#faf6f3ed 37%,transparent 72%)}
+}
+@media(max-width:760px){
+  .hero {padding-bottom:clamp(245px,58vw,400px)}
+  .hero .room {height:clamp(300px,72vw,485px)!important;top:auto!important;object-position:58% bottom}
+  .hero::before {background:linear-gradient(to bottom,#f9f4f0 calc(100% - clamp(245px,58vw,400px)),transparent calc(100% - clamp(165px,42vw,295px)))}
+  .copy {padding:24px 5% 0}
+  .copy h1 {font-size:clamp(31px,9.3vw,64px);margin:18px 0}
+  .copy p {max-width:32em}
+  .links a {flex:auto}
+  .links {margin-top:20px;gap:8px}
+  .links a {font-size:clamp(12px,3.2vw,16px);padding:0 12px;gap:5px}
+}

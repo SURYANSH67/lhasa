@@ -8,7 +8,7 @@
 }
 .page h1, .page h2, .scope aside h3 {
   color: var(--plum);
-  font-family: 'Times New Roman', serif;
+  font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -.035em;
   line-height: 1.04;
@@ -24,7 +24,7 @@
   inset: 0;
   background: linear-gradient(90deg,#fbefe5, #fbefe5ef 14%, transparent 46%);
 }
-.intro { width: 45%; padding-block: clamp(3.5rem, 5vw, 6rem); }
+.intro { width: 45%; padding-block: var(--section-space); }
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -36,8 +36,8 @@
 }
 .eyebrow::after { content: ''; height: 1px; width: 4rem; background: #c5a388; }
 .eyebrow:hover { text-decoration: underline; }
-.page h1 { font-size: clamp(3.4rem, 5.9vw, 6.5rem); line-height: .94; margin: 1rem 0 1.5rem; max-width: 12ch; }
-.intro p { font-size: clamp(1.05rem,1.32vw,1.35rem); max-width: 34ch; }
+.page h1 { font-size: var(--page-title); line-height: 1.04; margin: 1rem 0 1.5rem; max-width: 12ch; }
+.intro p { font-size: var(--page-intro); max-width: 34ch; }
 .buttons { display: flex; gap: .85rem; flex-wrap: wrap; }
 .intro .buttons { margin-top: 1.8rem; }
 .buttons a {
@@ -129,7 +129,7 @@
 @media (max-width: 52rem) {
   .hero { display: flex; flex-direction: column-reverse; }
   .intro { padding: 2rem 0 1rem; width: 100%; }
-  .page h1 { font-size: clamp(2.6rem,10vw,4.25rem); max-width: 100%; }
+  .page h1 { font-size: var(--page-title); max-width: 100%; }
   .intro p { max-width: 42ch; }
   .photo { position: relative; inset: auto; aspect-ratio: 2/1; }
   .photo::after { background: linear-gradient(#fbefe5,transparent 25%); }

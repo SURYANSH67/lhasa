@@ -1,5 +1,7 @@
 'use client';
 
+import { DetectCity } from '@/components/website/DetectCity';
+import s from './booking.module.css';
 import Image from 'next/image';
 import { submitDesign } from '@/lib/designSubmission';
 import React, { useState, useEffect } from 'react';
@@ -11,6 +13,7 @@ import {
   Check,
   User,
   MessageSquare,
+  ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -82,18 +85,19 @@ export default function ConsultationPage({ searchParams }: { searchParams: Promi
   };
 
   return (
-    <main className="min-h-screen bg-[#f5eef7] pb-16 sm:pb-20">
-      <section className="relative isolate min-h-[410px] overflow-hidden bg-[#eaddef] sm:min-h-[445px]">
-        <div className="absolute inset-0 z-0">
-          <Image fill sizes="100vw" fetchPriority="high" loading="eager" src="/hero-plum-luxury-4k.webp" alt="Lavender and plum luxury living room designed by Lhasa Interiors" className="h-full w-full object-cover object-center" />
+    <main className={s.page}>
+      <section className={s.hero}>
+        <div className={s.photo}>
+          <Image fill priority sizes="(max-width: 760px) 100vw, 52vw" src="/hero-sunlit-living-4k.webp" alt="" />
         </div>
-        <div className="absolute inset-0 z-10" style={{ background: 'linear-gradient(90deg, rgba(251,248,252,.99) 0%, rgba(251,248,252,.97) 30%, rgba(251,248,252,.88) 49%, rgba(251,248,252,.58) 66%, rgba(251,248,252,.12) 100%)' }} />
-        <div className="relative z-20 mx-auto max-w-7xl px-6 pb-24 pt-12 sm:px-10 sm:pb-28 sm:pt-16 lg:px-14">
-          <div className="max-w-xl">
-            <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#54145f] sm:text-[11px]">Personalized design consultation <span className="ml-3 inline-block w-10 align-middle border-t border-[#a98552]" /></p>
-            <h1 className="mt-4 max-w-lg font-serif text-4xl leading-[1.05] tracking-[-.04em] text-[#2d1733] sm:text-5xl lg:text-[3.5rem]">Book an architectural <span className="block font-normal text-[#54145f]">design session.</span></h1>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#4c3453]/85 sm:text-base">Meet our senior interior architects at our Greater Noida West studio, connect over a virtual 3D screen share, or schedule an in-person site measurement visit.</p>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[11px] text-[#4c3453]/90 sm:text-xs"><span className="inline-flex items-center gap-2"><CalendarIcon className="h-4 w-4 text-[#54145f]"/> Flexible slots</span><span className="hidden h-5 border-l border-[#a98552]/45 sm:block"/><span className="inline-flex items-center gap-2"><Video className="h-4 w-4 text-[#54145f]"/> Virtual or on-site</span><span className="hidden h-5 border-l border-[#a98552]/45 sm:block"/><span className="inline-flex items-center gap-2"><User className="h-4 w-4 text-[#54145f]"/> Expert architects</span></div>
+        <div className={s.copy}>
+          <p className="lhasa-home-kicker">Personalized design consultation</p>
+          <h1>Book an Architectural <em>Design Session</em></h1>
+          <p>Meet our senior interior architects at our Greater Noida West studio, connect over a virtual 3D screen share, or schedule an in-person site visit.</p>
+          <div className={s.features}>
+            <span><CalendarIcon />Flexible Slots</span>
+            <span><Video />Virtual Consultation</span>
+            <span><User />Expert Architects</span>
           </div>
         </div>
       </section>
@@ -119,45 +123,58 @@ export default function ConsultationPage({ searchParams }: { searchParams: Promi
           </div>
         </section>
       ) : (
-        <section className="relative z-10 mx-auto -mt-12 max-w-5xl px-4 sm:px-6">
-          <form onSubmit={handleBooking} className="overflow-hidden rounded-3xl border border-white/85 bg-[#fffdfa]/95 shadow-[0_24px_70px_-38px_rgba(62,39,24,.42)] backdrop-blur-xl">
+        <section className={s.panel} aria-label="Book a consultation">
+          <form onSubmit={handleBooking}>
+            <ol className={s.steps} aria-label="Booking progress">
+              {['Consultation Format', 'Date & Time', 'Project & Contact Details'].map((title, i) => (
+                <li key={title} aria-current={activeStep === i + 1 ? 'step' : undefined}>
+                  <span>{i + 1 < activeStep ? <Check size={18} aria-label="Completed" /> : i + 1}</span>
+                  {title}
+                </li>
+              ))}
+            </ol>
             {error && <div role="alert" className="px-6 pt-4 text-red-800">{error} {activeStep===2 && <button type="button" onClick={()=>{setError('');reload(n=>n+1);}}>Retry</button>}</div>}
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-b border-[#eee4d9] px-4 py-4 sm:gap-x-6 sm:px-8 sm:py-5">
-              {[{ number: 1, title: 'Consultation Format' }, { number: 2, title: 'Date & Time' }, { number: 3, title: 'Project & Contact Details' }].map(({ number, title }, index) => {
-                const complete = number < activeStep;
-                const current = activeStep === number;
-                return <React.Fragment key={number}><div className="flex items-center gap-2"><span className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold ${current ? 'border-[#6f4024] bg-[#754624] text-white shadow-md' : complete ? 'border-[#e8d7c5] bg-[#f5eadd] text-[#754624]' : 'border-[#e6ddd3] bg-[#faf7f2] text-[#76685d]'}`}>{complete && number === 1 && activeStep === 3 ? <Check className="h-4 w-4"/> : number}</span><span className={`text-[10px] sm:text-xs ${current ? 'font-semibold text-[#30231c]' : 'text-[#6b5d52]'}`}>{title}</span></div>{index < 2 && <span className="hidden w-8 border-t border-[#c8b6a5] sm:block sm:w-12"/>}</React.Fragment>;
-              })}
-            </div>
 
-            {activeStep === 1 ? <div className="space-y-5 px-5 py-5 sm:px-8 sm:py-6">
+            {activeStep === 1 ? <div className={s.body}>
               <section>
-                <h2 className="text-sm font-semibold text-[#30231c] sm:text-base">1. Select consultation format</h2>
-                <div className="mt-3 grid gap-3 md:grid-cols-3">
+                <h2>1. Select a consultation format</h2>
+                <div className={s.options}>
                   {[
                     { id: 'studio', title: 'Studio Visit', desc: 'Visit our Greater Noida West Experience Center. Explore material swatches and live kitchens.', icon: MapPin },
                     { id: 'video', title: 'Video Consultation', desc: 'A personal design session with screen sharing and a 3D floor plan review.', icon: Video },
                     { id: 'site', title: 'On-Site Visit', desc: 'In-person visit across Delhi NCR for measurements and a space review.', icon: Home },
-                  ].map((item) => { const Icon = item.icon; const selected = consultType === item.id; return <button key={item.id} type="button" onClick={() => setConsultType(item.id as typeof consultType)} aria-pressed={selected} className={`relative flex min-h-[112px] items-start gap-3 rounded-2xl border p-4 text-left transition duration-200 ${selected ? 'border-[#8a5734] bg-[#fbf3e9] shadow-[0_8px_22px_-18px_rgba(62,39,24,.6)] ring-1 ring-[#8a5734]/15' : 'border-[#e5dbcf] bg-white/55 hover:border-[#c9a98b] hover:bg-[#fdfaf6]'}`}><Icon className="mt-0.5 h-6 w-6 shrink-0 text-[#754624]" strokeWidth={1.7}/><span className="min-w-0"><strong className="block text-xs font-semibold text-[#30231c] sm:text-sm">{item.title}</strong><span className="mt-1.5 block text-[10px] leading-relaxed text-[#5c4e44]/80 sm:text-[11px]">{item.desc}</span></span><span className={`absolute right-3 top-3 flex h-4 w-4 items-center justify-center rounded-full border ${selected ? 'border-[#754624] bg-[#754624] text-white' : 'border-[#b8a797] bg-white/60'}`}>{selected && <Check className="h-2.5 w-2.5"/>}</span></button>; })}
+                  ].map(({ id, title, desc, icon: Icon }) => (
+                    <button key={id} type="button" onClick={() => setConsultType(id as typeof consultType)}
+                      aria-pressed={consultType === id}>
+                      <Icon strokeWidth={1.6} aria-hidden />
+                      <span><strong>{title}</strong>{desc}</span>
+                      <span className={s.check}>{consultType === id && <Check size={14} aria-hidden />}</span>
+                    </button>
+                  ))}
                 </div>
               </section>
-
-              <div className="flex flex-col gap-3 border-t border-[#eee4d9] pt-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-center gap-2 text-[10px] leading-relaxed text-[#5c4e44]/75"><ShieldCheck className="h-4 w-4 shrink-0 text-[#8a5a3c]"/>Complimentary first consultation · no commitment required.</div><button type="button" onClick={() => setActiveStep(2)} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#754624] px-5 py-3 text-xs font-semibold text-white shadow-[0_12px_24px_-16px_rgba(62,39,24,.7)] transition hover:bg-[#50311f]">Next: Date &amp; Time <span aria-hidden="true">→</span></button></div>
-            </div> : activeStep === 2 ? <div className="space-y-5 px-5 py-5 sm:px-8 sm:py-6">
+              <div className={s.actions}>
+                <p><ShieldCheck strokeWidth={1.5} />Complimentary first consultation. No commitment required.</p>
+                <button type="button" onClick={() => setActiveStep(2)}>Next: Date &amp; Time <ArrowRight size={18} /></button>
+              </div>
+            </div> : activeStep === 2 ? <div className={s.body}>
               <section>
-                <h2 className="text-sm font-semibold text-[#30231c] sm:text-base">2. Select a date &amp; convenient time</h2>
+                <h2>2. Select a date &amp; convenient time</h2>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Preferred date<input type="date" value={selectedDate} min={minimumDate} onChange={(e) => {setSelectedDate(e.target.value);setError('');}} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-2.5 text-xs text-[#30231c] outline-none transition focus:border-[#9b6d43] focus:ring-2 focus:ring-[#9b6d43]/10"/></label>
+                  <div>
                   <label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">{consultType === 'site' ? 'Site city' : 'Property city'}<select value={formData.city} onChange={(e) => setFormData({ ...formData, city: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-2.5 text-xs text-[#30231c] outline-none transition focus:border-[#9b6d43] focus:ring-2 focus:ring-[#9b6d43]/10"><option>Noida / Greater Noida</option><option>Delhi</option><option>Gurugram</option><option>Ghaziabad</option><option>Faridabad</option>{consultType !== 'site' && <option>Online Worldwide</option>}</select></label>
+                    <DetectCity value={formData.city} noidaLabel="Noida / Greater Noida" onCity={city => setFormData(prev => ({ ...prev, city }))} />
+                  </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   <p className="col-span-full text-sm" role="status">{loading ? 'Checking availability…' : slots.length ? 'Available times (IST)' : 'No available times. Choose another date.'}</p>
                   {slots.map((slot) => <button key={slot} type="button" onClick={() =>  {setSelectedSlot(slot);setError('');}} aria-pressed={selectedSlot === slot} className={`rounded-xl border px-2.5 py-2.5 text-[10px] font-medium transition sm:text-xs ${selectedSlot === slot ? 'border-[#754624] bg-[#754624] text-white shadow-[0_7px_18px_-12px_rgba(62,39,24,.8)]' : 'border-[#e6d8c9] bg-[#f9f2e9] text-[#48382c] hover:border-[#b98f6a] hover:bg-[#f6eadb]'}`}>{slot}</button>)}
                 </div>
               </section>
-              <div className="flex flex-col-reverse gap-3 border-t border-[#eee4d9] pt-4 sm:flex-row sm:items-center sm:justify-between"><button type="button" onClick={() => setActiveStep(1)} className="rounded-full border border-[#cdb9a7] px-5 py-3 text-xs font-medium text-[#754624] transition hover:bg-[#f8f2ea]">← Back to format</button><button type="button" disabled={loading || !selectedSlot} onClick={() => setActiveStep(3)} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#754624] px-5 py-3 text-xs font-semibold text-white shadow-[0_12px_24px_-16px_rgba(62,39,24,.7)] transition hover:bg-[#50311f]">Next: Project &amp; Contact Details <span aria-hidden="true">→</span></button></div>
-            </div> : <div className="space-y-5 px-5 py-5 sm:px-8 sm:py-6">
-              <div><h2 className="text-sm font-semibold text-[#30231c] sm:text-base">3. Project &amp; contact details</h2><p className="mt-1 text-xs text-[#5c4e44]/70">Share a few details so our architect can prepare for your session.</p></div>
+              <div className={s.actions}><button type="button" onClick={() => setActiveStep(1)} disabled={saving} className="rounded-full border border-[#cdb9a7] px-5 py-3 text-xs font-medium text-[#754624] transition hover:bg-[#f8f2ea]">← Back to format</button><button type="button" disabled={loading || !selectedSlot} onClick={() => setActiveStep(3)} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#754624] px-5 py-3 text-xs font-semibold text-white shadow-[0_12px_24px_-16px_rgba(62,39,24,.7)] transition hover:bg-[#50311f]">Next: Project &amp; Contact Details <span aria-hidden="true">→</span></button></div>
+            </div> : <div className={s.body}>
+              <div><h2>3. Project &amp; contact details</h2><p className="mt-1 text-xs text-[#5c4e44]/70">Share a few details so our architect can prepare for your session.</p></div>
               <div className="grid gap-3 sm:grid-cols-2"><label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Full name *<input type="text" required autoComplete="name" minLength={2} placeholder="Your full name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-3 text-xs outline-none focus:border-[#9b6d43]"/></label><label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Mobile phone *<input type="tel" required autoComplete="tel" inputMode="tel" minLength={7} maxLength={18} pattern="[+]?(?:[ \(\)\-]*[0-9]){7,15}" title="Enter a valid phone number, including country code if needed." placeholder="WhatsApp-enabled number" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-3 text-xs outline-none focus:border-[#9b6d43]"/></label><label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Approximate area<input type="number" min="100" placeholder="Area in sq.ft. (optional)" value={formData.area} onChange={(e) => setFormData({ ...formData, area: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-3 text-xs outline-none focus:border-[#9b6d43]"/></label><label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Project budget<select value={formData.budget} onChange={(e) => setFormData({ ...formData, budget: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-3 text-xs outline-none focus:border-[#9b6d43]"><option value="">Choose a budget (optional)</option><option>Under ₹10 lakh</option><option>₹10–20 lakh</option><option>₹20–40 lakh</option><option>₹40 lakh+</option><option>Not decided yet</option></select></label><label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Email address<input type="email" autoComplete="email" placeholder="Email (optional)" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-3 text-xs outline-none focus:border-[#9b6d43]"/></label><label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Property type<input type="text" placeholder="e.g. 3BHK apartment" value={formData.propertyType} onChange={(e) => setFormData({ ...formData, propertyType: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-3 text-xs outline-none focus:border-[#9b6d43]"/></label></div>
               <label className="block text-[10px] font-medium text-[#5c4e44] sm:text-xs">Project notes<textarea rows={3} placeholder="Design preferences, Vastu questions, or priorities (optional)" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} className="mt-1.5 w-full rounded-xl border border-[#dfd3c7] bg-white/75 px-3.5 py-3 text-xs outline-none focus:border-[#9b6d43]"/></label>
               <div className="space-y-1 text-sm">
@@ -168,7 +185,7 @@ export default function ConsultationPage({ searchParams }: { searchParams: Promi
                 {planFile && <p className="break-all">{planFile.name} <button type="button" className="underline" onClick={()=>setPlanFile(null)}>Remove</button></p>}
               </div>
               <div className="space-y-2 rounded-2xl border border-[#eadfd3] bg-[#f8f2ea] p-4 text-[10px] leading-relaxed text-[#5c4e44]/85 sm:text-xs"><label className="flex items-start gap-2.5"><input type="checkbox" checked={whatsappConsent} onChange={(event) => setWhatsappConsent(event.target.checked)} className="mt-0.5 accent-[#603B27]"/><span>I agree to receive consultation confirmations and project updates on WhatsApp. I can opt out at any time.</span></label>{formData.email && <label className="flex items-start gap-2.5"><input type="checkbox" checked={emailConsent} onChange={(event) => setEmailConsent(event.target.checked)} className="mt-0.5 accent-[#603B27]"/><span>I agree to receive consultation confirmations and project updates by email. I can opt out at any time.</span></label>}</div>
-              <div className="flex flex-col-reverse gap-3 border-t border-[#eee4d9] pt-4 sm:flex-row sm:items-center sm:justify-between"><button type="button" onClick={() => setActiveStep(2)} className="rounded-full border border-[#cdb9a7] px-5 py-3 text-xs font-medium text-[#754624] transition hover:bg-[#f8f2ea]">← Back to date &amp; time</button><button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#754624] px-5 py-3 text-xs font-semibold text-white shadow-[0_12px_24px_-16px_rgba(62,39,24,.7)] transition hover:bg-[#50311f]">{saving ? 'Saving…' : 'Confirm appointment'} <span aria-hidden="true">↗</span></button></div>
+              <div className={s.actions}><button type="button" onClick={() => setActiveStep(2)} disabled={saving} className="rounded-full border border-[#cdb9a7] px-5 py-3 text-xs font-medium text-[#754624] transition hover:bg-[#f8f2ea]">← Back to date &amp; time</button><button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#754624] px-5 py-3 text-xs font-semibold text-white shadow-[0_12px_24px_-16px_rgba(62,39,24,.7)] transition hover:bg-[#50311f]">{saving ? 'Saving…' : 'Confirm appointment'} <span aria-hidden="true">↗</span></button></div>
             </div>}
           </form>
         </section>

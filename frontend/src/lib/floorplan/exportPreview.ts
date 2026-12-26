@@ -19,7 +19,7 @@ export async function planSnapshot(svg: SVGSVGElement, width: number, height: nu
   copy.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
   copy.removeAttribute('class');
   copy.querySelector('[data-source-plan]')?.remove();
-  copy.querySelectorAll('text').forEach(label => label.setAttribute('font-family', 'Arial'));
+  copy.querySelectorAll('text').forEach(label => label.setAttribute('font-family', '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", sans-serif'));
   const assets = new Map<string, Promise<string>>();
   await Promise.all(Array.from(copy.querySelectorAll('image'), async node => {
     const url = node.href.baseVal;
@@ -44,7 +44,7 @@ export function downloadPreview(source: HTMLImageElement | HTMLCanvasElement, na
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(source, 0, 0);
   ctx.fillStyle = '#48153f';
-  ctx.font = Math.round(footer * .36) + 'px Arial';
+  ctx.font = Math.round(footer * .36) + 'px "Plus Jakarta Sans Variable", "Plus Jakarta Sans", sans-serif';
   ctx.fillText('Lhasa Interiors  ·  ' + name + '  ·  Concept preview', footer*.4, height + footer*.63, canvas.width-footer*.8);
   const link = document.createElement('a');
   link.download = (name || 'Lhasa') + (three ? '-3D.png' : '-2D.png');

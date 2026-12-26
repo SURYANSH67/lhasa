@@ -1,3 +1,5 @@
+import { callbackBudgets, mobileDigits } from '@/lib/callback';
+import { propertyTypes } from '@/lib/consultationDetails';
 import { EnquiryLimit } from '@/lib/enquiryGuard';
 import { saveContactLead } from '@/lib/contactLead';
 import { NextRequest, NextResponse } from 'next/server';
@@ -43,11 +45,21 @@ export async function POST(request: NextRequest) {
   if (data.website) return NextResponse.json({ok:true});
   const field = (name: string) => typeof data[name] === 'string' ? (data[name] as string).trim() : '';
   const name = field('name');
-  const phone = field('phone');
-  const email = field('email');
+  const callback = data.kind === 'callback';
+  const phone = callback ? mobileDigits(field('phone')) : field('phone');
+  const email = callback ? '' : field('email');
   const city = field('city');
-  const message = field('message');
-  if (!name || /[\x00-\x1f\x7f]/.test(name+phone+email) || name.length > 100 || !/^\+?[\d\s()-]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 7 ||
+  const propertyType = field('propertyType');
+  const budget = field('budget');
+  let message = field('message');
+  if (callback) {
+    if (!name || name.length > 100 || !city || city.length > 120 || /[\x00-\x1f\x7f]/.test(name + city) ||
+        !/^[6-9]\d{9}$/.test(phone) || !propertyTypes.includes(propertyType) ||
+        (budget && !callbackBudgets.includes(budget))) {
+      return reply('Check your name, Indian mobile number, location, property type and budget.', 400);
+    }
+    message = `Callback requested for ${propertyType}. Estimated budget: ${budget || 'Not specified'}.`;
+  } else if (!name || /[\x00-\x1f\x7f]/.test(name+phone+email) || name.length > 100 || !/^\+?[\d\s()-]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 7 ||
       email.length > 190 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       !locations.has(city) || !message || message.length > 4000) {
     return reply('Please check your name, phone, email, location and message.', 400);
@@ -56,7 +68,7 @@ export async function POST(request: NextRequest) {
   let leadId: string | undefined;
   if (process.env.MYSQL_URL) {
     try {
-      leadId = await saveContactLead({ name, phone, email, city, message });
+      leadId = await saveContactLead({ name, phone, email, city, message, callback: callback ? { propertyType, budget } : undefined });
       if(!leadId) return NextResponse.json({ok:true});
     } catch (error) {
       if(error instanceof EnquiryLimit) return reply(error.message,429);
@@ -72,8 +84,8 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from, to: [to], reply_to: email,
-        subject: 'New interior design enquiry',
+        from, to: [to], reply_to: email || undefined,
+        subject: callback ? 'New callback request' : 'New interior design enquiry',
         text: `Name: ${name}\nPhone: ${phone}\nEmail: ${email}\nLocation: ${city}\n\nMessage:\n${message}`,
       }),
       signal: AbortSignal.timeout(10000),

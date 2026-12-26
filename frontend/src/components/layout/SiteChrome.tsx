@@ -7,6 +7,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppFloat } from './WhatsAppFloat';
 import { SiteChatbot } from './SiteChatbot';
+import { LuxuryIntro } from '@/components/website/LuxuryIntro';
 
 function PublicPageScroll() {
   const pathname = usePathname();
@@ -40,10 +41,14 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [reducedMotion, setReducedMotion] = useState(false);
   const isStudio = pathname.startsWith('/studio/');
+  const [showIntro, setShowIntro] = useState(() => !pathname.startsWith('/studio'));
   const isAuth = ['/studio/login', '/studio/register', '/studio/forgot-password'].includes(pathname);
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(query.matches);
+    const update = () => {
+      setReducedMotion(query.matches);
+      if (query.matches) setShowIntro(false);
+    };
     update();
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
@@ -55,6 +60,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   if (isAuth) return <>{children}</>;
   const page = <>
+    {showIntro && !isStudio && <LuxuryIntro onFinish={() => setShowIntro(false)} />}
     {!isStudio && <PublicPageScroll />}
     <Navbar />
     <div className={isStudio ? 'flex-1 flex flex-col' : 'public-site-theme flex-1 flex flex-col'}>{children}</div>

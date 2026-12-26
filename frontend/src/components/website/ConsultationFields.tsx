@@ -1,3 +1,4 @@
+import { DetectCity } from '@/components/website/DetectCity';
 import { indiaDate, propertyTypes, modes, type Details } from '@/lib/consultationDetails';
 export default function ConsultationFields({
   details: d,
@@ -43,7 +44,7 @@ export default function ConsultationFields({
         {' '}
         {input('email', 'Email address', 'email')}
         <div className="grid grid-cols-2 gap-3">
-          {input('city', 'City')}
+          <div>{input('city', 'City')}<DetectCity value={d.city} onCity={city => set('city', city)} /></div>
           {input('pin', 'PIN code')}
         </div>
       </>

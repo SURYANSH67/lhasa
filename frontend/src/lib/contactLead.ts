@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { ensureStudioSchema } from './studioDb';
 import { getVastuPool } from './vastuDb';
 
-type Contact = { name: string; phone: string; email: string; city: string; message: string };
+type Contact = { name: string; phone: string; email: string; city: string; message: string; callback?: { propertyType: string; budget: string } };
 
-export async function saveContactLead({ name, phone, email, city, message }: Contact) {
+export async function saveContactLead({ name, phone, email, city, message, callback }: Contact) {
   await ensureStudioSchema();
   const db = await getVastuPool().getConnection();
   const customer = randomUUID();
@@ -23,8 +23,10 @@ export async function saveContactLead({ name, phone, email, city, message }: Con
       [customer, name, phone, email, city]
     );
     await db.execute(
-      'INSERT INTO lhasa_leads (id,customer_id,status,source,payload,created_at,updated_at) VALUES (?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))',
-      [lead, customer, 'New', 'Website contact', JSON.stringify({ message })]
+      'INSERT INTO lhasa_leads (id,customer_id,status,source,budget,project_type,payload,created_at,updated_at) VALUES (?,?,?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))',
+      [lead, customer, 'New', callback ? 'Homepage callback' : 'Website contact',
+        callback?.budget ?? '', callback?.propertyType ?? '',
+        JSON.stringify({ message, crm: callback && { propertyType: callback.propertyType } })]
     );
     await db.execute(
       'INSERT INTO lhasa_lead_activities (id,lead_id,event_type,created_at) VALUES (?,?,?,UTC_TIMESTAMP(3))',

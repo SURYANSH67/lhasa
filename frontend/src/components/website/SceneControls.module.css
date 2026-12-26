@@ -15,7 +15,7 @@
   color: #40183c;
   border-radius: 18px;
   box-shadow: 0 3px 18px #27112430;
-  font: 600 14px/1.25 system-ui, sans-serif;
+  font: 600 14px/1.25 var(--font-sans);
 }
 .bar { top: 8px; max-height: 65%; overflow: auto; }
 .steps { bottom: 16px; }
