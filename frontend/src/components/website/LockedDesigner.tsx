@@ -12,7 +12,7 @@ import { appendSavedVersion, commitHistory, redoHistory, undoHistory } from '@/l
 import { residential, resolveResidentialTheme } from '@/lib/floorplan/residential';
 import { useMemo, useEffect, useRef, useState } from 'react';
 import ui from './Designer.module.css';
-import { Undo2, Redo2, Sofa, Palette, Lightbulb, Frame, LayoutGrid, Box, Search, ChevronDown, Plus, Minus, Maximize, Minimize, Navigation, Scan, House, Pencil, Hand } from 'lucide-react';
+import { Undo2, Redo2, Sofa, Palette, Lightbulb, Frame, LayoutGrid, Box, Search, ChevronDown, Plus, Minus, PanelRightClose, PanelRightOpen, Navigation, RotateCcw, House, Pencil, Hand } from 'lucide-react';
 import type { InferenceResult } from '@/lib/floorplan/model';
 import { previewScale, metres, printedSize } from '@/lib/floorplan/scale';
 import { detectFurniture } from '@/lib/floorplan/detect';
@@ -119,6 +119,13 @@ export default function LockedDesigner({
   ] as const;
   const section = rail.find(([name])=>name===category)?.[0] ?? 'Furniture';
   const full = tool === 'Full plan';
+  const activeTool = tool === 'Furniture' ? section : tool;
+  function toggleTool(name: typeof rail[number][0] | 'Edit') {
+    if (activeTool === name) return setTool('Full plan');
+    if (name === 'Edit') return setTool('Edit');
+    if (section !== name) group(name === 'Furniture' ? 'All' : name);
+    setTool('Furniture');
+  }
   const changes = suggested.items.filter((piece, k) => piece !== d.items[k]);
   function switchMode(next: typeof mode) {
     display(next);
@@ -911,16 +918,16 @@ export default function LockedDesigner({
           <div className={ui.workspace} data-full={full}>
             <nav className={ui.rail} aria-label="Design tools">
               {rail.map(([name,Icon])=>(
-                <button type="button" key={name} aria-pressed={tool==='Furniture' && section===name}
-                  onClick={()=>{group(name==='Furniture'?'All':name);setTool('Furniture')}}>
+                <button type="button" key={name} aria-expanded={activeTool === name}
+                  onClick={() => toggleTool(name)}>
                   <Icon/>{name}
                 </button>
               ))}
-              <button type="button" aria-pressed={tool==='Edit'} onClick={()=>setTool('Edit')}><Pencil/>Edit</button>
+              <button type="button" aria-expanded={tool === 'Edit'} onClick={() => toggleTool('Edit')}><Pencil/>Edit</button>
             </nav>
             <aside data-lenis-prevent="" tabIndex={0} hidden={tool !== 'Furniture'} className={ui.library}>
               <button type="button" className={ui.title} onClick={()=>setTool('Full plan')} aria-label="Hide library">
-                <Sofa size={23}/>{section}<ChevronDown size={17} className="ml-auto"/>
+                <span>{section}</span><ChevronDown size={17} className="ml-auto"/>
               </button>
               <label className={ui.search}><Search size={16}/>
                 <input type="search" aria-label="Search all furniture" placeholder="Search furniture…"
@@ -1001,12 +1008,12 @@ export default function LockedDesigner({
             >
               {!three && <>
                 <div className={ui.zoom}>
-                  <button type="button" aria-label="Fit plan" onClick={()=>{hand(false);magnify(1);move([0,0]);}}><Scan/></button>
+                  <button type="button" title="Reset zoom and centre plan" aria-label="Fit plan" className={ui.fit} onClick={()=>{hand(false);magnify(1);move([0,0]);}}><RotateCcw/>Fit</button>
                   {(zoom>1 || pan) && !adjust && !ruler && <button type="button" aria-label="Pan plan" aria-pressed={pan}
                     className={pan?'bg-[#591848] text-white':''} onClick={()=>hand(!pan)}><Hand/></button>}
                   <button type="button" aria-label="Zoom in" disabled={zoom>=8} onClick={()=>magnify(Math.min(8,zoom*1.3))}><Plus/></button>
                   <button type="button" aria-label="Zoom out" disabled={zoom<=1} onClick={()=>magnify(Math.max(1,zoom/1.3))}><Minus/></button>
-                  <button type="button" aria-label={full?'Show library':'Full plan'} onClick={()=>setTool(full?'Furniture':'Full plan')}>{full?<Minimize/>:<Maximize/>}</button>
+                  <button type="button" title={full?'Show library':'Hide tools'} aria-label={full?'Show library':'Hide tools'} aria-expanded={!full} onClick={()=>setTool(full?'Furniture':'Full plan')}>{full?<PanelRightOpen/>:<PanelRightClose/>}</button>
                 </div>
                 {['Top','Right','Bottom','Left'].includes(north) && <div className={ui.compass} aria-label={'North on '+north}>
                   N<Navigation size={19} fill="currentColor" style={{transform:'rotate('+(['Top','Right','Bottom','Left'].indexOf(north)*90-45)+'deg)'}}/>
@@ -1259,9 +1266,9 @@ export default function LockedDesigner({
                 </svg>
               )}
             </div>
-            <aside ref={editPanel} aria-label="Room and item settings" data-lenis-prevent="" tabIndex={0} hidden={tool !== 'Edit'} className="space-y-3 rounded-xl bg-[#f9f6f0] p-3 max-h-[65svh] overflow-auto">
+            <aside ref={editPanel} aria-label="Room and item settings" data-lenis-prevent="" tabIndex={0} hidden={tool !== 'Edit'} className="space-y-2">
               <button type="button" className={ui.title} onClick={()=>setTool('Full plan')}>
-                <Pencil size={18}/>{item?'Edit item':'Room finishes'}<ChevronDown size={16} className="ml-auto"/>
+                {item?'Edit item':'Room finishes'}<ChevronDown size={16} className="ml-auto"/>
               </button>
               {d.items.length > 0 && (
                 <select
@@ -1370,28 +1377,30 @@ export default function LockedDesigner({
                       ))}
                     </select>
                   </label>
-                  {(['w', 'd', 'h', 'angle'] as const).map((k, n) => (
-                    <label key={k} className="block">
-                      {['Width (m)', 'Depth (m)', 'Height (m)', 'Rotation (°)'][n]}
-                      <input
-                        key={item.id + item[k]}
-                        className={field}
-                        type="number"
-                        step={n === 3 ? 15 : 0.01}
-                        defaultValue={item[k]}
-                        onBlur={(e) => {
-                          change({ ...item, [k]: Number(e.target.value) });
-                          e.target.value = String(item[k]);
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            e.currentTarget.blur();
-                          }
-                        }}
-                      />
-                    </label>
-                  ))}
+                  <div className="grid grid-cols-2 gap-2">
+                    {(['w', 'd', 'h', 'angle'] as const).map((k, n) => (
+                      <label key={k} className="block">
+                        {['Width (m)', 'Depth (m)', 'Height (m)', 'Rotation (°)'][n]}
+                        <input
+                          key={item.id + item[k]}
+                          className={field}
+                          type="number"
+                          step={n === 3 ? 15 : 0.01}
+                          defaultValue={item[k]}
+                          onBlur={(e) => {
+                            change({ ...item, [k]: Number(e.target.value) });
+                            e.target.value = String(item[k]);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              e.currentTarget.blur();
+                            }
+                          }}
+                        />
+                      </label>
+                    ))}
+                  </div>
                   <label className="flex justify-between">
                     Colour
                     <input

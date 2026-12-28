@@ -1,3 +1,5 @@
+import { merge } from './corrections';
+import { pointSegDist } from './vectorize';
 import { inside } from './interiors';
 import type { Geometry, Pt, Room } from './types';
 
@@ -78,4 +80,36 @@ export function completeBalcony(g:Geometry,room:Room):Room {
     [other.centroid,...other.polygon].some(p=>inside(p,polygon)))) return room;
   return {...room,polygon,area_px:area,area_m2:g.px_per_meter?area/g.px_per_meter**2:null,
     centroid:[(r+l)/2,(bottom+t)/2]};
+}
+
+
+// A bathtub rim can split a labelled bathroom into two polygons. Only join a
+// shallow, unnamed recess across a floating line with no structural connections.
+export function joinBathRecesses(g: Geometry): Geometry {
+  for (const wall of g.walls) {
+    if (wall.exterior || g.openings.some(o => o.wall_id === wall.id)) continue;
+    const {p1, p2, thickness: t} = wall;
+    const length = Math.hypot(p2[0]-p1[0], p2[1]-p1[1]);
+    if (length < 5*t || length > 18*t || [p1,p2].some(p =>
+      g.walls.some(w => w !== wall && pointSegDist(p,w.p1,w.p2) < 1.5*t))) continue;
+    const probe = (sign: number): Pt => [
+      (p1[0]+p2[0])/2 + sign*2*t*(p2[1]-p1[1])/length,
+      (p1[1]+p2[1])/2 - sign*2*t*(p2[0]-p1[0])/length,
+    ];
+    const adjacent = [-1,1].map(sign => g.rooms.find(r => inside(probe(sign),r.polygon)));
+    const bath = adjacent.find(r => r && /bathroom/i.test(r.label));
+    const recess = adjacent.find(r => r?.label === 'room');
+    if (!bath || !recess || recess.area_px > bath.area_px*.5 || recess.holes.length) continue;
+    const axis = Math.abs(p2[0]-p1[0]) > Math.abs(p2[1]-p1[1]) ? 0 : 1;
+    const span = (k:number) => {
+      const values = recess.polygon.map(p => p[k]);
+      return Math.max(...values)-Math.min(...values);
+    };
+    if (span(axis) < length || span(axis) > 2*length || span(1-axis) > .55*span(axis)) continue;
+    try {
+      const joined = merge(g, bath, recess);
+      g = {...joined, walls: joined.walls.filter(w => w !== wall)};
+    } catch { /* Keep the original boundaries if joining would overlap another space. */ }
+  }
+  return g;
 }

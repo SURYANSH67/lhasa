@@ -42,10 +42,12 @@
 .bar .primary, .steps .primary { background: #501747; color: white; border-color: #501747; }
 .bar .primary:hover, .steps .primary:hover { background: #702665; }
 .steps button { min-width: 112px; min-height: 48px; }
-.bar .more { display: none; }
-@container (max-width: 890px) {
-  .bar .more { display: inline-flex; }
-  .bar[data-expanded="false"] .extra { display: none; }
+.bar[data-expanded="false"] .extra { display: none; }
+@container (min-width: 561px) {
+  .bar { padding:5px; gap:4px; font-size:13px; border-radius:15px; }
+  .bar button, .bar label, .bar > select { min-height:38px; padding:0 10px; gap:5px; }
+  .bar svg { width:16px; height:16px; }
+
 }
 @container (max-width: 560px) {
   .bar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; font-size: 13px; }

@@ -1,4 +1,7 @@
-import { completeBalcony, passages } from './gaps';
+import { enhanceScan } from './contrast';
+import { completeBalcony, joinBathRecesses, passages } from './gaps';
+import { refineDoors } from './doorRecognition';
+import { recoverLabelledRooms } from './faintRooms';
 import { metres } from './scale';
 import { components } from './vectorize';
 import { pointSegDist } from './vectorize';
@@ -139,6 +142,12 @@ export async function recogniseLabels(img: HTMLImageElement, g: Geometry, server
   ctx.drawImage(img, 0, 0, w, h);
   const pixels = ctx.getImageData(0, 0, w, h),
     bin = new Uint8Array(w * h);
+  if (!server) enhanceScan(pixels.data, w, h, w);
+  const gray = new Uint8Array(w*h);
+  for (let i = 0; i < gray.length; i++) {
+    const k = i*4;
+    gray[i] = Math.round(.299*pixels.data[k]+.587*pixels.data[k+1]+.114*pixels.data[k+2]);
+  }
   for (let i = 0; i < bin.length; i++) bin[i] = Number(pixels.data[i * 4 + 1] < 110);
   // Isolate letter-sized components from long dimension lines, walls and furniture strokes.
   const { labels, areas, count } = components(bin, w, h, 8);
@@ -220,8 +229,9 @@ export async function recogniseLabels(img: HTMLImageElement, g: Geometry, server
         }
       }
     }
-    const result = readLabels(g, lines, g.width / w, g.height / h, server);
-    if (server) return result;
+    const labelled = readLabels(g, lines, g.width / w, g.height / h, server);
+    if (server) return labelled;
+    const result = refineDoors(labelled, gray, w, h);
     const gaps = passages(result);
     for (const gap of gaps.slice(0, 6)) {
       // Read vertical labels across the centre strip, clear of doors and dimensions.
@@ -242,7 +252,13 @@ export async function recogniseLabels(img: HTMLImageElement, g: Geometry, server
       const word = await worker.recognize(crop).catch(()=>null);
       if (/^[li][o0]\s*bb[yv]$/i.test(word?.data.text.trim() || '')) gap.label = 'Lobby';
     }
-    return {...result, rooms: [...result.rooms.map(room=>completeBalcony(result,room)), ...gaps]};
+    const draft = joinBathRecesses({...result, rooms: [...result.rooms.map(room=>completeBalcony(result,room)), ...gaps]});
+    const hints = lines.flatMap(({text, bbox}) => {
+      const name = names.find(([re]) => re.test(text.toLowerCase()))?.[1];
+      const position: Pt = [(bbox.x0+bbox.x1)*g.width/(2*w), (bbox.y0+bbox.y1)*g.height/(2*h)];
+      return name ? [{name,position}] : [];
+    });
+    return recoverLabelledRooms(draft,gray,w,h,hints);
   } finally {
     await worker.terminate();
   }

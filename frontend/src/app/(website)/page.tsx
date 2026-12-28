@@ -1,3 +1,5 @@
+import { WorkTour } from '@/components/website/WorkTour';
+import { TrustStats } from '@/components/website/TrustStats';
 import { ToolsSection } from '@/components/website/ToolsSection';
 import { PublicScrollReveals } from '@/components/layout/PublicScrollReveals';
 import { EditorialHero } from '@/components/website/EditorialHero';
@@ -20,6 +22,8 @@ export default function HomePage() {
     <main id="home-content" tabIndex={-1} className="flex-1 bg-soft-cream">
       <PublicScrollReveals />
       <EditorialHero />
+      <WorkTour />
+      <TrustStats />
       <SelectedProjectsRow />
       <ServicesShowcase />
       <StudioStory />

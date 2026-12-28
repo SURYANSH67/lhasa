@@ -81,7 +81,7 @@ export async function rasterizePlan(file: File): Promise<{ image: HTMLImageEleme
   const image = new Image();
   image.decoding = "async";
   image.src = previewUrl;
-  await image.decode().catch(() => { throw new Error("This plan image could not be opened. Try another JPG, PNG or WebP."); });
+  await image.decode().catch(() => { throw new Error("This plan image could not be opened. Try another JPG or WebP."); });
   if (image.naturalWidth * image.naturalHeight > MAX_PIXELS) {
     if (file.type !== "application/pdf") URL.revokeObjectURL(previewUrl);
     throw new Error("This plan image is too large to process. Choose an image under 40 megapixels.");

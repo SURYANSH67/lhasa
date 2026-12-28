@@ -524,35 +524,34 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  #home-content [data-scroll-reveal="pending"] {
-    opacity: 0;
-    translate: 0 clamp(22px, 3vw, 42px);
+  @keyframes section-rise {
+    from { opacity: 0; translate: 0 var(--rise-distance); }
+    to { opacity: 1; translate: 0 0; }
   }
 
-  #home-content [data-scroll-reveal="visible"] {
-    transition: opacity 580ms ease-out, translate 820ms cubic-bezier(.2,.75,.25,1);
-    transition-delay: var(--entrance-delay, 0ms);
+  [data-scroll-reveal] {
+    --rise-distance: clamp(20px, 2.5vw, 36px);
+    animation-duration: 720ms;
   }
 
-  #home-content [data-scroll-reveal]:focus-within {
-    opacity: 1;
-    translate: none;
-    transition: none;
+  [data-scroll-reveal="pending"] { opacity: 0; }
+  [data-scroll-reveal]:not([data-scroll-reveal="pending"]) {
+    animation-name: section-rise;
+    animation-timing-function: cubic-bezier(.2,.75,.25,1);
+    animation-fill-mode: backwards;
   }
 
-  #home-content :is(.lhasa-project-rotation, .services-showcase, #why-lhasa, #faq header + div) {
-    --entrance-delay: 80ms;
+  [data-scroll-reveal="1"] { animation-delay: 55ms; }
+  [data-scroll-reveal="2"] { animation-delay: 110ms; }
+  [data-scroll-reveal="3"] { animation-delay: 165ms; }
+  [data-scroll-reveal="4"] { animation-delay: 220ms; }
+
+  :is(#faq, #studio-stats, .site-footer) [data-scroll-reveal] {
+    --rise-distance: 16px;
+    animation-duration: 560ms;
   }
 
-  #home-content #about > .site-width > :first-child img {
-    transition: scale 1.1s cubic-bezier(.2,.75,.25,1);
-  }
-  #home-content #about [data-scroll-reveal="pending"] img { scale: 1.055; }
-
-  @media (min-width: 768px) {
-    #home-content :is(dl > div, #process li, #explore-tools > a, #consultation-cta .site-width > *):nth-child(2) { --entrance-delay: 80ms; }
-    #home-content :is(dl > div, #process li, #consultation-cta .site-width > *):nth-child(3) { --entrance-delay: 160ms; }
-    #home-content :is(dl > div, #process li):nth-child(n+4) { --entrance-delay: 220ms; }
-    #home-content #testimonials .site-width > div > div:last-child { --entrance-delay: 100ms; }
+  @media (max-width: 48rem) {
+    [data-scroll-reveal] { animation-duration: 580ms; }
   }
 }

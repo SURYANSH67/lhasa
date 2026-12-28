@@ -14,7 +14,6 @@ export const designTools = [
     action: 'Start Designing',
   },
 ];
-export const toolLinks = [...designTools, { name: 'My Projects', href: '/my-projects' }];
 export function projectUrl(tool: 'vastu-planner' | 'interior-designer', key: string) {
   return '/' + tool + '?project=' + encodeURIComponent(key);
 }

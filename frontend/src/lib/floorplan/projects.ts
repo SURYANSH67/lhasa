@@ -89,9 +89,9 @@ export async function remember(file: File, result: InferenceResult) {
     tx.onabort = () => reject(tx.error);
   });
 }
-export async function savedPlans() {
+export async function savedPlans(key?: string) {
   const db = await database();
-  const op = db.transaction('plans').objectStore('plans').getAll();
+  const op = db.transaction('plans').objectStore('plans').getAll(key);
   db.close();
   return new Promise<Saved[]>((resolve, reject) => {
     op.onsuccess = () => resolve(op.result);

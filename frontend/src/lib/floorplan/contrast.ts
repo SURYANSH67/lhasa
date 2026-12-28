@@ -17,8 +17,8 @@ export function enhanceScan(data: Uint8ClampedArray, width: number, height: numb
   }
   const ink = percentile(.01), paper = percentile(.95);
   const range = paper - ink;
-  if (range < 32 || range >= 215 || paper < 160 || percentile(.5) < paper - 35) return;
-  const gain = Math.min(3, 245 / range);
+  if (range < 14 || range >= 215 || paper < 160 || percentile(.5) < paper - 35) return;
+  const gain = Math.min(8, 245 / range);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const i = 4 * (y * stride + x);
     for (let c = i; c < i + 3; c++) data[c] = 255 - (paper - data[c]) * gain;

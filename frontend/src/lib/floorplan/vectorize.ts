@@ -703,6 +703,35 @@ function morphClose(bin: Uint8Array, W: number, H: number, k: number): Uint8Arra
   return pass(pass(bin, true), false);
 }
 
+// Recover closed spaces that the model labelled as page background. A side
+// door is enough when a second opening also borders the same enclosed space.
+function enclosedSpaces(struct: Uint8Array, labels: Uint8Array, W: number, H: number, cfg: VectorizeConfig) {
+  const free = morphClose(struct, W, H, 3).map(v => 1 - v);
+  const regions = components(free, W, H);
+  const openings = components(labels.map(v => Number(v === DOOR || v === WINDOW)), W, H);
+  const skip = new Set([0]);
+  const doors = new Set<number>();
+  const borders = new Map<number, Set<number>>();
+  for (let i = 0; i < free.length; i++) {
+    const id = regions.labels[i];
+    if (!id || regions.areas[id] < cfg.minRoomArea) continue;
+    if (labels[i] === ROOM || i < W || i >= free.length-W || i%W === 0 || i%W === W-1) {
+      skip.add(id);
+      continue;
+    }
+    if (skip.has(id)) continue;
+    for (const j of [i-1, i+1, i-W, i+W]) {
+      const opening = openings.labels[j];
+      if (!opening || openings.areas[opening] < cfg.minOpeningArea) continue;
+      if (labels[j] === DOOR) doors.add(id);
+      if (!borders.has(id)) borders.set(id, new Set());
+      borders.get(id)!.add(opening);
+    }
+  }
+  const eligible = new Set(Array.from(doors).filter(id => !skip.has(id) && borders.get(id)!.size >= 2));
+  return regions.labels.map(id => Number(eligible.has(id)));
+}
+
 export function vectorize(
   labelIn: Uint8Array,
   W: number,
@@ -775,7 +804,8 @@ export function vectorize(
   const rooms: Room[] = [];
   {
     const bin = new Uint8Array(N);
-    for (let i = 0; i < N; i++) bin[i] = label[i] === ROOM && !evidence?.divisions[i] ? 1 : 0;
+    const recovered = enclosedSpaces(struct, label, W, H, cfg);
+    for (let i = 0; i < N; i++) bin[i] = (label[i] === ROOM || recovered[i]) && !evidence?.divisions[i] ? 1 : 0;
     const cc = cfg.splitRadius > 0 ? splitRegions(bin, W, H, cfg.splitRadius * t) : components(bin, W, H, 4);
     const first = new Int32Array(cc.count + 1).fill(-1);
     const sums = new Float64Array((cc.count + 1) * 2);
@@ -800,6 +830,8 @@ export function vectorize(
         if (smooth.length >= 4 && Math.abs(polyArea(smooth) - polyArea(poly)) < .04 * polyArea(poly)) poly = smooth;
       }
       if (cfg.manhattan) poly = orthogonalize(poly, cfg.snapAngleDeg);
+      // Reject contours wrapping a courtyard or another room.
+      if (recovered[first[l]] && polyArea(poly) > cc.areas[l] * 1.05) continue;
       rooms.push({
         id: rid++,
         label: "room",

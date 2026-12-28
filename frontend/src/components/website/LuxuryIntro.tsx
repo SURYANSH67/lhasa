@@ -1,15 +1,29 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import styles from './LuxuryIntro.module.css';
 
 export function LuxuryIntro({ onFinish }: { onFinish: () => void }) {
+  const overlay = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // CSS can finish before hydration, in which case animationend was already sent.
+    const exit = overlay.current?.getAnimations?.()[0];
+    if (!exit) {
+      onFinish();
+      return;
+    }
+    let mounted = true;
+    const finish = () => { if (mounted) onFinish(); };
+    exit.finished.then(finish, finish);
+    return () => { mounted = false; };
+  }, [onFinish]);
+
   return (
     <div
+      ref={overlay}
       id="lhasa-luxury-intro"
       className={styles.overlay}
-      onAnimationEnd={event => {
-        if (event.target === event.currentTarget) onFinish();
-      }}
       aria-hidden="true"
     >
       <svg className={styles.logo} viewBox="0 0 850 914">

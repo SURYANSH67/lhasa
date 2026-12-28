@@ -346,6 +346,9 @@
   }
 }
 
+.page [data-editor] .body:has([data-plan-preview]) {
+  padding:clamp(4px, 0.8vw, 12px);
+}
 .page [data-editor] > div:first-child {
   justify-content: flex-start;
   font-size: 0.8rem;

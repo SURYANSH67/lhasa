@@ -1,50 +1,37 @@
-import Image from 'next/image';
+import { HeroFilm } from './HeroFilm';
 import { CallbackDialog } from './CallbackDialog';
-import { TrustStats } from './TrustStats';
-import { WorkTourDialog } from './WorkTourDialog';
+import { Play } from 'lucide-react';
 
 export function EditorialHero() {
   return (
-    <>
-      <section className="home-hero" aria-labelledby="hero-headline">
-        <div className="home-hero__media">
-          <Image
-            src="/hero-plum-living.png"
-            alt="Sunlit living room with a cream sofa, plum cushions and a marble coffee table"
-            fill
-            quality={95}
-            priority
-            sizes="100vw"
-            className="home-hero__image"
-          />
-        </div>
-        <div className="site-width home-hero__content home-intro">
-          <div className="home-hero__copy">
-            <p className="mb-5 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[.21em] text-coffee-brown">
-              Design · Plan · Transform <span className="h-px w-16 bg-natural-wood" />
-            </p>
-            <h1
-              id="hero-headline"
-              className="home-hero__title font-medium"
-            >
-              Transform Your
-              <br />
-              Space with
-              <br />
-              <em className="text-coffee-brown">Lhasa Interiors</em>
-            </h1>
-            <p className="home-hero__description mt-5">
-              Thoughtfully designed homes and workspaces, crafted around your lifestyle. From the first
-              concept to the final detail, we bring your vision to life.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <CallbackDialog />
-              <WorkTourDialog />
-            </div>
+    <section className="home-hero" aria-labelledby="hero-headline">
+      <HeroFilm />
+      <div className="site-width home-hero__content">
+        <div className="home-hero__copy">
+          <p className="mb-5 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[.21em]">
+            Design · Plan · Transform <span className="h-px w-16 bg-natural-wood" />
+          </p>
+          <h1
+            id="hero-headline"
+            className="home-hero__title font-medium"
+          >
+            <span>Transform Your</span>{' '}
+            <span>Space with</span>{' '}
+            <em>Lhasa Interiors</em>
+          </h1>
+          <p className="home-hero__description mt-5">
+            Thoughtfully designed homes and workspaces, crafted around your lifestyle. From the first
+            concept to the final detail, we bring your vision to life.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <CallbackDialog />
+            <a href="#work-tour" className="site-action border border-coffee-brown bg-warm-ivory/90 text-coffee-brown hover:bg-white">
+              <Play size={15} className="fill-current" aria-hidden="true" />
+              Explore Work Tour
+            </a>
           </div>
         </div>
-      </section>
-      <TrustStats />
-    </>
+      </div>
+    </section>
   );
 }

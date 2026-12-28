@@ -132,3 +132,96 @@ const {previewScale} = require('../src/lib/floorplan/scale.ts');
   assert.equal(completeBalcony({...plan,openings:[]},balcony),balcony);
   console.log('PASS passage recovery, occupied gaps and recessed balcony');
 }
+
+{
+  const { vectorize } = require('../src/lib/floorplan/vectorize.ts');
+  const { WALL, DOOR, WINDOW, ROOM } = require('../src/lib/floorplan/types.ts');
+  const mask = new Uint8Array(120*120);
+  const fill = (x,y,w,h,label) => {
+    for(let i=y;i<y+h;i++) mask.fill(label,i*120+x,i*120+x+w);
+  };
+  fill(20,10,60,100,WALL);
+  fill(24,14,52,92,0);
+  fill(20,32,4,18,DOOR);
+  const scan = () => vectorize(mask,120,120).rooms;
+  assert.equal(scan().length,0);
+  fill(76,68,4,18,DOOR);
+  assert.equal(scan().length,1);
+  fill(76,68,4,18,WINDOW);
+  assert.equal(scan().length,1);
+  fill(35,10,15,4,0);
+  assert.equal(scan().length,0);
+  fill(35,10,15,4,WALL);
+  fill(24,14,52,92,ROOM);
+  assert.equal(scan().length,1);
+  console.log('PASS enclosed side entrances, window, exterior and existing room');
+}
+
+{
+  const {joinBathRecesses} = require('../src/lib/floorplan/gaps.ts');
+  const bath = {...room,label:'Hall bathroom'};
+  const recess = {...room,id:1,polygon:[[0,300],[300,300],[300,420],[0,420]],area_px:36000,centroid:[150,360]};
+  const rim = {id:0,p1:[50,300],p2:[250,300],thickness:14,exterior:false};
+  const plan = {width:600,height:600,rooms:[bath,recess],walls:[rim],openings:[]};
+  const joined = joinBathRecesses(plan);
+  assert.equal(joined.rooms.length,1);
+  assert.equal(joined.rooms[0].area_px,126000);
+  assert.equal(joined.walls.length,0);
+  assert.equal(joinBathRecesses({...plan,openings:[{wall_id:0}]}).rooms.length,2);
+  assert.equal(joinBathRecesses({...plan,walls:[rim,{...rim,id:1,p1:[50,0],p2:[50,300]}]}).rooms.length,2);
+  console.log('PASS bathtub recess and protected partitions');
+}
+
+{
+  const { enhanceScan } = require('../src/lib/floorplan/contrast.ts');
+  const { recoverLabelledRooms } = require('../src/lib/floorplan/faintRooms.ts');
+  const pixels = new Uint8ClampedArray(400).fill(255);
+  pixels.fill(235,0,12);
+  enhanceScan(pixels,10,10,10);
+  assert.ok(pixels[0]<110 && pixels[20]===255);
+  const gray = new Uint8Array(200*200).fill(255);
+  const wall = {id:1,p1:[20,40],p2:[180,40],thickness:6};
+  const plan = {width:200,height:200,walls:[wall],rooms:[],openings:[],px_per_meter:null};
+  const recover = () => recoverLabelledRooms(plan,gray,200,200,[{name:'Balcony',position:[100,90]}]);
+  for(let y=40;y<=130;y++) gray[y*200+20]=gray[y*200+180]=235;
+  assert.equal(recover().rooms.length,0);
+  gray.fill(235,130*200+20,130*200+181);
+  assert.equal(recover().rooms[0]?.label,'Balcony');
+  // A line below the original contrast threshold with four missing pixels.
+  gray.fill(245,130*200+20,130*200+181);
+  gray.fill(255,130*200+80,130*200+84);
+  assert.equal(recover().rooms[0]?.label,'Balcony');
+  gray.fill(255,130*200+70,130*200+110);
+  assert.equal(recover().rooms.length,0);
+  console.log('PASS faint walls, pale balcony rails and exterior rejection');
+}
+
+{
+  const { refineDoors } = require('../src/lib/floorplan/doorRecognition.ts');
+  for(const vertical of [false,true]) {
+    const point = (x,y) => vertical ? [y,x] : [x,y];
+    const gray = new Uint8Array(400*400).fill(255);
+    function ink(x,y,value) {
+      const [a,b]=point(Math.round(x),Math.round(y));
+      gray[400*b+a]=value;
+    }
+    const walls = [
+      {id:1,p1:point(85,100),p2:point(320,100),thickness:10},
+      {id:2,p1:point(50,30),p2:point(50,270),thickness:10},
+    ];
+    const scan = () => refineDoors({width:400,height:400,walls,openings:[]},gray,400,400);
+    for(let y=95;y<=105;y++) for(let x=45;x<=320;x++) if(x<55 || x>=103) ink(x,y,0);
+    assert.equal(scan().openings.length,0);
+    for(let t=0;t<Math.PI/2;t+=.01) ink(55+48*Math.cos(t),105+48*Math.sin(t),200);
+    const result=scan();
+    assert.equal(result.openings.length,1);
+    assert.equal(result.openings[0].width,48);
+    assert.deepEqual(result.walls[0].p1,point(50,100));
+    assert.equal(walls[0].p1[Number(vertical)],85);
+    const stub={id:3,p1:point(50,110),p2:point(50,135),thickness:6};
+    const fragment={id:5,kind:'door',wall_id:3,center:point(50,134),width:20};
+    const filtered=refineDoors({width:400,height:400,walls:[...walls,stub],openings:[fragment]},gray,400,400);
+    assert.deepEqual(filtered.openings.map(o=>o.wall_id),[1]);
+  }
+  console.log('PASS clipped horizontal and vertical swing doors, plain gap rejection');
+}

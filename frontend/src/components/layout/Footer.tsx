@@ -12,7 +12,7 @@ import {
   Mail,
   MapPin,
 } from 'lucide-react';
-import { toolLinks } from '@/lib/designTools';
+import { designTools } from '@/lib/designTools';
 
 const pages = [
   ['Home', '/'],
@@ -100,7 +100,7 @@ export function Footer() {
           </nav>
           <div className="lg:border-l lg:border-white/20 lg:pl-5 xl:pl-8">
             <h2 className={heading}>Design Tools</h2>
-            {toolLinks.map((tool) => (
+            {designTools.map((tool) => (
               <Link className={link} key={tool.href} href={tool.href}>
                 {tool.name}
               </Link>

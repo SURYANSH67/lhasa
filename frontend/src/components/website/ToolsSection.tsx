@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Box, Compass } from 'lucide-react';
+import { ArrowRight, Box, Compass } from 'lucide-react';
 import { designTools } from '@/lib/designTools';
 import { homeStyles as styles } from './HomeSections';
 
@@ -18,9 +18,6 @@ export function ToolsSection() {
           <h2 id="tools-title" className={styles.heading}>
             Plan your <em>space.</em>
           </h2>
-          <Link href="/my-projects" className={styles.link}>
-            My Projects <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
         </div>
         <div id="explore-tools" className="grid auto-rows-fr scroll-mt-24 gap-5 lg:grid-cols-2">
           {designTools.map((tool) => {

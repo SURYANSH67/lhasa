@@ -1,0 +1,116 @@
+.tour {
+  scroll-margin-top: var(--nav-height);
+  padding-top: clamp(1.5rem, 4vw, 4rem);
+  background: var(--color-warm-ivory);
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  padding: clamp(4px, .55vw, 8px);
+  border: 1px solid var(--color-natural-wood);
+  border-radius: clamp(16px, 2vw, 28px);
+  background: var(--color-soft-cream);
+  box-shadow: 0 12px 32px #2d17330d;
+}
+
+.frame video, .frame .opening {
+  grid-area: 1 / 1;
+  height: auto;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 68svh;
+  object-fit: cover;
+  border-radius: clamp(12px, 1.45vw, 20px);
+}
+
+.opening {
+  position: relative;
+  pointer-events: none;
+  transition: opacity 280ms ease-in-out;
+}
+.opening[data-ready="true"] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .opening { transition: none; }
+}
+
+.actions {
+  pointer-events: none;
+  position: absolute;
+  inset: auto clamp(4px, .55vw, 8px) clamp(4px, .55vw, 8px);
+  border-radius: 0 0 clamp(12px, 1.45vw, 20px) clamp(12px, 1.45vw, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: clamp(1.25rem, 4vw, 3rem) clamp(.75rem, 2vw, 2rem) clamp(.75rem, 2vw, 2rem);
+  isolation: isolate;
+}
+
+.actions::before {
+  content: '';
+  position: absolute;
+  inset: -1rem 0 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(transparent, #160d19d9);
+}
+
+.caption {
+  color: white;
+  text-shadow: 0 1px 5px #13091777;
+}
+
+.caption p {
+  color: #ffdfae;
+  font: 600 clamp(.56rem, .88vw, .8rem)/1.4 var(--font-sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  margin-bottom: .4rem;
+}
+
+.caption h2 {
+  font: 500 clamp(.95rem, 2.3vw, 2.25rem)/1.2 var(--font-sans);
+  letter-spacing: -.025em;
+}
+
+.actions::before, .caption { opacity: 0; }
+
+.actions[data-visible="true"]::before,
+.actions[data-visible="true"] .caption {
+  animation: captionFade 4.5s ease both;
+}
+
+@keyframes captionFade {
+  0%, 100% { opacity: 0; }
+  12%, 89% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions[data-visible="true"]::before,
+  .actions[data-visible="true"] .caption {
+    animation-timing-function: steps(1, end);
+    animation-name: captionStill;
+  }
+  @keyframes captionStill {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}
+
+.actions button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  color: white;
+  flex: none;
+  width: 46px;
+  border-radius: 50%;
+  border: 1px solid #ffffff90;
+  background: #100c1055;
+  backdrop-filter: blur(10px);
+}

@@ -39,13 +39,14 @@ async function sampleDrawing() {
   ctx.fillStyle = 'white';
   ctx.fillRect(792, 468, 84, 24);
   ctx.fillRect(1028, 310, 24, 100);
-  const data = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const data = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', .98));
   if (!data) throw Error();
-  return new File([data], 'Sample apartment.png', { type: 'image/png' });
+  return new File([data], 'Sample apartment.jpg', { type: 'image/jpeg' });
 }
 
 export default function PlanUpload({
   designer,
+  adminTools,
   consultation,
   choose,
   count,
@@ -55,6 +56,7 @@ export default function PlanUpload({
   busy,
 }: {
   designer: boolean;
+  adminTools: boolean;
   consultation?: ReactNode;
   choose: (file?: File) => Promise<void>;
   count: number;
@@ -145,7 +147,7 @@ export default function PlanUpload({
                   hidden
                   ref={input}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  accept="image/jpeg,image/webp,application/pdf"
                   onChange={(e) => {
                     fail(false);
                     void choose(e.target.files?.[0]);
@@ -164,7 +166,6 @@ export default function PlanUpload({
                 <div className={s.types}>
                   <span>PDF</span>
                   <span>JPG</span>
-                  <span>PNG</span>
                   <span>WebP</span>
                   <i />
                   <span>Max 10 MB</span>
@@ -179,7 +180,7 @@ export default function PlanUpload({
             {busy && <p role="status">Reading your plan…</p>}
           </div>
         </div>
-        {designer && (
+        {designer && adminTools && (
           <div className={s.consult}>
             <span>
               <FolderOpen size={30} strokeWidth={1.4} />
@@ -201,7 +202,7 @@ export default function PlanUpload({
         )}
       </div>
 
-      <dialog ref={dialog} className={s.dialog} aria-label="Saved projects" data-lenis-prevent="">
+      {adminTools && <dialog ref={dialog} className={s.dialog} aria-label="Saved projects" data-lenis-prevent="">
         <div className="flex items-center justify-between">
           <strong>Saved projects on this device</strong>
           <button type="button" aria-label="Close saved projects" onClick={() => dialog.current?.close()}>
@@ -213,7 +214,7 @@ export default function PlanUpload({
         </a>
         {count === 0 ? <p className="mt-4 text-sm">No saved projects on this device yet.</p> : projects}
         {error && <p role="alert">{error}</p>} {designer && extras}
-      </dialog>
+      </dialog>}
     </div>
   );
 }

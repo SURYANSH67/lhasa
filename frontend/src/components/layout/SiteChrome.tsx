@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { createContext, useEffect, useLayoutEffect, useState } from 'react';
 import { ReactLenis, useLenis } from 'lenis/react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
@@ -9,7 +9,9 @@ import { WhatsAppFloat } from './WhatsAppFloat';
 import { SiteChatbot } from './SiteChatbot';
 import { LuxuryIntro } from '@/components/website/LuxuryIntro';
 
-function PublicPageScroll() {
+export const IntroVisible = createContext(false);
+
+function PublicPageScroll({ introVisible }: { introVisible: boolean }) {
   const pathname = usePathname();
   const lenis = useLenis();
 
@@ -19,7 +21,14 @@ function PublicPageScroll() {
       else window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    // Keep section links such as /#process under native anchor navigation.
+    // The tour's scroll stops are transient. Refresh starts at the hero again.
+    if (pathname === '/' && introVisible && ['#work-tour', '#studio-stats'].includes(location.hash)) {
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      if (navigation?.type === 'reload') {
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+    }
+    // Recheck after the intro in case the browser restored the previous scroll position.
     if (!location.hash || location.hash === '#top') resetScroll();
 
     // Clicking the current page in the footer does not change the pathname.
@@ -32,7 +41,7 @@ function PublicPageScroll() {
 
     document.addEventListener('click', handleSamePage, true);
     return () => document.removeEventListener('click', handleSamePage, true);
-  }, [pathname, lenis]);
+  }, [pathname, lenis, introVisible]);
 
   return null;
 }
@@ -61,9 +70,9 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   if (isAuth) return <>{children}</>;
   const page = <>
     {showIntro && !isStudio && <LuxuryIntro onFinish={() => setShowIntro(false)} />}
-    {!isStudio && <PublicPageScroll />}
+    {!isStudio && <PublicPageScroll introVisible={showIntro} />}
     <Navbar />
-    <div className={isStudio ? 'flex-1 flex flex-col' : 'public-site-theme flex-1 flex flex-col'}>{children}</div>
+    <div className={isStudio ? 'flex-1 flex flex-col' : 'public-site-theme flex-1 flex flex-col'}><IntroVisible.Provider value={showIntro && !isStudio}>{children}</IntroVisible.Provider></div>
     <Footer />
     {!isStudio && <SiteChatbot />}
     {!isStudio && pathname !== '/contact' && <WhatsAppFloat />}

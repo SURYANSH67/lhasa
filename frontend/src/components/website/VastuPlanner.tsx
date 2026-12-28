@@ -103,7 +103,7 @@ const defaultRoomSizes: Record<VastuRoomKey, { width: string; length: string }> 
   toilet:{width:'1.5',length:'2'},
   bathroom: { width: '3', length: '3' },
 };
-export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{designer?:boolean;projectKey?:string;checkoutEnabled?:boolean}) {
+export function VastuPlanner({designer=false,adminTools=false,projectKey,checkoutEnabled=false}:{designer?:boolean;adminTools?:boolean;projectKey?:string;checkoutEnabled?:boolean}) {
   const steps=designer?[0,2,3]:[0,1,2,3,4];
   const [plan, setPlan] = useState<File | null>(null);
   const [confirmedNorth,confirmNorth]=useState(false);
@@ -128,10 +128,10 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
   const [server, setServer] = useState(false);
   const [pending, setPending] = useState<Awaited<ReturnType<typeof pendingPlans>>>([]);
   useEffect(() => {
-    pendingPlans()
+    if (adminTools) pendingPlans()
       .then(setPending)
       .catch(() => {});
-  }, []);
+  }, [adminTools]);
   async function resume(entry: (typeof pending)[number]) {
     const current = ++sequence.current;
     setRecognizing(true);
@@ -153,6 +153,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
       if (designer && result.geometry.rooms.length) setActiveStep(3);
       setRecognitionMessage('Review this draft before furnishing.');
       await remember(entry.file, result);
+      if (current === sequence.current) trackDrawing(entry.project.id);
       await dismissPending(entry.project.id);
       updateSaved(await savedPlans());
       setPending(await pendingPlans());
@@ -165,18 +166,22 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
   const [saved, updateSaved] = useState<Awaited<ReturnType<typeof savedPlans>>>([]);
   useEffect(() => {
     let cancelled=false;
-    savedPlans().then(entries=>{
+    if (!adminTools && !projectKey) return;
+    savedPlans(adminTools ? undefined : projectKey).then(entries=>{
       if(cancelled)return;
       updateSaved(entries);
-      if(projectKey){
+      if(projectKey && sequence.current === 0){
         const match=entries.find(entry=>entry.key===projectKey);
         if(match)void reopen(match);
-        else setError('This project is unavailable in this browser. Open Saved Projects or upload your drawing.');
+        else setError('This project is unavailable in this browser. Please upload your drawing again.');
       }
     }).catch(()=>setError('Browser project storage is unavailable.'));
     return ()=>{cancelled=true;};
-  }, [projectKey]);
+  }, [projectKey, adminTools]);
   const sequence = useRef(0);
+  function trackDrawing(key: string) {
+    if (designer) window.history.replaceState(window.history.state, '', projectUrl('interior-designer', key));
+  }
   async function reopen(entry: (typeof saved)[number]) {
     const current = ++sequence.current;
     try {
@@ -194,6 +199,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
       clearPlacement();
       setPlan(entry.file);
       setRecognitionResult({ ...entry.result, previewUrl });
+      trackDrawing(entry.key);
       setRecognitionConsent(false);
       setAiConsent(false);
       setRecognitionMessage('');
@@ -333,26 +339,38 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
     }
   }, [interiorDesign, draftLoaded]);
 
+  function returnToUpload() {
+    sequence.current++;
+    setActiveStep(0);
+    setPlan(null);
+    clearPlacement();
+    setRecognitionResult(null);
+    setRecognitionMessage('');
+    setRecognitionConsent(false);
+    setServer(false);
+    setError('');
+    window.history.replaceState(window.history.state, '', '/interior-designer');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   async function choosePlan(file?: File) {
     if (!file || recognizing) return;
     const selection = ++sequence.current;
     const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
     const signature = (
       {
-        'image/png': [137, 80, 78, 71, 13, 10, 26, 10],
         'image/jpeg': [255, 216, 255],
         'image/webp': [82, 73, 70, 70],
         'application/pdf': [37, 80, 68, 70, 45],
       } as Record<string, number[]>
     )[file.type];
-    if (!signature?.every((b, i) => bytes[i] === b) ||
-        (file.type === 'image/webp' && String.fromCharCode(...Array.from(bytes.slice(8))) !== 'WEBP')) {
-      setError('File contents do not match a supported drawing format.');
+    if (!Array.isArray(signature)) {
+      setError('Choose a JPG, WebP or PDF floor plan.');
       return;
     }
-    const supportedType = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(file.type);
-    if (!supportedType) {
-      setError('This file type is not supported. Use a JPG, PNG, WebP or PDF floor plan.');
+    if (!signature.every((b, i) => bytes[i] === b) ||
+        (file.type === 'image/webp' && String.fromCharCode(...Array.from(bytes.slice(8))) !== 'WEBP')) {
+      setError('File contents do not match a supported drawing format.');
       return;
     }
     if (file.size < 1) {
@@ -418,20 +436,25 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
       result.key = result.project?.id || crypto.randomUUID();
       if(fresh){
         await remember(input,result);
+        if (current !== sequence.current) return;
         setPlan(input);
         assign({});
         setServer(false);
         setRecognitionConsent(false);
-        window.history.replaceState(window.history.state,'',projectUrl('interior-designer',result.key));
       }
       setRecognitionResult(result);
       if (designer) setActiveStep(result.geometry.rooms.length ? 3 : 0);
       setRecognitionMessage(result.geometry.rooms.length?'Review the draft or start designing with estimated measurements.':'No rooms found. Try a clearer plan or correct the drawing manually.');
       try {
         if(!fresh)await remember(input, result);
+        if (current === sequence.current) trackDrawing(result.key);
         if (result.project) await dismissPending(result.project.id);
-        updateSaved(await savedPlans());
-        setPending(await pendingPlans());
+        if (adminTools) {
+          updateSaved(await savedPlans());
+          setPending(await pendingPlans());
+        } else if (current === sequence.current) {
+          updateSaved([{ key: result.key, file: input, result }]);
+        }
       } catch {
         setError('Could not store the plan on this device. Take a screenshot before leaving.');
       }
@@ -445,7 +468,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
       );
     } finally {
       setRecognizing(false);
-      pendingPlans()
+      if (adminTools) pendingPlans()
         .then(setPending)
         .catch(() => {});
     }
@@ -662,7 +685,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
           </div>
         </div>
       ) : start ? (
-        <PlanUpload consultation={!designer&&<VastuConsultation enabled={checkoutEnabled} north="" facing="" rooms={{}} layout={undefined}/>} designer={designer} choose={choosePlan} count={saved.length + pending.length} error={error} busy={recognizing}
+        <PlanUpload adminTools={adminTools} consultation={!designer&&<VastuConsultation enabled={checkoutEnabled} north="" facing="" rooms={{}} layout={undefined}/>} designer={designer} choose={choosePlan} count={saved.length + pending.length} error={error} busy={recognizing}
           projects={<>                      {pending.map((entry) => (
                         <div
                           key={entry.project.id}
@@ -755,7 +778,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
                           </p>
                         </section>
                       )}
-</details><label className={styles.visit}><Camera/>Take a photo<input className="sr-only" type="file" capture="environment" accept="image/jpeg,image/png" onChange={e=>{void choosePlan(e.target.files?.[0]);e.target.value=''}}/></label></>}
+</details><label className={styles.visit}><Camera/>Take a photo<input className="sr-only" type="file" capture="environment" accept="image/jpeg" onChange={e=>{void choosePlan(e.target.files?.[0]);e.target.value=''}}/></label></>}
         />
       ) : (
         <form
@@ -797,12 +820,14 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
             ))}
           </nav>}
           <div className="col-span-full mb-4 flex empty:hidden flex-wrap items-center justify-between gap-3 text-sm text-coffee-brown">
-            {designer && !studioPreview && <a className="underline" href="/my-projects">My Projects</a>}
+            {designer && adminTools && !studioPreview && <a className="underline" href="/my-projects">My Projects</a>}
+            {designer && activeStep === 3 && plan && <span className="max-w-[45%] truncate text-xs text-stone-600" title={plan.name}>{plan.name}</span>}
             {designer && activeStep===3 ? (
               <details>
                 <summary className="cursor-pointer font-medium">Plan options</summary>
                 <div className="flex flex-wrap gap-4 py-2">
                   {recognitionResult && plan && <>
+                    <button type="button" disabled={recognizing} onClick={() => setActiveStep(2)}>Review rooms</button>
                     <button type="button" disabled={recognizing} onClick={startCorrection}>Correct floor plan</button>
                     <button type="button" disabled={recognizing} onClick={()=>void recognizePlan(true)}>{recognizing ? recognitionMessage : 'Rescan plan'}</button>
                   </>}
@@ -829,7 +854,7 @@ export function VastuPlanner({designer=false,projectKey,checkoutEnabled=false}:{
         <p className="truncate text-sm text-stone-500">{plan.name}</p>
       </div>
       <button type="button" disabled={recognizing} className="shrink-0 text-sm font-medium text-coffee-brown underline underline-offset-4"
-        onClick={()=>{sequence.current++;setPlan(null);clearPlacement();setRecognitionResult(null);setRecognitionMessage('');setRecognitionConsent(false);setServer(false);setError('')}}>
+        onClick={returnToUpload}>
         Change plan
       </button>
     </div>
@@ -1127,13 +1152,15 @@ sequence.current++;setActiveStep(0);setPlan(null);clearPlacement();setRecognitio
                       {review ? <span/> : activeStep > 0 ? (
                         <button
                           type="button"
+                          disabled={recognizing}
                           onClick={() => {
-                            setActiveStep(!designer && activeStep===3 ? 0 : steps[steps.indexOf(activeStep)-1]);
+                            if (designer && activeStep === 3) return returnToUpload();
+                            setActiveStep(activeStep === 3 ? 0 : steps[steps.indexOf(activeStep)-1]);
                             setError('');
                           }}
                           className="inline-flex items-center gap-2 rounded-full border border-[#d9c6b2] px-4 py-2.5 text-xs text-coffee-brown"
                         >
-                          <ArrowLeft className="h-3.5 w-3.5" /> Back
+                          <ArrowLeft className="h-3.5 w-3.5" /> {designer && activeStep === 3 ? 'Back to upload' : 'Back'}
                         </button>
                       ) : (
                         <span className="text-[10px] text-deep-espresso/45">Step 1 of {steps.length}</span>

@@ -59,13 +59,36 @@ export function ServicesShowcase() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    // The first clip can finish loading before React attaches its event handlers.
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) setVisibleVideo(service.slug);
     if (inView && isPlaying && motionAllowed) {
       video.play().catch(() => undefined);
     }
     return () => video.pause();
   }, [inView, isPlaying, motionAllowed, service.slug]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !showVideo || visibleVideo === service.slug) return;
+    let fade: Animation | undefined;
+    const reveal = () => {
+      if (video !== videoRef.current) return;
+      if (!video.animate) {
+        setVisibleVideo(service.slug);
+        return;
+      }
+      fade = video.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 300, easing: 'ease-in-out', fill: 'forwards',
+      });
+      fade.onfinish = () => {
+        if (video === videoRef.current) setVisibleVideo(service.slug);
+      };
+    };
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) reveal();
+    else video.addEventListener('loadeddata', reveal, { once: true });
+    return () => {
+      video.removeEventListener('loadeddata', reveal);
+      fade?.cancel();
+    };
+  }, [service.slug, showVideo, visibleVideo]);
 
   return (
     <section id="services" className={styles.section} aria-labelledby="services-heading">
@@ -156,7 +179,7 @@ export function ServicesShowcase() {
             <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-sand-beige bg-dark-walnut shadow-sm">
               {(!showVideo || !visibleVideo) && (
                 <Image
-                  src={service.heroImage}
+                  src={showVideo && service.slug === 'residential' ? '/residential-interiors-start.webp' : service.heroImage}
                   alt={service.title}
                   fill
                   sizes="(min-width: 1024px) 58vw, 100vw"
@@ -168,9 +191,6 @@ export function ServicesShowcase() {
                   key={slug}
                   ref={slug === service.slug ? videoRef : null}
                   src={serviceVideos[slug]}
-                  onLoadedData={event => {
-                    if (event.currentTarget === videoRef.current) setVisibleVideo(slug);
-                  }}
                   onError={event => {
                     if (event.currentTarget === videoRef.current) setVisibleVideo(null);
                   }}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** Count up once when a published statistic enters the viewport. */
-export function AnimatedStat({ value }: { value: string }) {
+export function AnimatedStat({ value, duration = 1800 }: { value: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [count, setCount] = useState<number | null>(null);
   const match = /^(\d[\d,]*)([+%]?)$/.exec(value);
@@ -22,7 +22,7 @@ export function AnimatedStat({ value }: { value: string }) {
       const start = performance.now();
       const tick = (now: number) => {
         if (reduced.matches) { setCount(null); return; }
-        const progress = Math.min((now - start) / 1800, 1);
+        const progress = Math.min((now - start) / duration, 1);
         setCount(Math.round(target * (1 - Math.pow(1 - progress, 2))));
         if (progress < 1) frame = requestAnimationFrame(tick);
         else setCount(null);
@@ -31,7 +31,7 @@ export function AnimatedStat({ value }: { value: string }) {
     }, { threshold: 0.35 });
     observer.observe(element);
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [target]);
+  }, [target, duration]);
 
   return <span ref={ref} className="tabular-nums">
     <span className="sr-only">{value}</span>
